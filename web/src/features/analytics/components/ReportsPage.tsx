@@ -124,8 +124,8 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
   /* Build URL with all current filter params as query string */
   const buildUrl = (action: ActionValue) => {
     const base = report.folder === 'DynamicReports'
-      ? '/api/analytics/dynamic-reports/preview'
-      : '/api/analytics/coded-reports/preview';
+      ? '/api/v1/analytics/dynamic-reports/preview'
+      : '/api/v1/analytics/coded-reports/preview';
     const qs = new URLSearchParams({ ReportName: report.key, action });
     Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
     return `${base}?${qs.toString()}`;
