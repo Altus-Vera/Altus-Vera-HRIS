@@ -23,6 +23,30 @@ const PayrollSalaryGradesPage    = lazy(() => import('@/features/payroll/compone
 const BankTransferDefsPage       = lazy(() => import('@/features/payroll/components/config/BankTransferDefinitionsPage').then(m => ({ default: m.BankTransferDefinitionsPage })))
 const TaxYearsPage               = lazy(() => import('@/features/payroll/components/config/TaxYearsPage').then(m => ({ default: m.TaxYearsPage })))
 
+const ExpensesLayout                 = lazy(() => import('@/features/expenses/components/ExpensesLayout'))
+const ExpenseTypesPage               = lazy(() => import('@/features/expenses/components/config/ExpenseTypesPage').then(m => ({ default: m.ExpenseTypesPage })))
+const ExpenseCategoriesPage          = lazy(() => import('@/features/expenses/components/config/ExpenseCategoriesPage').then(m => ({ default: m.ExpenseCategoriesPage })))
+const ExpenseItemsPage               = lazy(() => import('@/features/expenses/components/config/ExpenseItemsPage').then(m => ({ default: m.ExpenseItemsPage })))
+
+const TrainingLayout                 = lazy(() => import('@/features/training/components/TrainingLayout'))
+const TrainingTypesPage              = lazy(() => import('@/features/training/components/config/TrainingTypesPage').then(m => ({ default: m.TrainingTypesPage })))
+const TrainingVenuesPage             = lazy(() => import('@/features/training/components/config/VenuesPage').then(m => ({ default: m.VenuesPage })))
+const TrainingNeedsPage              = lazy(() => import('@/features/training/components/config/TrainingNeedsPage').then(m => ({ default: m.TrainingNeedsPage })))
+const TrainingInstitutesPage         = lazy(() => import('@/features/training/components/config/InstitutesPage').then(m => ({ default: m.InstitutesPage })))
+const TrainingSubjectsPage           = lazy(() => import('@/features/training/components/config/SubjectsPage').then(m => ({ default: m.SubjectsPage })))
+const TrainingCourseTypesPage        = lazy(() => import('@/features/training/components/config/CourseTypesPage').then(m => ({ default: m.CourseTypesPage })))
+const TrainingResourcePersonsPage    = lazy(() => import('@/features/training/components/config/ResourcePersonsPage').then(m => ({ default: m.ResourcePersonsPage })))
+const TrainingCoursesPage            = lazy(() => import('@/features/training/components/TrainingCoursesPage').then(m => ({ default: m.TrainingCoursesPage })))
+const TrainingProgramsPage           = lazy(() => import('@/features/training/components/TrainingProgramsPage').then(m => ({ default: m.TrainingProgramsPage })))
+const TrainingNeedApplicationsPage   = lazy(() => import('@/features/training/components/TrainingNeedApplicationsPage').then(m => ({ default: m.TrainingNeedApplicationsPage })))
+
+const AdminLayout                    = lazy(() => import('@/features/administration/components/AdminLayout').then(m => ({ default: m.AdminLayout })))
+const UsersPage                      = lazy(() => import('@/features/administration/components/UsersPage').then(m => ({ default: m.UsersPage })))
+const UserRolesPage                  = lazy(() => import('@/features/administration/components/UserRolesPage').then(m => ({ default: m.UserRolesPage })))
+const LoginTimePoliciesPage          = lazy(() => import('@/features/administration/components/LoginTimePoliciesPage').then(m => ({ default: m.LoginTimePoliciesPage })))
+const EvaluationScriptsPage          = lazy(() => import('@/features/administration/components/EvaluationScriptsPage').then(m => ({ default: m.EvaluationScriptsPage })))
+const FailedTimeLogsPage             = lazy(() => import('@/features/administration/components/FailedTimeLogsPage').then(m => ({ default: m.FailedTimeLogsPage })))
+
 const PerformanceLayout              = lazy(() => import('@/features/performance/components/PerformanceLayout'))
 const PerformanceScalesPage          = lazy(() => import('@/features/performance/components/config/PerformanceScalesPage').then(m => ({ default: m.PerformanceScalesPage })))
 const CompetencyGroupsPage           = lazy(() => import('@/features/performance/components/config/CompetencyGroupsPage').then(m => ({ default: m.CompetencyGroupsPage })))
@@ -221,6 +245,45 @@ export const router = createBrowserRouter([
           { path: 'config/goal-groups',          element: <S><GoalGroupsPage /></S> },
           { path: 'config/goal-proposals',       element: <S><GoalProposalsPage /></S> },
           { path: 'config/assessment-sheets',    element: <S><AssessmentSheetsPage /></S> },
+        ],
+      },
+      {
+        path: 'expenses',
+        element: <S><ExpensesLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/expenses/config/types" replace /> },
+          { path: 'config/types',      element: <S><ExpenseTypesPage /></S> },
+          { path: 'config/categories', element: <S><ExpenseCategoriesPage /></S> },
+          { path: 'config/items',      element: <S><ExpenseItemsPage /></S> },
+        ],
+      },
+      {
+        path: 'training',
+        element: <S><TrainingLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/training/need-applications" replace /> },
+          { path: 'need-applications',           element: <S><TrainingNeedApplicationsPage /></S> },
+          { path: 'courses',                     element: <S><TrainingCoursesPage /></S> },
+          { path: 'programs',                    element: <S><TrainingProgramsPage /></S> },
+          { path: 'config/types',                element: <S><TrainingTypesPage /></S> },
+          { path: 'config/venues',               element: <S><TrainingVenuesPage /></S> },
+          { path: 'config/needs',                element: <S><TrainingNeedsPage /></S> },
+          { path: 'config/institutes',           element: <S><TrainingInstitutesPage /></S> },
+          { path: 'config/subjects',             element: <S><TrainingSubjectsPage /></S> },
+          { path: 'config/course-types',         element: <S><TrainingCourseTypesPage /></S> },
+          { path: 'config/resource-persons',     element: <S><TrainingResourcePersonsPage /></S> },
+        ],
+      },
+      {
+        path: 'administration',
+        element: <S><AdminLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/administration/users" replace /> },
+          { path: 'users',                element: <S><UsersPage /></S> },
+          { path: 'user-roles',           element: <S><UserRolesPage /></S> },
+          { path: 'login-time-policies',  element: <S><LoginTimePoliciesPage /></S> },
+          { path: 'evaluation-scripts',   element: <S><EvaluationScriptsPage /></S> },
+          { path: 'failed-time-logs',     element: <S><FailedTimeLogsPage /></S> },
         ],
       },
       {

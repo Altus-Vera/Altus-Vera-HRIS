@@ -150,11 +150,51 @@ const NAV: NavItem[] = [
       },
     ],
   },
-  { type: 'link', to: '/training',    icon: GraduationCap, label: 'Training' },
-  { type: 'link', to: '/expenses',    icon: Receipt,       label: 'Expenses' },
+  {
+    type: 'group', icon: GraduationCap, label: 'Training',
+    children: [
+      { type: 'link', to: '/training/need-applications', label: 'Training Need Application' },
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/training/config/types',            label: 'Training Type' },
+          { type: 'link', to: '/training/config/venues',           label: 'Venue' },
+          { type: 'link', to: '/training/config/needs',            label: 'Training Need' },
+          { type: 'link', to: '/training/config/institutes',       label: 'Institute' },
+          { type: 'link', to: '/training/config/subjects',         label: 'Subject' },
+          { type: 'link', to: '/training/config/course-types',     label: 'Training Course Type' },
+          { type: 'link', to: '/training/config/resource-persons', label: 'Resource Person' },
+          { type: 'link', to: '/training/courses',                 label: 'Training Course' },
+          { type: 'link', to: '/training/programs',                label: 'Training Program' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'group', icon: Receipt, label: 'Expenses',
+    children: [
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/expenses/config/types',      label: 'Expense Types' },
+          { type: 'link', to: '/expenses/config/categories', label: 'Expense Category' },
+          { type: 'link', to: '/expenses/config/items',      label: 'Expense Item' },
+        ],
+      },
+    ],
+  },
   { type: 'link', to: '/analytics',  icon: BarChart3,     label: 'Analytics' },
   { type: 'link', to: '/data-center', icon: Database,      label: 'Data Center' },
-  { type: 'link', to: '/admin',       icon: Settings,      label: 'Administration' },
+  {
+    type: 'group', icon: Settings, label: 'Administration',
+    children: [
+      { type: 'link', to: '/administration/users',               label: 'Users' },
+      { type: 'link', to: '/administration/user-roles',          label: 'User Roles' },
+      { type: 'link', to: '/administration/login-time-policies', label: 'Login Time Policies' },
+      { type: 'link', to: '/administration/evaluation-scripts',  label: 'Evaluation Scripts' },
+      { type: 'link', to: '/administration/failed-time-logs',    label: 'Failed Time Logs' },
+    ],
+  },
 ]
 
 /* ─── Sub-link (leaf) ─────────────────────────────────────────────────── */
