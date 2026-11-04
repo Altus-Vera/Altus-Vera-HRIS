@@ -104,9 +104,23 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
   );
   const set = (name: string, val: string) => setParams(p => ({ ...p, [name]: val }));
 
-  const handlePreview = () => {
-    const qs = new URLSearchParams({ ReportName: report.key, ReportPath: report.folder, ...params }).toString();
-    window.open(`/api/analytics/reports/preview?${qs}`, '_blank');
+  const buildQs = () => new URLSearchParams({ ReportName: report.key, ReportPath: report.folder, ...params }).toString();
+
+  const handleAction = (action: 'preview' | 'excel-download' | 'excel-view' | 'pivot') => {
+    const qs = buildQs();
+    if (action === 'excel-download') {
+      const a = document.createElement('a');
+      a.href = `/api/analytics/reports/excel?${qs}`;
+      a.download = `${report.key}.xlsx`;
+      a.click();
+    } else {
+      const urls: Record<string, string> = {
+        preview: `/api/analytics/reports/preview?${qs}`,
+        'excel-view': `/api/analytics/reports/excel-view?${qs}`,
+        pivot: `/api/analytics/reports/pivot?${qs}`,
+      };
+      window.open(urls[action], '_blank');
+    }
   };
 
   const renderField = (f: FieldDef) => {
@@ -160,12 +174,22 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
         </div>
       )}
 
-      <div>
-        <button
-          onClick={handlePreview}
-          className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg"
-        >
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => handleAction('preview')}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
           Preview (Report)
+        </button>
+        <button onClick={() => handleAction('excel-download')}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
+          Excel (Raw) - Download
+        </button>
+        <button onClick={() => handleAction('excel-view')}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
+          Excel (Raw) - View Online
+        </button>
+        <button onClick={() => handleAction('pivot')}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
+          Preview Pivot
         </button>
       </div>
     </div>
