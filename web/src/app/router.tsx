@@ -40,6 +40,14 @@ const TrainingCoursesPage            = lazy(() => import('@/features/training/co
 const TrainingProgramsPage           = lazy(() => import('@/features/training/components/TrainingProgramsPage').then(m => ({ default: m.TrainingProgramsPage })))
 const TrainingNeedApplicationsPage   = lazy(() => import('@/features/training/components/TrainingNeedApplicationsPage').then(m => ({ default: m.TrainingNeedApplicationsPage })))
 
+const AnalyticsLayout                = lazy(() => import('@/features/analytics/components/AnalyticsLayout').then(m => ({ default: m.AnalyticsLayout })))
+const ReportsPage                    = lazy(() => import('@/features/analytics/components/ReportsPage').then(m => ({ default: m.ReportsPage })))
+const BiReportsPage                  = lazy(() => import('@/features/analytics/components/BiReportsPage').then(m => ({ default: m.BiReportsPage })))
+const ReportDesignerPage             = lazy(() => import('@/features/analytics/components/ReportDesignerPage').then(m => ({ default: m.ReportDesignerPage })))
+const AnalyticsDashboardPage         = lazy(() => import('@/features/analytics/components/DashboardPage').then(m => ({ default: m.DashboardPage })))
+const BiDashboardsPage               = lazy(() => import('@/features/analytics/components/BiDashboardsPage').then(m => ({ default: m.BiDashboardsPage })))
+const BiDashboardDesignerPage        = lazy(() => import('@/features/analytics/components/BiDashboardDesignerPage').then(m => ({ default: m.BiDashboardDesignerPage })))
+
 const AdminLayout                    = lazy(() => import('@/features/administration/components/AdminLayout').then(m => ({ default: m.AdminLayout })))
 const UsersPage                      = lazy(() => import('@/features/administration/components/UsersPage').then(m => ({ default: m.UsersPage })))
 const UserRolesPage                  = lazy(() => import('@/features/administration/components/UserRolesPage').then(m => ({ default: m.UserRolesPage })))
@@ -272,6 +280,19 @@ export const router = createBrowserRouter([
           { path: 'config/subjects',             element: <S><TrainingSubjectsPage /></S> },
           { path: 'config/course-types',         element: <S><TrainingCourseTypesPage /></S> },
           { path: 'config/resource-persons',     element: <S><TrainingResourcePersonsPage /></S> },
+        ],
+      },
+      {
+        path: 'analytics',
+        element: <S><AnalyticsLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/analytics/reports" replace /> },
+          { path: 'reports',                 element: <S><ReportsPage /></S> },
+          { path: 'bi-reports',              element: <S><BiReportsPage /></S> },
+          { path: 'report-designer',         element: <S><ReportDesignerPage /></S> },
+          { path: 'dashboard',               element: <S><AnalyticsDashboardPage /></S> },
+          { path: 'bi-dashboards',           element: <S><BiDashboardsPage /></S> },
+          { path: 'bi-dashboard-designer',   element: <S><BiDashboardDesignerPage /></S> },
         ],
       },
       {

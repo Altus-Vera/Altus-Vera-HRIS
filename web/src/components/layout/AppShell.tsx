@@ -183,7 +183,27 @@ const NAV: NavItem[] = [
       },
     ],
   },
-  { type: 'link', to: '/analytics',  icon: BarChart3,     label: 'Analytics' },
+  {
+    type: 'group', icon: BarChart3, label: 'Analytics',
+    children: [
+      {
+        type: 'subgroup', label: 'Reports',
+        children: [
+          { type: 'link', to: '/analytics/reports',         label: 'Reports' },
+          { type: 'link', to: '/analytics/bi-reports',      label: 'BI Reports' },
+          { type: 'link', to: '/analytics/report-designer', label: 'Report Designer' },
+        ],
+      },
+      {
+        type: 'subgroup', label: 'Dashboards',
+        children: [
+          { type: 'link', to: '/analytics/dashboard',              label: 'Dashboard' },
+          { type: 'link', to: '/analytics/bi-dashboards',          label: 'BI Dashboards' },
+          { type: 'link', to: '/analytics/bi-dashboard-designer',  label: 'BI Dashboard Designer' },
+        ],
+      },
+    ],
+  },
   { type: 'link', to: '/data-center', icon: Database,      label: 'Data Center' },
   {
     type: 'group', icon: Settings, label: 'Administration',
