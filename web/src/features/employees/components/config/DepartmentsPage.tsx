@@ -11,8 +11,8 @@ const lbl = 'block text-sm font-medium text-slate-300 mb-1';
 interface OrgUnitOption { id: number; name: string; }
 
 const columns: Column<DepartmentDto>[] = [
-  { key: 'name', header: 'Name', render: r => r.name },
-  { key: 'orgUnitName', header: 'Company / Org Unit', render: r => r.orgUnitName ?? '—' },
+  { key: 'name', header: 'Name', render: (v) => v },
+  { key: 'orgUnitName', header: 'Company / Org Unit', render: (v) => v ?? '—' },
 ];
 
 export default function DepartmentsPage() {

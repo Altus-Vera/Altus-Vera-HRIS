@@ -4,7 +4,7 @@ import type { LookupDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
 const nameCol: Column<LookupDto>[] = [
-  { key: 'name', header: 'Name', render: r => r.name },
+  { key: 'name', header: 'Name', render: (v) => v },
 ];
 
 const nameForm = (v: Partial<LookupDto>, onChange: (x: Partial<LookupDto>) => void) => (

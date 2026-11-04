@@ -55,14 +55,15 @@ export default function LookupPage<T extends NameOnly>({
   const closeModal = () => { setModalOpen(false); setEditing(null); setForm(emptyForm); };
 
   const actionColumn: Column<T> = {
-    key: 'actions',
+    key: 'id',
     header: '',
-    render: (row) => (
-      <div className="flex gap-1 justify-end">
-        <button onClick={() => openEdit(row)} className="p-1 text-slate-400 hover:text-blue-400 rounded transition-colors">
+    sortable: false,
+    render: (_v, row) => (
+      <div className='flex gap-1 justify-end'>
+        <button onClick={() => openEdit(row as T)} className='p-1 text-slate-400 hover:text-blue-400 rounded transition-colors'>
           <Pencil size={14} />
         </button>
-        <button onClick={() => setDeleteConfirm(row.id)} className="p-1 text-slate-400 hover:text-red-400 rounded transition-colors">
+        <button onClick={() => setDeleteConfirm((row as T).id)} className='p-1 text-slate-400 hover:text-red-400 rounded transition-colors'>
           <Trash2 size={14} />
         </button>
       </div>
@@ -72,19 +73,18 @@ export default function LookupPage<T extends NameOnly>({
   const allColumns = [...columns, actionColumn];
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">{title}</h1>
-        <button
-          onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-        >
-          <Plus size={15} />
-          Add New
-        </button>
-      </div>
-
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+    <div className='space-y-0'>
+      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+        <div className='flex items-center justify-between mb-5'>
+          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>{title}</h2>
+          <button
+            onClick={openCreate}
+            className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'
+          >
+            <Plus size={15} />
+            Add New
+          </button>
+        </div>
         <DataTable
           columns={allColumns}
           data={data}

@@ -143,30 +143,26 @@ export default function DesignationsPage() {
   ]
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Designations</h1>
-          <p className="text-navy-400 text-sm mt-1">{designations.length} designation{designations.length !== 1 ? 's' : ''}</p>
+    <>
+      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+        <div className='flex items-center justify-between mb-5'>
+          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Designations</h2>
+          <button
+            onClick={openNew}
+            className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'
+          >
+            <Plus size={15} />
+            New Designation
+          </button>
         </div>
-        <button
-          onClick={openNew}
-          className="flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-medium transition-colors"
-        >
-          <Plus size={16} />
-          New Designation
-        </button>
+        <DataTable
+          columns={columns}
+          data={designations}
+          isLoading={isLoading}
+          rowKey={r => r.id}
+        />
       </div>
 
-      <DataTable
-        columns={columns}
-        data={designations}
-        isLoading={isLoading}
-        rowKey={r => r.id}
-      />
-
-      {/* Modal */}
       <Modal title={editing ? 'Edit Designation' : 'New Designation'} open={modalOpen} onClose={closeModal} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -219,6 +215,6 @@ export default function DesignationsPage() {
           </div>
         </form>
       </Modal>
-    </div>
+    </>
   )
 }

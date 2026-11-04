@@ -7,7 +7,7 @@ const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text
 const lbl = 'block text-sm font-medium text-slate-300 mb-1';
 
 const columns: Column<LookupWithCodeDto>[] = [
-  { key: 'name', header: 'Name', render: r => r.name },
+  { key: 'name', header: 'Name', render: (v) => v },
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },
 ];
 

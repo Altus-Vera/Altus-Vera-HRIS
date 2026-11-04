@@ -47,7 +47,7 @@ export default function CostCentersTab() {
 
   const columns: Column<CostCenter>[] = [
     { key: 'name', header: 'Name' },
-    { key: 'orgUnitName', header: 'Company', render: r => r.orgUnitName ?? 'â€”' },
+    { key: 'orgUnitName', header: 'Company', render: (v) => v ?? '–' },
     {
       key: 'actions', header: '', sortable: false,
       render: r => (

@@ -8,7 +8,7 @@ const lbl = 'block text-sm font-medium text-slate-300 mb-1';
 
 const columns: Column<OccupationalGradeDto>[] = [
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },
-  { key: 'name', header: 'Name', render: r => r.name },
+  { key: 'name', header: 'Name', render: (v) => v },
 ];
 
 export default function OccupationalGradePage() {

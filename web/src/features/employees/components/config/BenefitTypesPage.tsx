@@ -8,7 +8,7 @@ const lbl = 'block text-sm font-medium text-slate-300 mb-1';
 
 const columns: Column<BenefitTypeDto>[] = [
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },
-  { key: 'name', header: 'Name', render: r => r.name },
+  { key: 'name', header: 'Name', render: (v) => v },
   {
     key: 'isActive', header: 'Active', render: r => (
       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${r.isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-500/20 text-slate-400'}`}>

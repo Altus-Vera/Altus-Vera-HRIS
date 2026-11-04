@@ -288,15 +288,15 @@ export function ShiftSchedulesPage() {
   if (creating) return <ShiftForm onDone={() => setCreating(false)} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Shift Schedules</h1>
+    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='flex items-center justify-between mb-5'>
+        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Shift Schedules</h2>
         <button onClick={() => setCreating(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
           <Plus size={15} /> Add New
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className='border border-navy-700 rounded-lg overflow-hidden'>
         <table className="w-full">
           <thead className="bg-navy-800 border-b border-navy-700">
             <tr>

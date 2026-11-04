@@ -36,33 +36,31 @@ export function FailedTimeLogsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Failed Time Logs</h1>
+    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='flex items-center justify-between mb-5'>
+        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Failed Time Logs</h2>
         <button onClick={() => reprocess.mutate()} disabled={reprocess.isPending}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className='flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50'>
           <RefreshCw size={14} className={reprocess.isPending ? 'animate-spin' : ''} />
           {reprocess.isPending ? 'Processing…' : 'Reprocess'}
         </button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 bg-navy-900 border border-navy-700 rounded-lg p-4">
+      <div className='flex flex-wrap items-end gap-3 bg-navy-800 border border-navy-700 rounded-lg p-4 mb-4'>
         <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1">Start Date</label>
-          <input type="date" className={inp} value={startDate} onChange={e => setStartDate(e.target.value)} />
+          <label className='block text-xs font-medium text-slate-400 mb-1'>Start Date</label>
+          <input type='date' className={inp} value={startDate} onChange={e => setStartDate(e.target.value)} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1">End Date</label>
-          <input type="date" className={inp} value={endDate} onChange={e => setEndDate(e.target.value)} />
+          <label className='block text-xs font-medium text-slate-400 mb-1'>End Date</label>
+          <input type='date' className={inp} value={endDate} onChange={e => setEndDate(e.target.value)} />
         </div>
-        <button onClick={handleSubmit} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+        <button onClick={handleSubmit} className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
           <Search size={14} /> Submit
         </button>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
-        <DataTable<FailedTimeLogDto> data={data} columns={columns} isLoading={isLoading} searchKeys={['machineNumber', 'enrollNumber', 'errorMessage']} />
-      </div>
+      <DataTable<FailedTimeLogDto> data={data} columns={columns} isLoading={isLoading} searchKeys={['machineNumber', 'enrollNumber', 'errorMessage']} />
     </div>
   );
 }

@@ -156,18 +156,18 @@ export default function EmployeeListPage() {
   ]
 
   return (
-    <div className="p-6 space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Employees</h1>
-        <button
-          onClick={() => { setEditId(null); setModalOpen(true) }}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-sm font-medium transition-colors"
-        >
-          <Plus size={15} />
-          New Employee
-        </button>
-      </div>
+    <>
+      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+        <div className='flex items-center justify-between mb-5'>
+          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Employees</h2>
+          <button
+            onClick={() => { setEditId(null); setModalOpen(true) }}
+            className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'
+          >
+            <Plus size={15} />
+            New Employee
+          </button>
+        </div>
 
       {/* Filters bar */}
       <div className="bg-navy-900 border border-navy-700 rounded-lg p-4">
@@ -257,6 +257,7 @@ export default function EmployeeListPage() {
           }}
         />
       )}
-    </div>
+      </div>
+    </>
   )
 }

@@ -88,25 +88,25 @@ export function HolidaysPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-semibold text-white">Holidays</h1>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setYear(y => y - 1)} className="px-2 py-1 text-slate-400 hover:text-white border border-navy-600 rounded">‹</button>
-            <span className="text-white font-medium w-12 text-center">{year}</span>
-            <button onClick={() => setYear(y => y + 1)} className="px-2 py-1 text-slate-400 hover:text-white border border-navy-600 rounded">›</button>
+    <>
+      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+        <div className='flex items-center justify-between mb-5'>
+          <div className='flex items-center gap-4'>
+            <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Holidays</h2>
+            <div className='flex items-center gap-2'>
+              <button onClick={() => setYear(y => y - 1)} className='px-2 py-1 text-slate-400 hover:text-white border border-navy-600 rounded'>‹</button>
+              <span className='text-white font-medium w-12 text-center'>{year}</span>
+              <button onClick={() => setYear(y => y + 1)} className='px-2 py-1 text-slate-400 hover:text-white border border-navy-600 rounded'>›</button>
+            </div>
           </div>
+          <button onClick={() => setModal({ open: true })}
+            className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+            <Plus size={15} /> Add Holiday
+          </button>
         </div>
-        <button onClick={() => setModal({ open: true })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
-          <Plus size={15} /> Add Holiday
-        </button>
-      </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
         <DataTable data={holidays} columns={columns} searchKeys={['name', 'date']} />
       </div>
       {modal.open && <HolidayFormModal open onClose={() => setModal({ open: false })} existing={modal.row} />}
-    </div>
+    </>
   );
 }

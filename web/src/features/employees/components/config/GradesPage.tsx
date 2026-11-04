@@ -7,8 +7,8 @@ const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text
 const lbl = 'block text-sm font-medium text-slate-300 mb-1';
 
 const columns: Column<GradeDto>[] = [
-  { key: 'name', header: 'Name', render: r => r.name },
-  { key: 'rankingOrder', header: 'Ranking Order', render: r => r.rankingOrder },
+  { key: 'name', header: 'Name', render: (v) => v },
+  { key: 'rankingOrder', header: 'Ranking Order', render: (v) => v },
 ];
 
 export default function GradesPage() {
