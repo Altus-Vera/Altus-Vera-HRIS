@@ -4,6 +4,9 @@ import { qualificationMasterApi, lookupApi } from '../../api/lookupApi';
 import type { QualificationMasterDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
+const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+
 const columns: Column<QualificationMasterDto>[] = [
   { key: 'name', header: 'Name', render: r => r.name },
   { key: 'qualificationTypeName', header: 'Qualification Type', render: r => r.qualificationTypeName ?? '—' },
@@ -27,14 +30,12 @@ export default function QualificationsMasterPage() {
       renderForm={(v, onChange) => (
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name <span className="text-red-500">*</span></label>
-            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" />
+            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })} className={inp} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Qualification Type</label>
-            <select value={v.qualificationTypeId ?? ''} onChange={e => onChange({ ...v, qualificationTypeId: e.target.value ? +e.target.value : undefined })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500">
+            <label className={lbl}>Qualification Type</label>
+            <select value={v.qualificationTypeId ?? ''} onChange={e => onChange({ ...v, qualificationTypeId: e.target.value ? +e.target.value : undefined })} className={inp}>
               <option value="">— None —</option>
               {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>

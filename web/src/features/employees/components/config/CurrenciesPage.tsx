@@ -3,6 +3,9 @@ import { currencyApi } from '../../api/lookupApi';
 import type { LookupWithCodeDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
+const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+
 const columns: Column<LookupWithCodeDto>[] = [
   { key: 'name', header: 'Name', render: r => r.name },
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },
@@ -21,14 +24,12 @@ export default function CurrenciesPage() {
       renderForm={(v, onChange) => (
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name <span className="text-red-500">*</span></label>
-            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" />
+            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })} className={inp} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Code <span className="text-red-500">*</span></label>
-            <input type="text" value={v.code ?? ''} onChange={e => onChange({ ...v, code: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" placeholder="e.g. USD" />
+            <label className={lbl}>Code <span className="text-red-400">*</span></label>
+            <input type="text" value={v.code ?? ''} onChange={e => onChange({ ...v, code: e.target.value })} className={inp} placeholder="e.g. USD" />
           </div>
         </div>
       )}

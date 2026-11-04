@@ -84,6 +84,12 @@ public record UpdateEmployeeCommand(
     decimal? DailyWage,
     int? PayGroupId,
     decimal BasicSalary,
+    int? TaxTableId,
+    int? MemberStatusDescriptionId,
+    int? OccupationalGradeDescriptionId,
+    bool EPF,
+    bool ETF,
+    bool Payee,
     string? CardNo,
     bool AllowWebAccess,
     string? Username
@@ -135,6 +141,8 @@ internal sealed class UpdateEmployeeCommandHandler(IApplicationDbContext db)
             request.CustomOTRate, request.OTRate1, request.OTRate2, request.OTRate3,
             request.DeductLate, request.DeductNoPay, request.FlexiHours, request.PayAsDailyWage,
             request.DailyWage, request.PayGroupId, request.BasicSalary,
+            request.TaxTableId, request.MemberStatusDescriptionId, request.OccupationalGradeDescriptionId,
+            request.EPF, request.ETF, request.Payee,
             request.CardNo, request.AllowWebAccess, request.Username);
 
         await db.SaveChangesAsync(cancellationToken);

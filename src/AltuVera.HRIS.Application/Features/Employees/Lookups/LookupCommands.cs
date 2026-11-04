@@ -282,6 +282,26 @@ internal sealed class DeleteMembershipInstituteHandler(IApplicationDbContext db)
     { var e = await db.MembershipInstitutes.FirstOrDefaultAsync(x => x.Id == r.Id, ct) ?? throw new EntityNotFoundException(nameof(MembershipInstitute), r.Id); e.IsDeleted = true; await db.SaveChangesAsync(ct); }
 }
 
+// ── Tax Table ─────────────────────────────────────────────────────────────────
+public record CreateTaxTableCommand(string Name) : IRequest<int>;
+internal sealed class CreateTaxTableHandler(IApplicationDbContext db) : IRequestHandler<CreateTaxTableCommand, int>
+{
+    public async Task<int> Handle(CreateTaxTableCommand r, CancellationToken ct)
+    { var e = TaxTable.Create(r.Name); db.TaxTables.Add(e); await db.SaveChangesAsync(ct); return e.Id; }
+}
+public record UpdateTaxTableCommand(int Id, string Name) : IRequest;
+internal sealed class UpdateTaxTableHandler(IApplicationDbContext db) : IRequestHandler<UpdateTaxTableCommand>
+{
+    public async Task Handle(UpdateTaxTableCommand r, CancellationToken ct)
+    { var e = await db.TaxTables.FirstOrDefaultAsync(x => x.Id == r.Id, ct) ?? throw new EntityNotFoundException(nameof(TaxTable), r.Id); e.Update(r.Name); await db.SaveChangesAsync(ct); }
+}
+public record DeleteTaxTableCommand(int Id) : IRequest;
+internal sealed class DeleteTaxTableHandler(IApplicationDbContext db) : IRequestHandler<DeleteTaxTableCommand>
+{
+    public async Task Handle(DeleteTaxTableCommand r, CancellationToken ct)
+    { var e = await db.TaxTables.FirstOrDefaultAsync(x => x.Id == r.Id, ct) ?? throw new EntityNotFoundException(nameof(TaxTable), r.Id); e.IsDeleted = true; await db.SaveChangesAsync(ct); }
+}
+
 // ── Nationality ───────────────────────────────────────────────────────────────
 public record CreateNationalityCommand(string Name) : IRequest<int>;
 internal sealed class CreateNationalityHandler(IApplicationDbContext db) : IRequestHandler<CreateNationalityCommand, int>

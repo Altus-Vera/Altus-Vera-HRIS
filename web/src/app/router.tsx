@@ -5,8 +5,54 @@ import { useAuthStore } from '@/store/authStore'
 
 const LoginPage        = lazy(() => import('@/features/auth/components/LoginPage'))
 const DashboardPage    = lazy(() => import('@/features/dashboard/components/DashboardPage'))
-const AttendancePage   = lazy(() => import('@/features/attendance/components/AttendancePage'))
-const PayrollPage      = lazy(() => import('@/features/payroll/components/PayrollPage'))
+const PayrollLayout              = lazy(() => import('@/features/payroll/components/PayrollLayout'))
+const AdvancePaymentPage         = lazy(() => import('@/features/payroll/components/AdvancePaymentPage').then(m => ({ default: m.AdvancePaymentPage })))
+const ApprovedOTHoursPage        = lazy(() => import('@/features/payroll/components/ApprovedOTHoursPage').then(m => ({ default: m.ApprovedOTHoursPage })))
+const ApprovedNoPayPage          = lazy(() => import('@/features/payroll/components/ApprovedNoPayPage').then(m => ({ default: m.ApprovedNoPayPage })))
+const NoPayAdjustmentsPage       = lazy(() => import('@/features/payroll/components/NoPayAdjustmentsPage').then(m => ({ default: m.NoPayAdjustmentsPage })))
+const LoanPage                   = lazy(() => import('@/features/payroll/components/LoanPage').then(m => ({ default: m.LoanPage })))
+const SalariesPage               = lazy(() => import('@/features/payroll/components/SalariesPage').then(m => ({ default: m.SalariesPage })))
+const BankTransferFilePage       = lazy(() => import('@/features/payroll/components/BankTransferFilePage').then(m => ({ default: m.BankTransferFilePage })))
+const VariableAllowancesPage     = lazy(() => import('@/features/payroll/components/VariableAllowancesPage').then(m => ({ default: m.VariableAllowancesPage })))
+const VariableDeductionsPage     = lazy(() => import('@/features/payroll/components/VariableDeductionsPage').then(m => ({ default: m.VariableDeductionsPage })))
+const PayrollLoanTypesPage       = lazy(() => import('@/features/payroll/components/config/LoanTypesPage').then(m => ({ default: m.LoanTypesPage })))
+const PayrollAllowancesPage      = lazy(() => import('@/features/payroll/components/config/AllowancesPage').then(m => ({ default: m.AllowancesPage })))
+const PayrollDeductionsPage      = lazy(() => import('@/features/payroll/components/config/DeductionsPage').then(m => ({ default: m.DeductionsPage })))
+const PayGroupsPage              = lazy(() => import('@/features/payroll/components/config/PayGroupsPage').then(m => ({ default: m.PayGroupsPage })))
+const PayrollSalaryGradesPage    = lazy(() => import('@/features/payroll/components/config/SalaryGradesPage').then(m => ({ default: m.SalaryGradesPage })))
+const BankTransferDefsPage       = lazy(() => import('@/features/payroll/components/config/BankTransferDefinitionsPage').then(m => ({ default: m.BankTransferDefinitionsPage })))
+const TaxYearsPage               = lazy(() => import('@/features/payroll/components/config/TaxYearsPage').then(m => ({ default: m.TaxYearsPage })))
+
+const PerformanceLayout              = lazy(() => import('@/features/performance/components/PerformanceLayout'))
+const PerformanceScalesPage          = lazy(() => import('@/features/performance/components/config/PerformanceScalesPage').then(m => ({ default: m.PerformanceScalesPage })))
+const CompetencyGroupsPage           = lazy(() => import('@/features/performance/components/config/CompetencyGroupsPage').then(m => ({ default: m.CompetencyGroupsPage })))
+const CompetencyAreasPage            = lazy(() => import('@/features/performance/components/config/CompetencyAreasPage').then(m => ({ default: m.CompetencyAreasPage })))
+const CompetenciesPage               = lazy(() => import('@/features/performance/components/config/CompetenciesPage').then(m => ({ default: m.CompetenciesPage })))
+const ProficiencyProfilesPage        = lazy(() => import('@/features/performance/components/config/ProficiencyProfilesPage').then(m => ({ default: m.ProficiencyProfilesPage })))
+const PerformanceEvaluationsPage     = lazy(() => import('@/features/performance/components/PerformanceEvaluationsPage').then(m => ({ default: m.PerformanceEvaluationsPage })))
+const GoalGroupsPage                 = lazy(() => import('@/features/performance/components/config/GoalGroupsPage').then(m => ({ default: m.GoalGroupsPage })))
+const GoalProposalsPage              = lazy(() => import('@/features/performance/components/GoalProposalsPage').then(m => ({ default: m.GoalProposalsPage })))
+const AssessmentSheetsPage           = lazy(() => import('@/features/performance/components/AssessmentSheetsPage').then(m => ({ default: m.AssessmentSheetsPage })))
+
+const AttendanceLayout               = lazy(() => import('@/features/attendance/components/AttendanceLayout'))
+const ShiftSchedulesPage             = lazy(() => import('@/features/attendance/components/config/ShiftSchedulesPage').then(m => ({ default: m.ShiftSchedulesPage })))
+const RosterShiftsPage               = lazy(() => import('@/features/attendance/components/config/RosterShiftsPage').then(m => ({ default: m.RosterShiftsPage })))
+const RostersPage                    = lazy(() => import('@/features/attendance/components/RostersPage').then(m => ({ default: m.RostersPage })))
+const EmployeeShiftEntriesPage       = lazy(() => import('@/features/attendance/components/EmployeeShiftEntriesPage').then(m => ({ default: m.EmployeeShiftEntriesPage })))
+const TimeLogsPage                   = lazy(() => import('@/features/attendance/components/TimeLogsPage').then(m => ({ default: m.TimeLogsPage })))
+const AttendanceSheetsPage           = lazy(() => import('@/features/attendance/components/AttendanceSheetsPage').then(m => ({ default: m.AttendanceSheetsPage })))
+const CompanyHolidaysPage            = lazy(() => import('@/features/attendance/components/config/CompanyHolidaysPage').then(m => ({ default: m.CompanyHolidaysPage })))
+const SpecialWorkingDaysPage         = lazy(() => import('@/features/attendance/components/SpecialWorkingDaysPage').then(m => ({ default: m.SpecialWorkingDaysPage })))
+const EmployeeHolidaysPage           = lazy(() => import('@/features/attendance/components/EmployeeHolidaysPage').then(m => ({ default: m.EmployeeHolidaysPage })))
+const LeaveEntitlementsPage          = lazy(() => import('@/features/attendance/components/LeaveEntitlementsPage').then(m => ({ default: m.LeaveEntitlementsPage })))
+const LeavesPage                     = lazy(() => import('@/features/attendance/components/LeavesPage').then(m => ({ default: m.LeavesPage })))
+const LeaveTypesPage                 = lazy(() => import('@/features/attendance/components/config/LeaveTypesPage').then(m => ({ default: m.LeaveTypesPage })))
+
+const LifecycleLayout                = lazy(() => import('@/features/lifecycle/components/LifecycleLayout'))
+const LifecycleApplicationsPage      = lazy(() => import('@/features/lifecycle/components/LifecycleApplicationsPage').then(m => ({ default: m.LifecycleApplicationsPage })))
+const ApproveLifecycleApplicationPage = lazy(() => import('@/features/lifecycle/components/ApproveLifecycleApplicationPage').then(m => ({ default: m.ApproveLifecycleApplicationPage })))
+const LifecycleApplicationTypesPage  = lazy(() => import('@/features/lifecycle/components/config/LifecycleApplicationTypesPage').then(m => ({ default: m.LifecycleApplicationTypesPage })))
+const LifecycleReasonsPage           = lazy(() => import('@/features/lifecycle/components/config/LifecycleReasonsPage').then(m => ({ default: m.LifecycleReasonsPage })))
 
 const OrganizationLayout = lazy(() => import('@/features/organization/components/OrganizationLayout'))
 const OrgUnitsTab    = lazy(() => import('@/features/organization/components/tabs/OrgUnitsTab'))
@@ -108,8 +154,75 @@ export const router = createBrowserRouter([
           { path: 'config/benefit-types',                    element: <S><BenefitTypesPage /></S> },
         ],
       },
-      { path: 'attendance',  element: <S><AttendancePage /></S> },
-      { path: 'payroll',     element: <S><PayrollPage /></S> },
+      {
+        path: 'lifecycle',
+        element: <S><LifecycleLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/lifecycle/applications" replace /> },
+          { path: 'applications',         element: <S><LifecycleApplicationsPage /></S> },
+          { path: 'approve',              element: <S><ApproveLifecycleApplicationPage /></S> },
+          { path: 'config/types',         element: <S><LifecycleApplicationTypesPage /></S> },
+          { path: 'config/reasons',       element: <S><LifecycleReasonsPage /></S> },
+        ],
+      },
+      {
+        path: 'attendance',
+        element: <S><AttendanceLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/attendance/shifts" replace /> },
+          { path: 'shifts',               element: <S><ShiftSchedulesPage /></S> },
+          { path: 'roster-shifts',        element: <S><RosterShiftsPage /></S> },
+          { path: 'rosters',              element: <S><RostersPage /></S> },
+          { path: 'shift-entries',        element: <S><EmployeeShiftEntriesPage /></S> },
+          { path: 'time-logs',            element: <S><TimeLogsPage /></S> },
+          { path: 'attendance-sheets',    element: <S><AttendanceSheetsPage /></S> },
+          { path: 'company-holidays',     element: <S><CompanyHolidaysPage /></S> },
+          { path: 'special-working-days', element: <S><SpecialWorkingDaysPage /></S> },
+          { path: 'employee-holidays',    element: <S><EmployeeHolidaysPage /></S> },
+          { path: 'leave-entitlements',   element: <S><LeaveEntitlementsPage /></S> },
+          { path: 'leaves',               element: <S><LeavesPage /></S> },
+          { path: 'config/leave-types',   element: <S><LeaveTypesPage /></S> },
+        ],
+      },
+      {
+        path: 'payroll',
+        element: <S><PayrollLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/payroll/salaries" replace /> },
+          { path: 'advance-payments',    element: <S><AdvancePaymentPage /></S> },
+          { path: 'approved-ot-hours',   element: <S><ApprovedOTHoursPage /></S> },
+          { path: 'approved-no-pay',     element: <S><ApprovedNoPayPage /></S> },
+          { path: 'no-pay-adjustments',  element: <S><NoPayAdjustmentsPage /></S> },
+          { path: 'loans',               element: <S><LoanPage /></S> },
+          { path: 'salaries',            element: <S><SalariesPage /></S> },
+          { path: 'bank-transfer-file',  element: <S><BankTransferFilePage /></S> },
+          { path: 'variable-allowances', element: <S><VariableAllowancesPage /></S> },
+          { path: 'variable-deductions', element: <S><VariableDeductionsPage /></S> },
+          { path: 'config/loan-types',              element: <S><PayrollLoanTypesPage /></S> },
+          { path: 'config/allowances',              element: <S><PayrollAllowancesPage /></S> },
+          { path: 'config/deductions',              element: <S><PayrollDeductionsPage /></S> },
+          { path: 'config/pay-groups',              element: <S><PayGroupsPage /></S> },
+          { path: 'config/salary-grades',           element: <S><PayrollSalaryGradesPage /></S> },
+          { path: 'config/bank-transfer-defs',      element: <S><BankTransferDefsPage /></S> },
+          { path: 'config/tax-years',               element: <S><TaxYearsPage /></S> },
+        ],
+      },
+      {
+        path: 'performance',
+        element: <S><PerformanceLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/performance/config/performance-scales" replace /> },
+          { path: 'config/performance-scales',   element: <S><PerformanceScalesPage /></S> },
+          { path: 'config/competency-groups',    element: <S><CompetencyGroupsPage /></S> },
+          { path: 'config/competency-areas',     element: <S><CompetencyAreasPage /></S> },
+          { path: 'config/competencies',         element: <S><CompetenciesPage /></S> },
+          { path: 'config/proficiency-profiles', element: <S><ProficiencyProfilesPage /></S> },
+          { path: 'config/performance-evaluations', element: <S><PerformanceEvaluationsPage /></S> },
+          { path: 'config/goal-groups',          element: <S><GoalGroupsPage /></S> },
+          { path: 'config/goal-proposals',       element: <S><GoalProposalsPage /></S> },
+          { path: 'config/assessment-sheets',    element: <S><AssessmentSheetsPage /></S> },
+        ],
+      },
       {
         path: 'organization',
         element: <S><OrganizationLayout /></S>,

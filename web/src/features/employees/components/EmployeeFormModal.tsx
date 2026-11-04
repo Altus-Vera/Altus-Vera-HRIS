@@ -1,7 +1,15 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
-import { X, ChevronDown, ChevronRight } from 'lucide-react'
-import { employeeApi, CreateEmployeeRequest, UpdateEmployeeRequest } from '../api/employeeApi'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { X, ChevronDown, ChevronRight, Plus, Pencil, Trash2 } from 'lucide-react'
+import {
+  employeeApi, CreateEmployeeRequest, UpdateEmployeeRequest,
+  DependentDto, EmergencyContactDto, BankAccountDto, QualificationDto,
+  ExperienceDto, ExpertiseDto, MembershipDto, AssetDto, MiscDto, AttachmentDto,
+} from '../api/employeeApi'
+import { gradeApi, departmentApi, lookupApi, occupationalGradeApi } from '../api/lookupApi'
+import { apiClient } from '@/services/api/client'
+
+interface SimpleOption { id: number; name: string }
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -61,6 +69,9 @@ function blankForm(): Partial<UpdateEmployeeRequest> {
     flexiHours: false,
     payAsDailyWage: false,
     basicSalary: 0,
+    epf: false,
+    etf: false,
+    payee: false,
     allowWebAccess: false,
   }
 }
@@ -125,10 +136,53 @@ function Checkbox({ label, checked, onChange }: { label: string; checked: boolea
   )
 }
 
+function LookupSelect({ value, onChange, options, placeholder = '— Select —' }: {
+  value: number | null | undefined
+  onChange: (v: number | null) => void
+  options: SimpleOption[]
+  placeholder?: string
+}) {
+  return (
+    <select className={selectCls} value={value ?? ''} onChange={e => onChange(e.target.value ? Number(e.target.value) : null)}>
+      <option value="">{placeholder}</option>
+      {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+    </select>
+  )
+}
+
+// ── Sub-table helpers ─────────────────────────────────────────────────────────
+
+const tbtnCls = "px-2 py-1 rounded text-xs"
+const addBtnCls = `${tbtnCls} bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1`
+const editBtnCls = `${tbtnCls} bg-navy-700 hover:bg-navy-600 text-slate-300`
+const delBtnCls  = `${tbtnCls} bg-red-900/60 hover:bg-red-800/80 text-red-300`
+
+function SubTableRow({ children, onEdit, onDelete }: { children: React.ReactNode; onEdit: () => void; onDelete: () => void }) {
+  return (
+    <div className="flex items-center gap-2 px-3 py-2 rounded bg-navy-800 border border-navy-700 text-sm text-slate-300">
+      <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2 min-w-0">{children}</div>
+      <div className="flex gap-1 shrink-0">
+        <button type="button" className={editBtnCls} onClick={onEdit}><Pencil size={12} /></button>
+        <button type="button" className={delBtnCls} onClick={onDelete}><Trash2 size={12} /></button>
+      </div>
+    </div>
+  )
+}
+
+function SubCell({ label, value }: { label?: string; value: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      {label && <span className="text-xs text-slate-500 block">{label}</span>}
+      <span className="truncate block">{value ?? '—'}</span>
+    </div>
+  )
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Props) {
   const isEdit = employeeId !== null
+  const qc = useQueryClient()
 
   const [form, setForm] = useState<Partial<UpdateEmployeeRequest>>(blankForm())
   const [staffNo, setStaffNo] = useState<number>(0)
@@ -218,12 +272,63 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
         dailyWage: existing.dailyWage,
         payGroupId: existing.payGroupId,
         basicSalary: existing.basicSalary,
+        taxTableId: existing.taxTableId,
+        memberStatusDescriptionId: existing.memberStatusDescriptionId,
+        occupationalGradeDescriptionId: existing.occupationalGradeDescriptionId,
+        epf: existing.epf,
+        etf: existing.etf,
+        payee: existing.payee,
         cardNo: existing.cardNo,
         allowWebAccess: existing.allowWebAccess,
         username: existing.username,
       })
     }
   }, [existing])
+
+  // ── Lookup data for dropdowns ────────────────────────────────────────────────
+  // ── Lookup data for dropdowns ────────────────────────────────────────────────
+  const { data: orgUnits = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['orgunits'],
+    queryFn: () => apiClient.get<{ id: number; name: string }[]>('/organization/org-units').then(r => r.data),
+  })
+  const { data: departments = [] } = useQuery({
+    queryKey: ['departments'],
+    queryFn: departmentApi.getAll,
+  })
+  const { data: grades = [] } = useQuery({
+    queryKey: ['grades'],
+    queryFn: gradeApi.getAll,
+  })
+  const { data: designations = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['designations'],
+    queryFn: () => apiClient.get<{ id: number; title: string }[]>('/employees/designations').then(r =>
+      r.data.map(d => ({ id: d.id, name: d.title }))
+    ),
+  })
+  const { data: supervisors = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['employees-simple'],
+    queryFn: () => employeeApi.getAll().then(list => list.map(e => ({ id: e.id, name: e.fullName }))),
+  })
+  const { data: costCenters = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['costcenters'],
+    queryFn: () => apiClient.get<{ id: number; name: string }[]>('/organization/cost-centers').then(r => r.data),
+  })
+  const { data: nationalities = [] } = useQuery({
+    queryKey: ['nationalities'],
+    queryFn: () => lookupApi.getList('nationalities'),
+  })
+  const { data: taxTables = [] } = useQuery({
+    queryKey: ['tax-tables'],
+    queryFn: () => lookupApi.getList('tax-tables'),
+  })
+  const { data: memberStatusDescriptions = [] } = useQuery({
+    queryKey: ['member-status-descriptions'],
+    queryFn: () => lookupApi.getList('member-status-descriptions'),
+  })
+  const { data: occupationalGradeDescriptions = [] } = useQuery({
+    queryKey: ['occupational-grade-descriptions'],
+    queryFn: () => occupationalGradeApi.getAll(),
+  })
 
   const set = <K extends keyof UpdateEmployeeRequest>(key: K, value: UpdateEmployeeRequest[K]) =>
     setForm(f => ({ ...f, [key]: value }))
@@ -337,7 +442,7 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
                   <Select value={form.bloodGroup} onChange={v => set('bloodGroup', v || null)} options={BLOOD_GROUPS} />
                 </Field>
                 <Field label="Nationality">
-                  <input type="number" className={inputCls} value={form.nationalityId ?? ''} onChange={e => set('nationalityId', e.target.value ? Number(e.target.value) : null)} placeholder="Nationality ID" />
+                  <LookupSelect value={form.nationalityId} onChange={v => set('nationalityId', v)} options={nationalities} />
                 </Field>
                 <Field label="Race">
                   <Input value={form.race} onChange={v => set('race', v || null)} />
@@ -466,10 +571,10 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
               </Row>
               <Row>
                 <Field label="Grade">
-                  <input type="number" className={inputCls} value={form.gradeId ?? ''} onChange={e => set('gradeId', e.target.value ? Number(e.target.value) : null)} placeholder="Grade ID" />
+                  <LookupSelect value={form.gradeId} onChange={v => set('gradeId', v)} options={grades.map(g => ({ id: g.id, name: g.name }))} />
                 </Field>
                 <Field label="Designation">
-                  <input type="number" className={inputCls} value={form.designationId ?? ''} onChange={e => set('designationId', e.target.value ? Number(e.target.value) : null)} placeholder="Designation ID" />
+                  <LookupSelect value={form.designationId} onChange={v => set('designationId', v)} options={designations} />
                 </Field>
               </Row>
             </Section>
@@ -478,19 +583,19 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
             <Section title="Organisation" defaultOpen>
               <Row>
                 <Field label="Org Unit *">
-                  <input type="number" className={inputCls} value={form.orgUnitId || ''} onChange={e => set('orgUnitId', Number(e.target.value))} />
+                  <LookupSelect value={form.orgUnitId ?? null} onChange={v => set('orgUnitId', v ?? 0)} options={orgUnits} placeholder="Select Org Unit" />
                 </Field>
                 <Field label="Department">
-                  <input type="number" className={inputCls} value={form.departmentId ?? ''} onChange={e => set('departmentId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.departmentId} onChange={v => set('departmentId', v)} options={departments.map(d => ({ id: d.id, name: d.name }))} />
                 </Field>
                 <Field label="Sub Department">
-                  <input type="number" className={inputCls} value={form.subDepartmentId ?? ''} onChange={e => set('subDepartmentId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.subDepartmentId} onChange={v => set('subDepartmentId', v)} options={departments.map(d => ({ id: d.id, name: d.name }))} />
                 </Field>
                 <Field label="Supervisor">
-                  <input type="number" className={inputCls} value={form.supervisorId ?? ''} onChange={e => set('supervisorId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.supervisorId} onChange={v => set('supervisorId', v)} options={supervisors} />
                 </Field>
                 <Field label="Cost Center">
-                  <input type="number" className={inputCls} value={form.costCenterId ?? ''} onChange={e => set('costCenterId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.costCenterId} onChange={v => set('costCenterId', v)} options={costCenters} />
                 </Field>
                 <Field label="Category">
                   <Input value={form.category} onChange={v => set('category', v || null)} />
@@ -574,7 +679,27 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
               </Row>
             </Section>
 
-            {/* 15. Access Control */}
+            {/* 15. Regulatory Compliance */}
+            <Section title="Regulatory Compliance">
+              <Row>
+                <Field label="Tax Table">
+                  <LookupSelect value={form.taxTableId} onChange={v => set('taxTableId', v)} options={taxTables.map(t => ({ id: t.id, name: t.name }))} />
+                </Field>
+                <Field label="Member Status Description">
+                  <LookupSelect value={form.memberStatusDescriptionId} onChange={v => set('memberStatusDescriptionId', v)} options={memberStatusDescriptions.map(m => ({ id: m.id, name: m.name }))} />
+                </Field>
+                <Field label="Occupational Grade Description">
+                  <LookupSelect value={form.occupationalGradeDescriptionId} onChange={v => set('occupationalGradeDescriptionId', v)} options={occupationalGradeDescriptions.map(o => ({ id: o.id, name: o.name }))} />
+                </Field>
+              </Row>
+              <div className="flex flex-wrap gap-4 pt-1">
+                <Checkbox label="EPF" checked={form.epf} onChange={v => set('epf', v)} />
+                <Checkbox label="ETF" checked={form.etf} onChange={v => set('etf', v)} />
+                <Checkbox label="Payee" checked={form.payee} onChange={v => set('payee', v)} />
+              </div>
+            </Section>
+
+            {/* 16. Access Control */}
             <Section title="Access Control">
               <Row>
                 <Field label="Card No">
@@ -607,6 +732,22 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
               </Section>
             )}
 
+            {/* Sub-table sections — edit mode only */}
+            {isEdit && employeeId !== null && (
+              <>
+                <DependentsSection employeeId={employeeId} qc={qc} />
+                <EmergencyContactsSection employeeId={employeeId} qc={qc} />
+                <BankAccountsSection employeeId={employeeId} qc={qc} />
+                <QualificationsSection employeeId={employeeId} qc={qc} />
+                <ExperiencesSection employeeId={employeeId} qc={qc} />
+                <ExpertiseSection employeeId={employeeId} qc={qc} />
+                <MembershipsSection employeeId={employeeId} qc={qc} />
+                <AssetsSection employeeId={employeeId} qc={qc} />
+                <MiscSection employeeId={employeeId} qc={qc} />
+                <AttachmentsSection employeeId={employeeId} qc={qc} />
+              </>
+            )}
+
           </div>
 
           {/* Footer */}
@@ -629,5 +770,509 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
         </form>
       </div>
     </div>
+  )
+}
+
+// ── Sub-section components ────────────────────────────────────────────────────
+
+type QC = ReturnType<typeof useQueryClient>
+
+// Dependents
+
+function DependentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<DependentDto, 'id'> => ({ name: '', relationship: '', dateOfBirth: null, telephone: null })
+  const [editing, setEditing] = useState<DependentDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['dependents', employeeId], queryFn: () => employeeApi.getDependents(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['dependents', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM   = useMutation({ mutationFn: () => employeeApi.addDependent(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateDependent(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteDependent(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: DependentDto) => { setEditing(r); setForm({ name: r.name, relationship: r.relationship, dateOfBirth: r.dateOfBirth, telephone: r.telephone }); setAdding(false) }
+
+  return (
+    <Section title="Dependents">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Name" value={r.name} />
+            <SubCell label="Relationship" value={r.relationship} />
+            <SubCell label="DOB" value={r.dateOfBirth} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+            <input className={inputCls} placeholder="Relationship" value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
+            <input className={inputCls} type="date" value={form.dateOfBirth ?? ''} onChange={e => setForm(f => ({ ...f, dateOfBirth: e.target.value || null }))} />
+            <input className={inputCls} placeholder="Telephone" value={form.telephone ?? ''} onChange={e => setForm(f => ({ ...f, telephone: e.target.value || null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Emergency Contacts
+
+function EmergencyContactsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<EmergencyContactDto, 'id'> => ({ name: '', relationship: '', mobileNo: null, homeTelNo: null, priorityOrder: 1 })
+  const [editing, setEditing] = useState<EmergencyContactDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['emergency-contacts', employeeId], queryFn: () => employeeApi.getEmergencyContacts(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['emergency-contacts', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addEmergencyContact(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateEmergencyContact(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteEmergencyContact(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: EmergencyContactDto) => { setEditing(r); setForm({ name: r.name, relationship: r.relationship, mobileNo: r.mobileNo, homeTelNo: r.homeTelNo, priorityOrder: r.priorityOrder }); setAdding(false) }
+
+  return (
+    <Section title="Emergency Contacts">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Name" value={r.name} />
+            <SubCell label="Relationship" value={r.relationship} />
+            <SubCell label="Mobile" value={r.mobileNo} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+            <input className={inputCls} placeholder="Relationship" value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
+            <input className={inputCls} placeholder="Mobile No" value={form.mobileNo ?? ''} onChange={e => setForm(f => ({ ...f, mobileNo: e.target.value || null }))} />
+            <input className={inputCls} placeholder="Home Tel" value={form.homeTelNo ?? ''} onChange={e => setForm(f => ({ ...f, homeTelNo: e.target.value || null }))} />
+            <input className={inputCls} type="number" placeholder="Priority" value={form.priorityOrder} onChange={e => setForm(f => ({ ...f, priorityOrder: Number(e.target.value) }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Bank Accounts
+
+function BankAccountsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<BankAccountDto, 'id'> => ({ bank: '', branch: '', accountNo: '', accountType: '', isActive: true })
+  const [editing, setEditing] = useState<BankAccountDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['bank-accounts', employeeId], queryFn: () => employeeApi.getBankAccounts(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['bank-accounts', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addBankAccount(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateBankAccount(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteBankAccount(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: BankAccountDto) => { setEditing(r); setForm({ bank: r.bank, branch: r.branch, accountNo: r.accountNo, accountType: r.accountType, isActive: r.isActive }); setAdding(false) }
+
+  return (
+    <Section title="Bank Accounts">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Bank" value={r.bank} />
+            <SubCell label="Account No" value={r.accountNo} />
+            <SubCell label="Type" value={r.accountType} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Bank" value={form.bank} onChange={e => setForm(f => ({ ...f, bank: e.target.value }))} />
+            <input className={inputCls} placeholder="Branch" value={form.branch} onChange={e => setForm(f => ({ ...f, branch: e.target.value }))} />
+            <input className={inputCls} placeholder="Account No" value={form.accountNo} onChange={e => setForm(f => ({ ...f, accountNo: e.target.value }))} />
+            <input className={inputCls} placeholder="Account Type" value={form.accountType} onChange={e => setForm(f => ({ ...f, accountType: e.target.value }))} />
+            <label className="flex items-center gap-2 text-sm text-slate-300 col-span-full">
+              <input type="checkbox" className={checkboxCls} checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} /> Active
+            </label>
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Qualifications
+
+function QualificationsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<QualificationDto, 'id'> => ({ type: '', qualification: '', year: null })
+  const [editing, setEditing] = useState<QualificationDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['qualifications', employeeId], queryFn: () => employeeApi.getQualifications(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['qualifications', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addQualification(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateQualification(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteQualification(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: QualificationDto) => { setEditing(r); setForm({ type: r.type, qualification: r.qualification, year: r.year }); setAdding(false) }
+
+  return (
+    <Section title="Qualifications">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Type" value={r.type} />
+            <SubCell label="Qualification" value={r.qualification} />
+            <SubCell label="Year" value={r.year} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
+            <input className={inputCls} placeholder="Qualification" value={form.qualification} onChange={e => setForm(f => ({ ...f, qualification: e.target.value }))} />
+            <input className={inputCls} type="number" placeholder="Year" value={form.year ?? ''} onChange={e => setForm(f => ({ ...f, year: e.target.value ? Number(e.target.value) : null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Experiences
+
+function ExperiencesSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<ExperienceDto, 'id'> => ({ type: '', company: '', designation: '', startDate: null, endDate: null })
+  const [editing, setEditing] = useState<ExperienceDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['experiences', employeeId], queryFn: () => employeeApi.getExperiences(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['experiences', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addExperience(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateExperience(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteExperience(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: ExperienceDto) => { setEditing(r); setForm({ type: r.type, company: r.company, designation: r.designation, startDate: r.startDate, endDate: r.endDate }); setAdding(false) }
+
+  return (
+    <Section title="Experience">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Company" value={r.company} />
+            <SubCell label="Designation" value={r.designation} />
+            <SubCell label="Period" value={`${r.startDate ?? '?'} – ${r.endDate ?? 'Present'}`} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
+            <input className={inputCls} placeholder="Company" value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} />
+            <input className={inputCls} placeholder="Designation" value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} />
+            <input className={inputCls} type="date" value={form.startDate ?? ''} onChange={e => setForm(f => ({ ...f, startDate: e.target.value || null }))} />
+            <input className={inputCls} type="date" value={form.endDate ?? ''} onChange={e => setForm(f => ({ ...f, endDate: e.target.value || null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Expertise
+
+function ExpertiseSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<ExpertiseDto, 'id'> => ({ domain: '', area: '', description: null })
+  const [editing, setEditing] = useState<ExpertiseDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['expertise', employeeId], queryFn: () => employeeApi.getExpertise(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['expertise', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addExpertise(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateExpertise(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteExpertise(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: ExpertiseDto) => { setEditing(r); setForm({ domain: r.domain, area: r.area, description: r.description }); setAdding(false) }
+
+  return (
+    <Section title="Expertise">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Domain" value={r.domain} />
+            <SubCell label="Area" value={r.area} />
+            <SubCell label="Description" value={r.description} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Domain" value={form.domain} onChange={e => setForm(f => ({ ...f, domain: e.target.value }))} />
+            <input className={inputCls} placeholder="Area" value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} />
+            <input className={inputCls} placeholder="Description" value={form.description ?? ''} onChange={e => setForm(f => ({ ...f, description: e.target.value || null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Memberships
+
+function MembershipsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<MembershipDto, 'id'> => ({ type: '', institute: '', title: '' })
+  const [editing, setEditing] = useState<MembershipDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['memberships', employeeId], queryFn: () => employeeApi.getMemberships(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['memberships', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addMembership(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateMembership(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteMembership(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: MembershipDto) => { setEditing(r); setForm({ type: r.type, institute: r.institute, title: r.title }); setAdding(false) }
+
+  return (
+    <Section title="Memberships">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Type" value={r.type} />
+            <SubCell label="Institute" value={r.institute} />
+            <SubCell label="Title" value={r.title} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
+            <input className={inputCls} placeholder="Institute" value={form.institute} onChange={e => setForm(f => ({ ...f, institute: e.target.value }))} />
+            <input className={inputCls} placeholder="Title" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Assets
+
+function AssetsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<AssetDto, 'id'> => ({ type: '', status: '', issuedDate: null, returnedDate: null })
+  const [editing, setEditing] = useState<AssetDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['assets', employeeId], queryFn: () => employeeApi.getAssets(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['assets', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addAsset(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateAsset(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteAsset(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: AssetDto) => { setEditing(r); setForm({ type: r.type, status: r.status, issuedDate: r.issuedDate, returnedDate: r.returnedDate }); setAdding(false) }
+
+  return (
+    <Section title="Assets">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Type" value={r.type} />
+            <SubCell label="Status" value={r.status} />
+            <SubCell label="Issued" value={r.issuedDate} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
+            <input className={inputCls} placeholder="Status" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))} />
+            <input className={inputCls} type="date" value={form.issuedDate ?? ''} onChange={e => setForm(f => ({ ...f, issuedDate: e.target.value || null }))} />
+            <input className={inputCls} type="date" value={form.returnedDate ?? ''} onChange={e => setForm(f => ({ ...f, returnedDate: e.target.value || null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Attachments
+
+const API_BASE = 'http://localhost:5000'
+
+function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editName, setEditName]   = useState('')
+  const [editDesc, setEditDesc]   = useState('')
+  const [desc, setDesc]           = useState('')
+  const [fileInput, setFileInput] = useState<HTMLInputElement | null>(null)
+
+  const { data = [] } = useQuery({ queryKey: ['attachments', employeeId], queryFn: () => employeeApi.getAttachments(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['attachments', employeeId] }); setEditingId(null); setEditName(''); setEditDesc(''); setDesc('') }
+
+  const uploadM = useMutation({
+    mutationFn: (file: File) => employeeApi.uploadAttachment(employeeId, file, desc || undefined),
+    onSuccess: inv,
+  })
+  const updateM = useMutation({
+    mutationFn: () => employeeApi.updateAttachment(employeeId, editingId!, editName, editDesc || null),
+    onSuccess: inv,
+  })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteAttachment(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: AttachmentDto) => { setEditingId(r.id); setEditName(r.name); setEditDesc(r.description ?? '') }
+
+  return (
+    <Section title="Attachments">
+      <div className="space-y-2">
+        {data.map(r => (
+          editingId === r.id ? (
+            <div key={r.id} className="grid grid-cols-2 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+              <input className={inputCls} placeholder="Name" value={editName} onChange={e => setEditName(e.target.value)} />
+              <input className={inputCls} placeholder="Description" value={editDesc} onChange={e => setEditDesc(e.target.value)} />
+              <div className="col-span-full flex gap-2">
+                <button type="button" className={addBtnCls} onClick={() => updateM.mutate()}>Save</button>
+                <button type="button" className={editBtnCls} onClick={() => setEditingId(null)}>Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+              <SubCell label="Name" value={r.name} />
+              <SubCell label="Description" value={r.description} />
+              <SubCell label="File" value={
+                <a href={`${API_BASE}${r.filePath}`} target="_blank" rel="noreferrer" className="text-blue-400 underline text-xs truncate block">
+                  Download
+                </a>
+              } />
+            </SubTableRow>
+          )
+        ))}
+
+        {/* Upload row */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <input
+            ref={el => setFileInput(el)}
+            type="file"
+            className="hidden"
+            onChange={e => {
+              const f = e.target.files?.[0]
+              if (f) { uploadM.mutate(f); e.target.value = '' }
+            }}
+          />
+          <input className={`${inputCls} max-w-xs`} placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} />
+          <button
+            type="button"
+            className={addBtnCls}
+            disabled={uploadM.isPending}
+            onClick={() => fileInput?.click()}
+          >
+            <Plus size={12} /> {uploadM.isPending ? 'Uploading…' : 'Upload File'}
+          </button>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+// Misc Activities
+
+function MiscSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
+  const blank = (): Omit<MiscDto, 'id'> => ({ activity: '', remarks: null })
+  const [editing, setEditing] = useState<MiscDto | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(blank())
+
+  const { data = [] } = useQuery({ queryKey: ['misc-activities', employeeId], queryFn: () => employeeApi.getMiscActivities(employeeId) })
+  const inv = () => { qc.invalidateQueries({ queryKey: ['misc-activities', employeeId] }); setAdding(false); setEditing(null); setForm(blank()) }
+
+  const addM    = useMutation({ mutationFn: () => employeeApi.addMisc(employeeId, form), onSuccess: inv })
+  const updateM = useMutation({ mutationFn: () => employeeApi.updateMisc(employeeId, editing!.id, { ...editing!, ...form }), onSuccess: inv })
+  const deleteM = useMutation({ mutationFn: (id: number) => employeeApi.deleteMisc(employeeId, id), onSuccess: inv })
+
+  const startEdit = (r: MiscDto) => { setEditing(r); setForm({ activity: r.activity, remarks: r.remarks }); setAdding(false) }
+
+  return (
+    <Section title="Misc Activities">
+      <div className="space-y-2">
+        {data.map(r => (
+          <SubTableRow key={r.id} onEdit={() => startEdit(r)} onDelete={() => deleteM.mutate(r.id)}>
+            <SubCell label="Activity" value={r.activity} />
+            <SubCell label="Remarks" value={r.remarks} />
+          </SubTableRow>
+        ))}
+        {(adding || editing) && (
+          <div className="grid grid-cols-2 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <input className={inputCls} placeholder="Activity" value={form.activity} onChange={e => setForm(f => ({ ...f, activity: e.target.value }))} />
+            <input className={inputCls} placeholder="Remarks" value={form.remarks ?? ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value || null }))} />
+            <div className="col-span-full flex gap-2">
+              <button type="button" className={addBtnCls} onClick={() => editing ? updateM.mutate() : addM.mutate()}>Save</button>
+              <button type="button" className={editBtnCls} onClick={() => { setAdding(false); setEditing(null); setForm(blank()) }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!adding && !editing && (
+          <button type="button" className={addBtnCls} onClick={() => { setAdding(true); setForm(blank()) }}><Plus size={12} /> Add</button>
+        )}
+      </div>
+    </Section>
   )
 }

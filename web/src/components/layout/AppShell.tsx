@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Clock, DollarSign, Building2,
   TrendingUp, GraduationCap, Receipt, Settings, BarChart3,
   Database, LogOut, Menu, X, Bell, ChevronDown, ChevronRight,
-  GitBranch, Globe, MapPin, Layers, Cog,
+  Cog, RefreshCw,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/lib/utils'
@@ -69,9 +69,87 @@ const NAV: NavItem[] = [
       },
     ],
   },
-  { type: 'link', to: '/attendance',  icon: Clock,         label: 'Attendance' },
-  { type: 'link', to: '/payroll',     icon: DollarSign,    label: 'Payroll' },
-  { type: 'link', to: '/performance', icon: TrendingUp,    label: 'Performance' },
+  {
+    type: 'group', icon: RefreshCw, label: 'Lifecycle',
+    children: [
+      { type: 'link', to: '/lifecycle/applications', label: 'Lifecycle Applications' },
+      { type: 'link', to: '/lifecycle/approve',      label: 'Approve Application' },
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/lifecycle/config/types',   label: 'Application Types' },
+          { type: 'link', to: '/lifecycle/config/reasons', label: 'Lifecycle Reasons' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'group', icon: Clock, label: 'Attendance',
+    children: [
+      { type: 'link', to: '/attendance/shifts',               label: 'Shift Schedules' },
+      { type: 'link', to: '/attendance/roster-shifts',        label: 'Roster Shifts' },
+      { type: 'link', to: '/attendance/rosters',              label: 'Rosters' },
+      { type: 'link', to: '/attendance/shift-entries',        label: 'Employee Shift Entries' },
+      { type: 'link', to: '/attendance/time-logs',            label: 'Time Logs' },
+      { type: 'link', to: '/attendance/attendance-sheets',    label: 'Attendance Sheets' },
+      { type: 'link', to: '/attendance/company-holidays',     label: 'Company Holidays' },
+      { type: 'link', to: '/attendance/special-working-days', label: 'Special Working Days' },
+      { type: 'link', to: '/attendance/employee-holidays',    label: 'Employee Holidays' },
+      { type: 'link', to: '/attendance/leave-entitlements',   label: 'Leave Entitlements' },
+      { type: 'link', to: '/attendance/leaves',               label: 'Leaves' },
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/attendance/config/leave-types', label: 'Leave Types' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'group', icon: DollarSign, label: 'Payroll',
+    children: [
+      { type: 'link', to: '/payroll/advance-payments',   label: 'Advance Payment' },
+      { type: 'link', to: '/payroll/approved-ot-hours',  label: 'Approved OT Hours' },
+      { type: 'link', to: '/payroll/approved-no-pay',    label: 'Approved No Pay' },
+      { type: 'link', to: '/payroll/no-pay-adjustments', label: 'No Pay Adjustments' },
+      { type: 'link', to: '/payroll/loans',              label: 'Loan' },
+      { type: 'link', to: '/payroll/salaries',           label: 'Salaries' },
+      { type: 'link', to: '/payroll/bank-transfer-file', label: 'Bank Transfer File' },
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/payroll/config/loan-types',         label: 'Loan Type' },
+          { type: 'link', to: '/payroll/config/allowances',         label: 'Allowances' },
+          { type: 'link', to: '/payroll/config/deductions',         label: 'Deductions' },
+          { type: 'link', to: '/payroll/variable-allowances',       label: 'Variable Allowances' },
+          { type: 'link', to: '/payroll/variable-deductions',       label: 'Variable Deductions' },
+          { type: 'link', to: '/payroll/config/pay-groups',         label: 'Pay Groups' },
+          { type: 'link', to: '/payroll/config/salary-grades',      label: 'Salary Grades' },
+          { type: 'link', to: '/payroll/config/bank-transfer-defs', label: 'Bank Transfer Definitions' },
+          { type: 'link', to: '/payroll/config/tax-years',          label: 'Tax Year' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'group', icon: TrendingUp, label: 'Performance',
+    children: [
+      {
+        type: 'subgroup', label: 'Configuration',
+        children: [
+          { type: 'link', to: '/performance/config/performance-scales',    label: 'Performance Scale' },
+          { type: 'link', to: '/performance/config/competency-groups',     label: 'Competency Group' },
+          { type: 'link', to: '/performance/config/competency-areas',      label: 'Competency Area' },
+          { type: 'link', to: '/performance/config/competencies',          label: 'Competency' },
+          { type: 'link', to: '/performance/config/proficiency-profiles',  label: 'Proficiency Profile' },
+          { type: 'link', to: '/performance/config/performance-evaluations', label: 'Performance Evaluation' },
+          { type: 'link', to: '/performance/config/goal-groups',           label: 'Goal Group' },
+          { type: 'link', to: '/performance/config/goal-proposals',        label: 'Goal Proposal' },
+          { type: 'link', to: '/performance/config/assessment-sheets',     label: 'Assessment Sheet' },
+        ],
+      },
+    ],
+  },
   { type: 'link', to: '/training',    icon: GraduationCap, label: 'Training' },
   { type: 'link', to: '/expenses',    icon: Receipt,       label: 'Expenses' },
   { type: 'link', to: '/analytics',  icon: BarChart3,     label: 'Analytics' },

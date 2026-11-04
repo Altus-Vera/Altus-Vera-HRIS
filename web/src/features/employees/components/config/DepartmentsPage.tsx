@@ -5,6 +5,9 @@ import type { DepartmentDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 import { apiClient } from '@/services/api/client';
 
+const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+
 interface OrgUnitOption { id: number; name: string; }
 
 const columns: Column<DepartmentDto>[] = [
@@ -15,7 +18,7 @@ const columns: Column<DepartmentDto>[] = [
 export default function DepartmentsPage() {
   const { data: orgUnits = [] } = useQuery<OrgUnitOption[]>({
     queryKey: ['org-units-simple'],
-    queryFn: () => apiClient.get<OrgUnitOption[]>('/api/v1/orgunits').then(r => r.data),
+    queryFn: () => apiClient.get<OrgUnitOption[]>('/orgunits').then(r => r.data),
   });
 
   const { data: depts = [] } = useQuery<DepartmentDto[]>({
@@ -35,22 +38,19 @@ export default function DepartmentsPage() {
       renderForm={(v, onChange) => (
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name <span className="text-red-500">*</span></label>
-            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" />
+            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })} className={inp} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Company / Org Unit</label>
-            <select value={v.orgUnitId ?? ''} onChange={e => onChange({ ...v, orgUnitId: e.target.value ? +e.target.value : undefined })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500">
+            <label className={lbl}>Company / Org Unit</label>
+            <select value={v.orgUnitId ?? ''} onChange={e => onChange({ ...v, orgUnitId: e.target.value ? +e.target.value : undefined })} className={inp}>
               <option value="">— None —</option>
               {orgUnits.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Parent Department</label>
-            <select value={v.parentDepartmentId ?? ''} onChange={e => onChange({ ...v, parentDepartmentId: e.target.value ? +e.target.value : undefined })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500">
+            <label className={lbl}>Parent Department</label>
+            <select value={v.parentDepartmentId ?? ''} onChange={e => onChange({ ...v, parentDepartmentId: e.target.value ? +e.target.value : undefined })} className={inp}>
               <option value="">— None —</option>
               {depts.filter(d => d.id !== (v as DepartmentDto).id).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>

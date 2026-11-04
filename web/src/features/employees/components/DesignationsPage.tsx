@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Pencil, Trash2, X, Check } from 'lucide-react'
+import { Plus, Pencil, Trash2 } from 'lucide-react'
 import { employeeApi, DesignationDto, CreateDesignationRequest } from '../api/employeeApi'
 import { DataTable } from '@/components/ui/DataTable'
 import { orgUnitApi } from '@/services/api/organizationApi'

@@ -18,9 +18,9 @@ export default function LevelsTab() {
   const { data = [], isLoading } = useQuery({ queryKey: ['org-unit-levels'], queryFn: levelApi.getAll })
 
   const save = useMutation({
-    mutationFn: () => modal.editing
+    mutationFn: () => (modal.editing
       ? levelApi.update(modal.editing.id, form.name, Number(form.levelId))
-      : levelApi.create(form.name, Number(form.levelId)),
+      : levelApi.create(form.name, Number(form.levelId))).then(() => {}),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['org-unit-levels'] }); setModal({ open: false }) },
   })
   const del = useMutation({

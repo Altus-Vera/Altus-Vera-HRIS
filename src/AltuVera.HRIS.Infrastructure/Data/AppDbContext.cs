@@ -2,6 +2,7 @@ using AltuVera.HRIS.Application.Common.Interfaces;
 using AltuVera.HRIS.Domain.Common;
 using AltuVera.HRIS.Domain.Entities.Attendance;
 using AltuVera.HRIS.Domain.Entities.Employees;
+using AltuVera.HRIS.Domain.Entities.Lifecycle;
 using AltuVera.HRIS.Domain.Entities.Organization;
 using AltuVera.HRIS.Domain.Entities.Payroll;
 using MediatR;
@@ -37,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IMediator medi
     public DbSet<QualificationMaster> QualificationsMaster => Set<QualificationMaster>();
     public DbSet<RecreationalActivityCategory> RecreationalActivityCategories => Set<RecreationalActivityCategory>();
     public DbSet<RecreationalActivity> RecreationalActivities => Set<RecreationalActivity>();
+    public DbSet<TaxTable> TaxTables => Set<TaxTable>();
     public DbSet<MemberStatusDescription> MemberStatusDescriptions => Set<MemberStatusDescription>();
     public DbSet<EmployeeAssetType> EmployeeAssetTypes => Set<EmployeeAssetType>();
     public DbSet<EmployeeRequestType> EmployeeRequestTypes => Set<EmployeeRequestType>();
@@ -56,8 +58,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IMediator medi
     public DbSet<EmployeeAttachment> EmployeeAttachments => Set<EmployeeAttachment>();
     public DbSet<EmployeeMisc> EmployeeMiscActivities => Set<EmployeeMisc>();
 
+    // Lifecycle
+    public DbSet<LifecycleReason> LifecycleReasons => Set<LifecycleReason>();
+    public DbSet<LifecycleApplicationType> LifecycleApplicationTypes => Set<LifecycleApplicationType>();
+    public DbSet<LifecycleApplicationTypeField> LifecycleApplicationTypeFields => Set<LifecycleApplicationTypeField>();
+    public DbSet<LifecycleApplicationTypeReason> LifecycleApplicationTypeReasons => Set<LifecycleApplicationTypeReason>();
+    public DbSet<LifecycleApplication> LifecycleApplications => Set<LifecycleApplication>();
+    public DbSet<LifecycleApplicationChange> LifecycleApplicationChanges => Set<LifecycleApplicationChange>();
+
     // Attendance
     public DbSet<ShiftSchedule> ShiftSchedules => Set<ShiftSchedule>();
+    public DbSet<ShiftEntry> ShiftEntries => Set<ShiftEntry>();
+    public DbSet<RosterShift> RosterShifts => Set<RosterShift>();
+    public DbSet<Roster> Rosters => Set<Roster>();
+    public DbSet<RosterEntry> RosterEntries => Set<RosterEntry>();
+    public DbSet<EmployeeShiftEntry> EmployeeShiftEntries => Set<EmployeeShiftEntry>();
+    public DbSet<TimeLog> TimeLogs => Set<TimeLog>();
+    public DbSet<CompanyHoliday> CompanyHolidays => Set<CompanyHoliday>();
+    public DbSet<SpecialWorkingDay> SpecialWorkingDays => Set<SpecialWorkingDay>();
+    public DbSet<EmployeeHoliday> EmployeeHolidays => Set<EmployeeHoliday>();
+    public DbSet<LeaveTypeMaster> LeaveTypes => Set<LeaveTypeMaster>();
+    public DbSet<LeaveEntitlement> LeaveEntitlements => Set<LeaveEntitlement>();
     public DbSet<Leave> Leaves => Set<Leave>();
 
     // Payroll

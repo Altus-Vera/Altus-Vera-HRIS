@@ -109,6 +109,14 @@ internal sealed class GetMembershipInstitutesHandler(IApplicationDbContext db) :
         db.MembershipInstitutes.OrderBy(x => x.Name).Select(x => new LookupDto(x.Id, x.Name)).ToListAsync(ct);
 }
 
+// ── Tax Tables ────────────────────────────────────────────────────────────────
+public record GetTaxTablesQuery : IRequest<List<LookupDto>>;
+internal sealed class GetTaxTablesHandler(IApplicationDbContext db) : IRequestHandler<GetTaxTablesQuery, List<LookupDto>>
+{
+    public Task<List<LookupDto>> Handle(GetTaxTablesQuery _, CancellationToken ct) =>
+        db.TaxTables.OrderBy(x => x.Name).Select(x => new LookupDto(x.Id, x.Name)).ToListAsync(ct);
+}
+
 // ── Currencies ────────────────────────────────────────────────────────────────
 public record GetCurrenciesQuery : IRequest<List<LookupWithCodeDto>>;
 internal sealed class GetCurrenciesHandler(IApplicationDbContext db) : IRequestHandler<GetCurrenciesQuery, List<LookupWithCodeDto>>

@@ -10,7 +10,7 @@ export interface RecreationalActivityDto { id: number; name: string; categoryId?
 export interface QualificationMasterDto { id: number; name: string; qualificationTypeId?: number; qualificationTypeName?: string; }
 export interface DepartmentDto { id: number; name: string; orgUnitId?: number; orgUnitName?: string; parentDepartmentId?: number; }
 
-const base = '/api/v1/lookups';
+const base = '/lookups';
 
 // ── Generic simple lookup (name only) ─────────────────────────────────────────
 export const lookupApi = {

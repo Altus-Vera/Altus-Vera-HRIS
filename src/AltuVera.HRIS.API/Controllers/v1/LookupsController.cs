@@ -163,6 +163,23 @@ public class LookupsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> DeleteRecreationalActivityCategory(int id, CancellationToken ct)
     { await mediator.Send(new DeleteRecreationalActivityCategoryCommand(id), ct); return NoContent(); }
 
+    // ── Tax Tables ────────────────────────────────────────────────────────────
+    [HttpGet("tax-tables")]
+    public Task<List<LookupDto>> GetTaxTables(CancellationToken ct) =>
+        mediator.Send(new GetTaxTablesQuery(), ct);
+
+    [HttpPost("tax-tables")]
+    public async Task<IActionResult> CreateTaxTable([FromBody] CreateTaxTableCommand cmd, CancellationToken ct) =>
+        Ok(await mediator.Send(cmd, ct));
+
+    [HttpPut("tax-tables/{id:int}")]
+    public async Task<IActionResult> UpdateTaxTable(int id, [FromBody] NameOnlyRequest req, CancellationToken ct)
+    { await mediator.Send(new UpdateTaxTableCommand(id, req.Name), ct); return NoContent(); }
+
+    [HttpDelete("tax-tables/{id:int}")]
+    public async Task<IActionResult> DeleteTaxTable(int id, CancellationToken ct)
+    { await mediator.Send(new DeleteTaxTableCommand(id), ct); return NoContent(); }
+
     // ── Member Status Descriptions ────────────────────────────────────────────
     [HttpGet("member-status-descriptions")]
     public Task<List<LookupDto>> GetMemberStatusDescriptions(CancellationToken ct) =>

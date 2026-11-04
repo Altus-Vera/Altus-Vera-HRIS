@@ -36,6 +36,15 @@ internal sealed class GetEmployeeByIdQueryHandler(IApplicationDbContext db)
         var costCenterName = e.CostCenterId.HasValue
             ? await db.CostCenters.Where(c => c.Id == e.CostCenterId).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken)
             : null;
+        var taxTableName = e.TaxTableId.HasValue
+            ? await db.TaxTables.Where(t => t.Id == e.TaxTableId).Select(t => t.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        var memberStatusName = e.MemberStatusDescriptionId.HasValue
+            ? await db.MemberStatusDescriptions.Where(m => m.Id == e.MemberStatusDescriptionId).Select(m => m.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        var occupationalGradeName = e.OccupationalGradeDescriptionId.HasValue
+            ? await db.OccupationalGradeDescriptions.Where(o => o.Id == e.OccupationalGradeDescriptionId).Select(o => o.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
 
         return new EmployeeDto(
             e.Id, e.StaffNo, e.EPFNo, e.IsActive,
@@ -59,6 +68,9 @@ internal sealed class GetEmployeeByIdQueryHandler(IApplicationDbContext db)
             e.CustomOTRate, e.OTRate1, e.OTRate2, e.OTRate3,
             e.DeductLate, e.DeductNoPay, e.FlexiHours, e.PayAsDailyWage,
             e.DailyWage, e.PayGroupId, e.BasicSalary,
+            e.TaxTableId, taxTableName, e.MemberStatusDescriptionId, memberStatusName,
+            e.OccupationalGradeDescriptionId, occupationalGradeName,
+            e.EPF, e.ETF, e.Payee,
             e.CardNo, e.AllowWebAccess, e.Username);
     }
 }

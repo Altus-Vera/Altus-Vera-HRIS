@@ -7,32 +7,42 @@ namespace AltuVera.HRIS.Domain.Entities.Attendance;
 public class Leave : BaseEntity
 {
     public int EmployeeId { get; private set; }
-    public LeaveType LeaveType { get; private set; }
-    public DateOnly StartDate { get; private set; }
-    public DateOnly EndDate { get; private set; }
-    public decimal Days { get; private set; }
-    public string Reason { get; private set; } = string.Empty;
+    public int LeaveTypeId { get; private set; }
+    public DateOnly Date { get; private set; }
+    public decimal LeaveDays { get; private set; }
+    public int? CoverPersonId { get; private set; }
+    public string? Reason { get; private set; }
     public LeaveStatus Status { get; private set; } = LeaveStatus.Pending;
     public string? ApprovedByUserId { get; private set; }
     public DateTime? ApprovedAt { get; private set; }
     public string? RejectionReason { get; private set; }
 
+    public LeaveTypeMaster? LeaveType { get; private set; }
+
     private Leave() { }
 
-    public static Leave Apply(int employeeId, LeaveType leaveType, DateOnly startDate, DateOnly endDate, string reason)
-    {
-        if (endDate < startDate)
-            throw new BusinessRuleViolationException("Leave end date cannot be before start date.");
-
-        return new Leave
+    public static Leave Apply(int employeeId, int leaveTypeId, DateOnly date, decimal leaveDays, int? coverPersonId, string? reason) =>
+        new()
         {
             EmployeeId = employeeId,
-            LeaveType = leaveType,
-            StartDate = startDate,
-            EndDate = endDate,
-            Days = CalculateDays(startDate, endDate),
-            Reason = reason
+            LeaveTypeId = leaveTypeId,
+            Date = date,
+            LeaveDays = leaveDays,
+            CoverPersonId = coverPersonId,
+            Reason = reason,
         };
+
+    public void Update(int leaveTypeId, DateOnly date, decimal leaveDays, int? coverPersonId, string? reason)
+    {
+        if (Status != LeaveStatus.Pending)
+            throw new BusinessRuleViolationException("Only pending leave applications can be edited.");
+
+        LeaveTypeId = leaveTypeId;
+        Date = date;
+        LeaveDays = leaveDays;
+        CoverPersonId = coverPersonId;
+        Reason = reason;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public void Approve(string approvedByUserId)
@@ -65,7 +75,4 @@ public class Leave : BaseEntity
             UpdatedAt = DateTime.UtcNow;
         }
     }
-
-    private static decimal CalculateDays(DateOnly start, DateOnly end) =>
-        (decimal)(end.DayNumber - start.DayNumber + 1);
 }

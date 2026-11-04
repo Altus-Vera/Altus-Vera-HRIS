@@ -3,6 +3,9 @@ import { jobTaskApi } from '../../api/lookupApi';
 import type { JobTaskDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
+const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+
 const columns: Column<JobTaskDto>[] = [
   { key: 'name', header: 'Name', render: r => r.name },
   { key: 'shortCode', header: 'Short Code', render: r => r.shortCode ?? '—' },
@@ -21,14 +24,12 @@ export default function JobTasksPage() {
       renderForm={(v, onChange) => (
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name <span className="text-red-500">*</span></label>
-            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" />
+            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })} className={inp} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Short Code</label>
-            <input type="text" value={v.shortCode ?? ''} onChange={e => onChange({ ...v, shortCode: e.target.value })}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-500" />
+            <label className={lbl}>Short Code</label>
+            <input type="text" value={v.shortCode ?? ''} onChange={e => onChange({ ...v, shortCode: e.target.value })} className={inp} />
           </div>
         </div>
       )}

@@ -4,15 +4,28 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AltuVera.HRIS.Infrastructure.Data.Configurations.Attendance;
 
-internal sealed class ShiftScheduleConfiguration : IEntityTypeConfiguration<ShiftSchedule>
+public class ShiftScheduleConfiguration : IEntityTypeConfiguration<ShiftSchedule>
 {
-    public void Configure(EntityTypeBuilder<ShiftSchedule> builder)
+    public void Configure(EntityTypeBuilder<ShiftSchedule> b)
     {
-        builder.ToTable("ShiftSchedules");
-        builder.HasKey(s => s.Id);
-        builder.Property(s => s.Name).IsRequired().HasMaxLength(100);
-        builder.Property(s => s.WorkHours).HasPrecision(5, 2);
-        builder.Property(s => s.CreatedBy).IsRequired().HasMaxLength(100);
-        builder.HasQueryFilter(s => !s.IsDeleted);
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Name).HasMaxLength(200).IsRequired();
+        b.Property(x => x.Description).HasMaxLength(500);
+        b.HasQueryFilter(x => !x.IsDeleted);
+
+        b.HasMany(x => x.Entries)
+         .WithOne()
+         .HasForeignKey(e => e.ShiftScheduleId)
+         .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class ShiftEntryConfiguration : IEntityTypeConfiguration<ShiftEntry>
+{
+    public void Configure(EntityTypeBuilder<ShiftEntry> b)
+    {
+        b.HasKey(x => x.Id);
+        b.HasQueryFilter(x => !x.IsDeleted);
+        b.Property(x => x.Duration).HasPrecision(5, 2);
     }
 }

@@ -53,7 +53,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 }
 
 export default function DashboardPage() {
-  const { data, isLoading } = useQuery<DashboardSummary>({
+  const { data } = useQuery<DashboardSummary>({
     queryKey: ['dashboard', 'summary'],
     queryFn: () => apiClient.get('/dashboard/summary').then(r => r.data),
     staleTime: 1000 * 60 * 5,

@@ -121,6 +121,19 @@ internal sealed class RecreationalActivityCategoryConfiguration : IEntityTypeCon
     }
 }
 
+internal sealed class TaxTableConfiguration : IEntityTypeConfiguration<TaxTable>
+{
+    public void Configure(EntityTypeBuilder<TaxTable> b)
+    {
+        b.ToTable("TaxTables");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Name).IsRequired().HasMaxLength(150);
+        b.Property(x => x.CreatedBy).IsRequired().HasMaxLength(100);
+        b.Property(x => x.UpdatedBy).HasMaxLength(100);
+        b.HasQueryFilter(x => !x.IsDeleted);
+    }
+}
+
 internal sealed class MemberStatusDescriptionConfiguration : IEntityTypeConfiguration<MemberStatusDescription>
 {
     public void Configure(EntityTypeBuilder<MemberStatusDescription> b)

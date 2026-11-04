@@ -76,6 +76,14 @@ public class RecreationalActivityCategory : BaseEntity
     public void Update(string name) { Name = name; UpdatedAt = DateTime.UtcNow; }
 }
 
+public class TaxTable : BaseEntity
+{
+    public string Name { get; private set; } = string.Empty;
+    private TaxTable() { }
+    public static TaxTable Create(string name) => new() { Name = name };
+    public void Update(string name) { Name = name; UpdatedAt = DateTime.UtcNow; }
+}
+
 public class MemberStatusDescription : BaseEntity
 {
     public string Name { get; private set; } = string.Empty;

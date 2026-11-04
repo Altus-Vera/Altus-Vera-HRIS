@@ -24,9 +24,9 @@ export default function OrgUnitsTab() {
   const { data: locations = [] } = useQuery({ queryKey: ['locations'], queryFn: locationApi.getAll })
 
   const save = useMutation({
-    mutationFn: () => modal.editing
+    mutationFn: () => (modal.editing
       ? orgUnitApi.update(modal.editing.id, form)
-      : orgUnitApi.create(form),
+      : orgUnitApi.create(form)).then(() => {}),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['org-units'] }); closeModal() },
   })
 

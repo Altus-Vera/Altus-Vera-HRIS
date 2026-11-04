@@ -25,7 +25,7 @@ function OrgNode({ node, depth = 0 }: { node: OrgUnitTreeNode; depth?: number })
           <div className="w-px h-5 bg-slate-600" />
           {/* Horizontal bar + children */}
           <div className="flex items-start gap-0">
-            {node.children.map((child, i) => (
+            {node.children.map((child) => (
               <div key={child.id} className="flex flex-col items-center px-3">
                 {/* Connector line up */}
                 <div className="w-px h-5 bg-slate-600" />

@@ -3,22 +3,25 @@ import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export interface Column<T> {
   key: keyof T | string
-  header: string
-  render?: (row: T) => React.ReactNode
+  label?: string
+  header?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  render?: (value: any, row: T) => React.ReactNode
   sortable?: boolean
 }
 
 interface Props<T> {
   data: T[]
   columns: Column<T>[]
-  rowKey: (row: T) => string | number
+  rowKey?: (row: T) => string | number
+  searchKeys?: string[]
   isLoading?: boolean
   emptyText?: string
 }
 
 const PAGE_SIZES = [10, 25, 50, 100]
 
-export function DataTable<T>({ data, columns, rowKey, isLoading, emptyText = 'No records found' }: Props<T>) {
+export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emptyText = 'No records found' }: Props<T>) {
   const [search, setSearch] = useState('')
   const [pageSize, setPageSize] = useState(10)
   const [page, setPage] = useState(1)
@@ -28,13 +31,14 @@ export function DataTable<T>({ data, columns, rowKey, isLoading, emptyText = 'No
   const filtered = useMemo(() => {
     if (!search) return data
     const q = search.toLowerCase()
+    const keysToSearch = searchKeys ?? columns.map(c => String(c.key))
     return data.filter(row =>
-      columns.some(col => {
-        const val = col.key in (row as object) ? String((row as Record<string, unknown>)[col.key as string] ?? '') : ''
+      keysToSearch.some(k => {
+        const val = String((row as Record<string, unknown>)[k] ?? '')
         return val.toLowerCase().includes(q)
       })
     )
-  }, [data, search, columns])
+  }, [data, search, columns, searchKeys])
 
   const sorted = useMemo(() => {
     if (!sortKey) return filtered
@@ -92,7 +96,7 @@ export function DataTable<T>({ data, columns, rowKey, isLoading, emptyText = 'No
                   onClick={() => col.sortable !== false && handleSort(String(col.key))}
                   className={`px-4 py-3 text-left font-medium whitespace-nowrap ${col.sortable !== false ? 'cursor-pointer select-none hover:text-white' : ''}`}
                 >
-                  {col.header}
+                  {col.label ?? col.header}
                   {sortKey === String(col.key) && (
                     <span className="ml-1 text-brand-500">{sortDir === 'asc' ? '↑' : '↓'}</span>
                   )}
@@ -105,11 +109,11 @@ export function DataTable<T>({ data, columns, rowKey, isLoading, emptyText = 'No
               <tr><td colSpan={columns.length} className="text-center py-8 text-slate-500">Loading…</td></tr>
             ) : paginated.length === 0 ? (
               <tr><td colSpan={columns.length} className="text-center py-8 text-slate-500">{emptyText}</td></tr>
-            ) : paginated.map(row => (
-              <tr key={rowKey(row)} className="hover:bg-navy-800/50 transition-colors">
+            ) : paginated.map((row, ri) => (
+              <tr key={rowKey ? rowKey(row) : ri} className="hover:bg-navy-800/50 transition-colors">
                 {columns.map(col => (
                   <td key={String(col.key)} className="px-4 py-3 text-slate-300">
-                    {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key as string] ?? '')}
+                    {col.render ? col.render((row as Record<string, unknown>)[col.key as string], row) : String((row as Record<string, unknown>)[col.key as string] ?? '')}
                   </td>
                 ))}
               </tr>

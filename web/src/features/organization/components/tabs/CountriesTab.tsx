@@ -16,7 +16,7 @@ export default function CountriesTab() {
   const { data = [], isLoading } = useQuery({ queryKey: ['countries'], queryFn: countryApi.getAll })
 
   const save = useMutation({
-    mutationFn: () => modal.editing ? countryApi.update(modal.editing.id, name) : countryApi.create(name),
+    mutationFn: () => (modal.editing ? countryApi.update(modal.editing.id, name) : countryApi.create(name)).then(() => {}),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['countries'] }); setModal({ open: false }) },
   })
   const del = useMutation({

@@ -1,20 +1,24 @@
 using AltuVera.HRIS.Domain.Entities.Attendance;
+using AltuVera.HRIS.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AltuVera.HRIS.Infrastructure.Data.Configurations.Attendance;
 
-internal sealed class LeaveConfiguration : IEntityTypeConfiguration<Leave>
+public class LeaveConfiguration : IEntityTypeConfiguration<Leave>
 {
-    public void Configure(EntityTypeBuilder<Leave> builder)
+    public void Configure(EntityTypeBuilder<Leave> b)
     {
-        builder.ToTable("Leaves");
-        builder.HasKey(l => l.Id);
-        builder.Property(l => l.Reason).HasMaxLength(1000);
-        builder.Property(l => l.RejectionReason).HasMaxLength(500);
-        builder.Property(l => l.ApprovedByUserId).HasMaxLength(450);
-        builder.Property(l => l.Days).HasPrecision(5, 1);
-        builder.Property(l => l.CreatedBy).IsRequired().HasMaxLength(100);
-        builder.HasQueryFilter(l => !l.IsDeleted);
+        b.HasKey(x => x.Id);
+        b.Property(x => x.LeaveDays).HasPrecision(5, 2);
+        b.Property(x => x.Reason).HasMaxLength(1000);
+        b.Property(x => x.RejectionReason).HasMaxLength(1000);
+        b.Property(x => x.Status).HasConversion<int>();
+        b.HasQueryFilter(x => !x.IsDeleted);
+
+        b.HasOne(x => x.LeaveType)
+         .WithMany()
+         .HasForeignKey(x => x.LeaveTypeId)
+         .OnDelete(DeleteBehavior.Restrict);
     }
 }

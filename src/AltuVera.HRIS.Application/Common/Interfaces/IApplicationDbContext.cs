@@ -1,5 +1,6 @@
 using AltuVera.HRIS.Domain.Entities.Attendance;
 using AltuVera.HRIS.Domain.Entities.Employees;
+using AltuVera.HRIS.Domain.Entities.Lifecycle;
 using AltuVera.HRIS.Domain.Entities.Organization;
 using AltuVera.HRIS.Domain.Entities.Payroll;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ public interface IApplicationDbContext
     DbSet<QualificationMaster> QualificationsMaster { get; }
     DbSet<RecreationalActivityCategory> RecreationalActivityCategories { get; }
     DbSet<RecreationalActivity> RecreationalActivities { get; }
+    DbSet<TaxTable> TaxTables { get; }
     DbSet<MemberStatusDescription> MemberStatusDescriptions { get; }
     DbSet<EmployeeAssetType> EmployeeAssetTypes { get; }
     DbSet<EmployeeRequestType> EmployeeRequestTypes { get; }
@@ -51,8 +53,27 @@ public interface IApplicationDbContext
     DbSet<EmployeeAttachment> EmployeeAttachments { get; }
     DbSet<EmployeeMisc> EmployeeMiscActivities { get; }
 
+    // Lifecycle
+    DbSet<LifecycleReason> LifecycleReasons { get; }
+    DbSet<LifecycleApplicationType> LifecycleApplicationTypes { get; }
+    DbSet<LifecycleApplicationTypeField> LifecycleApplicationTypeFields { get; }
+    DbSet<LifecycleApplicationTypeReason> LifecycleApplicationTypeReasons { get; }
+    DbSet<LifecycleApplication> LifecycleApplications { get; }
+    DbSet<LifecycleApplicationChange> LifecycleApplicationChanges { get; }
+
     // Attendance
     DbSet<ShiftSchedule> ShiftSchedules { get; }
+    DbSet<ShiftEntry> ShiftEntries { get; }
+    DbSet<RosterShift> RosterShifts { get; }
+    DbSet<Roster> Rosters { get; }
+    DbSet<RosterEntry> RosterEntries { get; }
+    DbSet<EmployeeShiftEntry> EmployeeShiftEntries { get; }
+    DbSet<TimeLog> TimeLogs { get; }
+    DbSet<CompanyHoliday> CompanyHolidays { get; }
+    DbSet<SpecialWorkingDay> SpecialWorkingDays { get; }
+    DbSet<EmployeeHoliday> EmployeeHolidays { get; }
+    DbSet<LeaveTypeMaster> LeaveTypes { get; }
+    DbSet<LeaveEntitlement> LeaveEntitlements { get; }
     DbSet<Leave> Leaves { get; }
 
     // Payroll

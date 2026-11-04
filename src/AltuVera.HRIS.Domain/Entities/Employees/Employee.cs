@@ -97,6 +97,14 @@ public class Employee : BaseEntity
     public int? PayGroupId { get; private set; }
     public decimal BasicSalary { get; private set; }
 
+    // ── Regulatory Compliance ────────────────────────────────────────────────
+    public int? TaxTableId { get; private set; }
+    public int? MemberStatusDescriptionId { get; private set; }
+    public int? OccupationalGradeDescriptionId { get; private set; }
+    public bool EPF { get; private set; }
+    public bool ETF { get; private set; }
+    public bool Payee { get; private set; }
+
     // ── Access Control ──────────────────────────────────────────────────────
     public string? CardNo { get; private set; }
     public bool AllowWebAccess { get; private set; }
@@ -169,6 +177,8 @@ public class Employee : BaseEntity
         bool customOTRate, decimal? otRate1, decimal? otRate2, decimal? otRate3,
         bool deductLate, bool deductNoPay, bool flexiHours, bool payAsDailyWage,
         decimal? dailyWage, int? payGroupId, decimal basicSalary,
+        int? taxTableId, int? memberStatusDescriptionId, int? occupationalGradeDescriptionId,
+        bool epf, bool etf, bool payee,
         string? cardNo, bool allowWebAccess, string? username)
     {
         EPFNo = epfNo; IsActive = isActive;
@@ -200,6 +210,8 @@ public class Employee : BaseEntity
         CustomOTRate = customOTRate; OTRate1 = otRate1; OTRate2 = otRate2; OTRate3 = otRate3;
         DeductLate = deductLate; DeductNoPay = deductNoPay; FlexiHours = flexiHours;
         PayAsDailyWage = payAsDailyWage; DailyWage = dailyWage; PayGroupId = payGroupId; BasicSalary = basicSalary;
+        TaxTableId = taxTableId; MemberStatusDescriptionId = memberStatusDescriptionId; OccupationalGradeDescriptionId = occupationalGradeDescriptionId;
+        EPF = epf; ETF = etf; Payee = payee;
         CardNo = cardNo; AllowWebAccess = allowWebAccess; Username = username;
         UpdatedAt = DateTime.UtcNow;
     }

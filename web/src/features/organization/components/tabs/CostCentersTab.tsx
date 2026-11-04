@@ -19,9 +19,9 @@ export default function CostCentersTab() {
   const { data: orgUnits = [] } = useQuery({ queryKey: ['org-units'], queryFn: orgUnitApi.getAll })
 
   const save = useMutation({
-    mutationFn: () => modal.editing
+    mutationFn: () => (modal.editing
       ? costCenterApi.update(modal.editing.id, { code: form.code, name: form.name, description: form.description || undefined, orgUnitId: form.orgUnitId })
-      : costCenterApi.create({ code: form.code, name: form.name, description: form.description || undefined, orgUnitId: form.orgUnitId }),
+      : costCenterApi.create({ code: form.code, name: form.name, description: form.description || undefined, orgUnitId: form.orgUnitId })).then(() => {}),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['cost-centers'] }); closeModal() },
   })
 

@@ -2,8 +2,12 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Search, Pencil, Trash2, X } from 'lucide-react'
 import { employeeApi, EmployeeListDto } from '../api/employeeApi'
+import { departmentApi } from '../api/lookupApi'
+import { apiClient } from '@/services/api/client'
 import { DataTable } from '@/components/ui/DataTable'
 import EmployeeFormModal from './EmployeeFormModal'
+
+interface SimpleOption { id: number; name: string }
 
 type Filters = {
   departmentId?: number
@@ -11,23 +15,19 @@ type Filters = {
   orgUnitId?: number
   designationId?: number
   isActive?: boolean | undefined
-  search?: string
 }
 
 export default function EmployeeListPage() {
   const qc = useQueryClient()
 
-  const [draft, setDraft]     = useState<Filters>({})
+  const [draft, setDraft]   = useState<Filters>({})
   const [applied, setApplied] = useState<Filters>({})
-  const [search, setSearch]   = useState('')
-  const [pageSize, setPageSize] = useState(25)
-  const [modalOpen, setModalOpen]   = useState(false)
-  const [editId, setEditId]         = useState<number | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editId, setEditId]       = useState<number | null>(null)
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ['employees', applied],
     queryFn: () => employeeApi.getAll({
-      search:          applied.search,
       departmentId:    applied.departmentId,
       subDepartmentId: applied.subDepartmentId,
       orgUnitId:       applied.orgUnitId,
@@ -36,17 +36,32 @@ export default function EmployeeListPage() {
     }),
   })
 
+  const { data: departments = [] } = useQuery({
+    queryKey: ['departments-filter'],
+    queryFn: departmentApi.getAll,
+  })
+
+  const { data: orgUnits = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['orgunits-filter'],
+    queryFn: () => apiClient.get<SimpleOption[]>('/organization/org-units').then(r => r.data),
+  })
+
+  const { data: designations = [] } = useQuery<SimpleOption[]>({
+    queryKey: ['designations-filter'],
+    queryFn: () => apiClient.get<{ id: number; title: string }[]>('/employees/designations').then(r =>
+      r.data.map(d => ({ id: d.id, name: d.title }))
+    ),
+  })
+
   const deleteMut = useMutation({
     mutationFn: employeeApi.delete,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['employees'] }),
   })
 
-  const handleSearch = () =>
-    setApplied({ ...draft, search: search || undefined })
+  const handleSearch = () => setApplied({ ...draft })
 
   const handleClear = () => {
     setDraft({})
-    setSearch('')
     setApplied({})
   }
 
@@ -54,8 +69,6 @@ export default function EmployeeListPage() {
     if (!confirm(`Delete employee "${name}"? This cannot be undone.`)) return
     deleteMut.mutate(id)
   }
-
-  const shown = employees.slice(0, pageSize)
 
   const columns = [
     {
@@ -156,7 +169,7 @@ export default function EmployeeListPage() {
         </button>
       </div>
 
-      {/* Filters bar — matches old system */}
+      {/* Filters bar */}
       <div className="bg-navy-900 border border-navy-700 rounded-lg p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
@@ -166,17 +179,8 @@ export default function EmployeeListPage() {
               onChange={e => setDraft(d => ({ ...d, departmentId: e.target.value ? Number(e.target.value) : undefined }))}
               className="rounded bg-navy-800 border border-navy-700 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-600 min-w-[140px]"
             >
-              <option value="">All</option>
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-slate-400">Subdepartment</label>
-            <select
-              value={draft.subDepartmentId ?? ''}
-              onChange={e => setDraft(d => ({ ...d, subDepartmentId: e.target.value ? Number(e.target.value) : undefined }))}
-              className="rounded bg-navy-800 border border-navy-700 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-600 min-w-[140px]"
-            >
-              <option value="">All</option>
+              <option value="">Select Department</option>
+              {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
@@ -186,7 +190,8 @@ export default function EmployeeListPage() {
               onChange={e => setDraft(d => ({ ...d, orgUnitId: e.target.value ? Number(e.target.value) : undefined }))}
               className="rounded bg-navy-800 border border-navy-700 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-600 min-w-[140px]"
             >
-              <option value="">All</option>
+              <option value="">Select Org Unit</option>
+              {orgUnits.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
@@ -196,7 +201,8 @@ export default function EmployeeListPage() {
               onChange={e => setDraft(d => ({ ...d, designationId: e.target.value ? Number(e.target.value) : undefined }))}
               className="rounded bg-navy-800 border border-navy-700 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-600 min-w-[140px]"
             >
-              <option value="">All</option>
+              <option value="">Select Designation</option>
+              {designations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
@@ -209,7 +215,7 @@ export default function EmployeeListPage() {
               }))}
               className="rounded bg-navy-800 border border-navy-700 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-600 min-w-[120px]"
             >
-              <option value="">All</option>
+              <option value="">Select Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
@@ -231,45 +237,13 @@ export default function EmployeeListPage() {
         </div>
       </div>
 
-      {/* Table controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm text-slate-400">
-          <span>Display</span>
-          <select
-            value={pageSize}
-            onChange={e => setPageSize(Number(e.target.value))}
-            className="rounded bg-navy-800 border border-navy-700 px-2 py-1 text-sm text-white focus:outline-none"
-          >
-            {[10, 25, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}
-          </select>
-          <span>records per page</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleSearch()}
-              className="rounded bg-navy-800 border border-navy-700 pl-8 pr-3 py-1.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-600 w-48"
-            />
-          </div>
-        </div>
-      </div>
-
       {/* Table */}
       <DataTable
         columns={columns}
-        data={shown}
+        data={employees}
         isLoading={isLoading}
         rowKey={r => r.id}
       />
-
-      <p className="text-xs text-slate-500">
-        Showing {shown.length} of {employees.length} employees
-      </p>
 
       {/* Modal */}
       {modalOpen && (
