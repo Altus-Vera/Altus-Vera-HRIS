@@ -5,34 +5,42 @@ import { employeeApi } from '@/features/employees/api/employeeApi';
 import { orgUnitApi, OrgUnit } from '@/services/api/organizationApi';
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
+type FieldSource = 'year' | 'month' | 'employee' | 'orgUnit' | 'payGroup' | 'site' | 'designation' | 'department' | 'subDepartment' | 'loanType' | 'taxYear';
+
 type FieldDef =
   | { type: 'date'; name: string; label: string }
-  | { type: 'select'; name: string; label: string; source: 'year' | 'month' | 'employee' | 'orgUnit' | 'payGroup' | 'site' | 'designation' | 'department' | 'subDepartment' | 'loanType' | 'taxYear' }
+  | { type: 'select'; name: string; label: string; source: FieldSource }
   | { type: 'frommonth'; name: 'frommonth'; label: string }
   | { type: 'tomonth'; name: 'tomonth'; label: string };
 
 interface ReportDef {
   key: string;
   label: string;
-  folder: string;
+  folder: 'DynamicReports' | 'Reports';
   fields: FieldDef[];
 }
 
-/* ─── Report definitions ─────────────────────────────────────────────────── */
+/* ─── Constants ──────────────────────────────────────────────────────────── */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
+/* ─── Report definitions ─────────────────────────────────────────────────── */
 const REPORTS: ReportDef[] = [
-  // DynamicReports folder
-  { key: 'BirthdayListReport',       label: 'Birthday List Report',       folder: 'DynamicReports', fields: [] },
-  { key: 'EmployeeDesignations',     label: 'Employee Designations',      folder: 'DynamicReports', fields: [] },
-  { key: 'EmployeeGeneralMaster',    label: 'Employee General Master',    folder: 'DynamicReports', fields: [] },
-  { key: 'EmployeeMasterWork',       label: 'Employee Master Work',       folder: 'DynamicReports', fields: [] },
-  { key: 'NewlyAppointedEmployees',  label: 'Newly Appoined Employees',   folder: 'DynamicReports', fields: [] },
-  { key: 'TimeSheet',                label: 'Time Sheet',                 folder: 'DynamicReports', fields: [] },
-  { key: 'VariableDeductions',       label: 'Variable Deductions',        folder: 'DynamicReports', fields: [] },
-  // Reports folder
+  // ── DynamicReports folder (audited from /DynamicReporting/Criteria) ──────
+  { key: 'BirthdayListReport',      label: 'Birthday List Report',      folder: 'DynamicReports',
+    fields: [{ type:'select', name:'month', label:'Month', source:'month' }] },
+  { key: 'EmployeeDesignations',    label: 'Employee Designations',     folder: 'DynamicReports', fields: [] },
+  { key: 'EmployeeGeneralMaster',   label: 'Employee General Master',   folder: 'DynamicReports',
+    fields: [{ type:'select', name:'OrgUnitId', label:'Org Unit', source:'orgUnit' }] },
+  { key: 'EmployeeMasterWork',      label: 'Employee Master Work',      folder: 'DynamicReports',
+    fields: [{ type:'select', name:'OrgUnitId', label:'Org Unit', source:'orgUnit' }, { type:'select', name:'DepartmentId', label:'Department', source:'department' }] },
+  { key: 'NewlyAppointedEmployees', label: 'Newly Appoined Employees',  folder: 'DynamicReports', fields: [] },
+  { key: 'TimeSheet',               label: 'Time Sheet',                folder: 'DynamicReports',
+    fields: [{ type:'select', name:'EmployeeId', label:'Employee Name', source:'employee' }, { type:'select', name:'Month', label:'Month', source:'month' }] },
+  { key: 'VariableDeductions',      label: 'Variable Deductions',       folder: 'DynamicReports', fields: [] },
+
+  // ── Reports folder (audited from /CodedReports/Criteria) ─────────────────
   { key: 'AdvancePaymentSummaryReport', label: 'Advance Payment Summary Report', folder: 'Reports',
     fields: [{ type:'date', name:'startDate', label:'Start Date' }, { type:'date', name:'endDate', label:'End Date' }] },
   { key: 'AllEmpAttReport', label: 'All Emp Att Report', folder: 'Reports',
@@ -85,41 +93,56 @@ const REPORTS: ReportDef[] = [
     fields: [{ type:'date', name:'startDate', label:'Start Date' }, { type:'date', name:'endDate', label:'End Date' }] },
 ];
 
-const FOLDERS = [
+const FOLDERS: Array<{ label: string; reports: ReportDef[] }> = [
   { label: 'DynamicReports', reports: REPORTS.filter(r => r.folder === 'DynamicReports') },
   { label: 'Reports',        reports: REPORTS.filter(r => r.folder === 'Reports') },
 ];
 
-/* ─── Shared styles ──────────────────────────────────────────────────────── */
+/* ─── Styles ─────────────────────────────────────────────────────────────── */
 const inp = 'w-full bg-navy-800 border border-navy-600 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-500';
 const lbl = 'block text-xs font-medium text-slate-400 mb-1';
+
+type ActionValue = 'Preview' | 'Raw' | 'Online' | 'Pivot';
+const ACTIONS: Array<{ label: string; value: ActionValue }> = [
+  { label: 'Preview (Report)',         value: 'Preview' },
+  { label: 'Excel (Raw) - Download',   value: 'Raw'     },
+  { label: 'Excel (Raw) - View Online',value: 'Online'  },
+  { label: 'Preview Pivot',            value: 'Pivot'   },
+];
 
 /* ─── Filter form ────────────────────────────────────────────────────────── */
 function ReportFilterForm({ report }: { report: ReportDef }) {
   const { data: employees = [] } = useQuery({ queryKey: ['employees'], queryFn: () => employeeApi.getAll() });
-  const { data: orgUnits = [] } = useQuery({ queryKey: ['org-units'], queryFn: () => orgUnitApi.getAll() });
+  const { data: orgUnits  = [] } = useQuery({ queryKey: ['org-units'], queryFn: () => orgUnitApi.getAll() });
 
   const [params, setParams] = useState<Record<string, string>>(() =>
     Object.fromEntries(report.fields.map(f => [f.name, '']))
   );
+
   const set = (name: string, val: string) => setParams(p => ({ ...p, [name]: val }));
 
-  const buildQs = () => new URLSearchParams({ ReportName: report.key, ReportPath: report.folder, ...params }).toString();
+  /* Build URL with all current filter params as query string */
+  const buildUrl = (action: ActionValue) => {
+    const base = report.folder === 'DynamicReports'
+      ? '/api/analytics/dynamic-reports/preview'
+      : '/api/analytics/coded-reports/preview';
+    const qs = new URLSearchParams({ ReportName: report.key, action });
+    Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    return `${base}?${qs.toString()}`;
+  };
 
-  const handleAction = (action: 'preview' | 'excel-download' | 'excel-view' | 'pivot') => {
-    const qs = buildQs();
-    if (action === 'excel-download') {
+  /* Called directly by button onClick — window.open in a user gesture is never blocked */
+  const handleAction = (action: ActionValue) => {
+    if (action === 'Raw') {
+      // Force a file download
       const a = document.createElement('a');
-      a.href = `/api/analytics/reports/excel?${qs}`;
+      a.href = buildUrl(action);
       a.download = `${report.key}.xlsx`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
     } else {
-      const urls: Record<string, string> = {
-        preview: `/api/analytics/reports/preview?${qs}`,
-        'excel-view': `/api/analytics/reports/excel-view?${qs}`,
-        pivot: `/api/analytics/reports/pivot?${qs}`,
-      };
-      window.open(urls[action], '_blank');
+      window.open(buildUrl(action), '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -143,8 +166,8 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
         </div>
       );
     }
-    // select type
-    const { source } = f as { type:'select'; name:string; label:string; source:string };
+
+    const { source } = f as { type:'select'; name:string; label:string; source: FieldSource };
     return (
       <div key={f.name}>
         <label className={lbl}>{f.label}</label>
@@ -160,43 +183,40 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-2">
+    <div className="space-y-6">
+      {/* Report title */}
+      <div className="flex items-center gap-2 pb-2 border-b border-navy-700">
         <FileBarChart size={18} className="text-blue-400 shrink-0" />
         <h2 className="text-lg font-semibold text-white">{report.label}</h2>
       </div>
 
+      {/* Filter fields */}
       {report.fields.length === 0 ? (
         <p className="text-sm text-slate-400">No filter parameters required for this report.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
           {report.fields.map(renderField)}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => handleAction('preview')}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
-          Preview (Report)
-        </button>
-        <button onClick={() => handleAction('excel-download')}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
-          Excel (Raw) - Download
-        </button>
-        <button onClick={() => handleAction('excel-view')}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
-          Excel (Raw) - View Online
-        </button>
-        <button onClick={() => handleAction('pivot')}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded">
-          Preview Pivot
-        </button>
+      {/* Action buttons — same 4 on every report */}
+      <div className="flex flex-wrap gap-2 pt-1">
+        {ACTIONS.map(({ label, value }) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => handleAction(value)}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-medium rounded transition-colors"
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/* ─── Tree item ──────────────────────────────────────────────────────────── */
+/* ─── Folder node ────────────────────────────────────────────────────────── */
 function FolderNode({ folder, reports, onSelect, selectedKey }: {
   folder: string; reports: ReportDef[]; onSelect: (r: ReportDef) => void; selectedKey: string | null;
 }) {
@@ -246,7 +266,7 @@ export function ReportsPage() {
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               className="w-full bg-navy-800 border border-navy-600 rounded pl-8 pr-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Search…"
+              placeholder="Search reports…"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
@@ -254,17 +274,21 @@ export function ReportsPage() {
         </div>
         <div className="flex-1 overflow-y-auto py-2 px-1 space-y-1">
           {filtered.map(f => (
-            <FolderNode key={f.label} folder={f.label} reports={f.reports} onSelect={setSelected} selectedKey={selected?.key ?? null} />
+            <FolderNode
+              key={f.label}
+              folder={f.label}
+              reports={f.reports}
+              onSelect={setSelected}
+              selectedKey={selected?.key ?? null}
+            />
           ))}
         </div>
       </div>
 
-      {/* Report criteria / viewer */}
-      <div className="flex-1 overflow-y-auto bg-navy-950">
+      {/* Criteria / action panel */}
+      <div className="flex-1 overflow-y-auto bg-navy-950 p-6">
         {selected ? (
-          <div className="p-6">
-            <ReportFilterForm key={selected.key} report={selected} />
-          </div>
+          <ReportFilterForm key={selected.key} report={selected} />
         ) : (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-slate-500">
             <FileBarChart size={40} className="text-navy-700" />
