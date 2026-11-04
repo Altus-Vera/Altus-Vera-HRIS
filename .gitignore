@@ -1,0 +1,81 @@
+## ─── .NET ────────────────────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+_ReSharper*/
+*.ReSharper
+*.DotSettings.user
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+packages/
+!**/packages/repositories.config
+!**/packages/*.nupkg
+
+# EF Core Migrations scratch
+migrations.log
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+[Pp]ublish/
+
+# App secrets (NEVER commit)
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/appsettings.Staging.json
+secrets.json
+*.pfx
+*.p12
+
+## ─── Node / React ────────────────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# Vite cache
+.vite/
+
+# Test coverage
+coverage/
+lcov.info
+
+## ─── IDEs ────────────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+## ─── OS ──────────────────────────────────────────────────────────────────────
+desktop.ini
+.Spotlight-V100
+.Trashes
+ehthumbs.db

@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --navy-950: #060E1B;
+    --navy-900: #0D1B2E;
+    --navy-800: #152339;
+    --navy-700: #1A2B4A;
+    --navy-600: #233660;
+    --blue-600: #2970B8;
+    --blue-500: #3D87CC;
+    --blue-400: #5BA4D8;
+    --blue-300: #82BEE8;
+  }
+}
+
+@layer base {
+  body {
+    @apply antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* AG Grid theme override */
+.ag-theme-alpine-dark {
+  --ag-background-color: #0D1B2E;
+  --ag-header-background-color: #152339;
+  --ag-odd-row-background-color: #0D1B2E;
+  --ag-row-hover-color: #1A2B4A;
+  --ag-border-color: #1E3258;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #233660; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2970B8; }
