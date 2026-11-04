@@ -133,17 +133,8 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
 
   /* Called directly by button onClick — window.open in a user gesture is never blocked */
   const handleAction = (action: ActionValue) => {
-    if (action === 'Raw') {
-      // Force a file download
-      const a = document.createElement('a');
-      a.href = buildUrl(action);
-      a.download = `${report.key}.xlsx`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } else {
-      window.open(buildUrl(action), '_blank', 'noopener,noreferrer');
-    }
+    // Always open in a new tab — never navigate the current page
+    window.open(buildUrl(action), '_blank', 'noopener,noreferrer');
   };
 
   const renderField = (f: FieldDef) => {
