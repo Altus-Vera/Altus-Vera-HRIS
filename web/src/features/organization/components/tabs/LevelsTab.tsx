@@ -55,14 +55,16 @@ export default function LevelsTab() {
 
   return (
     <>
-      <div className="card p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-heading">Org Unit Level List</h2>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-heading">Org Unit Level List</h1>
           <button onClick={openNew} className="btn btn-primary btn-sm">
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} rowKey={r => r.id} isLoading={isLoading} />
+        <div className="card p-6">
+          <DataTable data={data} columns={columns} rowKey={r => r.id} isLoading={isLoading} />
+        </div>
       </div>
 
       <Modal title={modal.editing ? 'Edit Level' : 'New Level'} open={modal.open} onClose={() => setModal({ open: false })} size="sm">

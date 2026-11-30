@@ -2,9 +2,9 @@ import { ExternalLink, PenSquare } from 'lucide-react';
 
 export function BiDashboardDesignerPage() {
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">BI Dashboard Designer</h1>
+        <h1 className="text-2xl font-bold text-heading">BI Dashboard Designer</h1>
         <a
           href="/api/analytics/bi-dashboard-designer"
           target="_blank"

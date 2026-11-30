@@ -7,7 +7,7 @@ import { getLeaveBalances, setLeaveBalance, LEAVE_TYPES } from '../../api/attend
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function SetBalanceModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
@@ -77,10 +77,10 @@ export function LeaveBalancesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
           <div className='flex items-center gap-4'>
-            <h2 className='text-lg font-bold text-heading'>Leave Balances</h2>
+            <h1 className='text-2xl font-bold text-heading'>Leave Balances</h1>
             <div className='flex items-center gap-2'>
               <button onClick={() => setYear(y => y - 1)} className='btn btn-secondary btn-sm'>&#8249;</button>
               <span className='text-heading font-medium w-12 text-center'>{year}</span>
@@ -92,7 +92,9 @@ export function LeaveBalancesPage() {
             <Plus size={15} /> Set Balance
           </button>
         </div>
-        <DataTable data={balances} columns={columns} searchKeys={['employeeName', 'leaveType']} />
+        <div className='card p-6'>
+          <DataTable data={balances} columns={columns} searchKeys={['employeeName', 'leaveType']} />
+        </div>
       </div>
       {addModal && <SetBalanceModal open onClose={() => setAddModal(false)} />}
     </>

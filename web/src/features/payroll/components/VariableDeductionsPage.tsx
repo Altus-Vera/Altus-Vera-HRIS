@@ -9,7 +9,7 @@ import {
 } from '../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const fInp = 'form-control';
 
 type FormState = { employeeId: string; deductionId: string; year: string; month: string; amount: string };
@@ -40,7 +40,7 @@ function VarDeductionForm({ editing, onDone }: { editing?: VariableDeductionEntr
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Variable Deductions</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -135,9 +135,9 @@ export function VariableDeductionsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Variable Deductions</h1>
+        <h1 className="text-2xl font-bold text-heading">Variable Deductions</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-primary">
           <Plus size={15} /> New

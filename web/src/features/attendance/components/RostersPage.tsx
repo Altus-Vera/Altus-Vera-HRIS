@@ -95,7 +95,7 @@ function RosterForm({ editing, onDone }: { editing?: RosterDto; onDone: () => vo
   const inp = 'form-control';
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-6">
       {/* Breadcrumb */}
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Roster</button>
@@ -278,9 +278,9 @@ export function RostersPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Rosters</h1>
+        <h1 className="text-2xl font-bold text-heading">Rosters</h1>
         <button onClick={() => setView({ mode: 'create' })}
           className="btn btn-primary">
           <Plus size={15} /> New Roster

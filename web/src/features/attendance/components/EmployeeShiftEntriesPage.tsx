@@ -10,7 +10,7 @@ import {
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const dateInp = 'form-control';
 const tdInp = 'form-control !h-8 !px-2.5 text-xs';
 
@@ -158,7 +158,7 @@ function BulkAddPage({ onDone }: { onDone: () => void }) {
   });
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Employee Shift Entries</button>
         <span>/</span>
@@ -183,12 +183,12 @@ function BulkAddPage({ onDone }: { onDone: () => void }) {
           <table className="w-full text-sm">
             <thead className="bg-subtle border-b border-line">
               <tr>
-                <th className="px-3 py-2 text-left text-muted font-medium w-10">#</th>
-                <th className="px-3 py-2 text-left text-muted font-medium">Employee</th>
-                <th className="px-3 py-2 text-left text-muted font-medium w-36">Working Date</th>
-                <th className="px-3 py-2 text-left text-muted font-medium w-32">Start Time</th>
-                <th className="px-3 py-2 text-left text-muted font-medium w-32">Duration (hrs)</th>
-                <th className="px-3 py-2 text-left text-muted font-medium w-32">Off Time</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-10">#</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Employee</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-36">Working Date</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-32">Start Time</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-32">Duration (hrs)</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-32">Off Time</th>
                 <th className="px-3 py-2 w-16"></th>
               </tr>
             </thead>
@@ -304,9 +304,9 @@ export function EmployeeShiftEntriesPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Employee Shift Entries</h1>
+        <h1 className="text-2xl font-bold text-heading">Employee Shift Entries</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setModal({ open: true })}
             className="btn btn-primary">

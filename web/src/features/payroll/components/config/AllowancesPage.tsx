@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { getAllowances, createAllowance, updateAllowance, deleteAllowance, AllowanceDto } from '../../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 type FormState = Omit<AllowanceDto, 'id'>;
 
@@ -33,7 +33,7 @@ function AllowanceForm({ editing, onDone }: { editing?: AllowanceDto; onDone: ()
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Allowances</button>
         <span>/</span>
@@ -142,15 +142,17 @@ export function AllowancesPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Allowances</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Allowances</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>
-      <DataTable data={items} columns={columns} searchKeys={['name', 'basis', 'type']} />
+      <div className='card p-6'>
+        <DataTable data={items} columns={columns} searchKeys={['name', 'basis', 'type']} />
+      </div>
     </div>
   );
 }

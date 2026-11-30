@@ -154,10 +154,10 @@ function LookupSelect({ value, onChange, options, placeholder = '— Select —'
 
 // ── Sub-table helpers ─────────────────────────────────────────────────────────
 
-const tbtnCls = "px-2 py-1 rounded text-xs"
-const addBtnCls = `${tbtnCls} bg-primary hover:bg-primary-hover text-white flex items-center gap-1`
-const editBtnCls = `${tbtnCls} bg-subtle hover:bg-subtle text-body`
-const delBtnCls  = `${tbtnCls} bg-danger-soft hover:brightness-95 text-danger`
+const tbtnCls = "btn btn-sm"
+const addBtnCls = `${tbtnCls} btn-primary`
+const editBtnCls = `${tbtnCls} btn-secondary`
+const delBtnCls  = `${tbtnCls} bg-danger-soft text-danger hover:brightness-95`
 
 function SubTableRow({ children, onEdit, onDelete }: { children: React.ReactNode; onEdit: () => void; onDelete: () => void }) {
   return (

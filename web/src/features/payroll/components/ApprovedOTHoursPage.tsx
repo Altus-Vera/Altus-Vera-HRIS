@@ -6,7 +6,7 @@ import { employeeApi } from '@/features/employees/api/employeeApi';
 import { getApprovedOTHours, createApprovedOTHour, updateApprovedOTHour, deleteApprovedOTHour, ApprovedOTHourDto } from '../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const fInp = 'form-control';
 
 function OTHourForm({ onDone, existing }: { onDone: () => void; existing?: ApprovedOTHourDto }) {
@@ -29,7 +29,7 @@ function OTHourForm({ onDone, existing }: { onDone: () => void; existing?: Appro
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Approved OT Hours</button>
         <span>/</span><span className="text-heading">{existing ? 'Edit' : 'New'}</span>
@@ -88,7 +88,7 @@ function BulkAddOTForm({ onDone }: { onDone: () => void }) {
   const cellInp = 'w-full bg-transparent text-sm text-heading focus:outline-none focus:ring-1 focus:ring-primary rounded px-1 py-0.5';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Approved OT Hours</button>
         <span>/</span><span className="text-heading">Add By List</span>
@@ -97,10 +97,10 @@ function BulkAddOTForm({ onDone }: { onDone: () => void }) {
         <table className="w-full text-sm">
           <thead className="bg-subtle border-b border-line">
             <tr>
-              <th className="text-left px-3 py-2 text-muted font-medium w-10">#</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Employee</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Date</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Max OT Hours</th>
+              <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-10">#</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Employee</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Date</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Max OT Hours</th>
               <th className="px-3 py-2 w-10">
                 <button onClick={addRow} className="btn btn-primary btn-sm">+ Add</button>
               </th>
@@ -180,9 +180,9 @@ export function ApprovedOTHoursPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Approved OT Hours</h1>
+        <h1 className="text-2xl font-bold text-heading">Approved OT Hours</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setView({ mode: 'bulk' })}
             className="btn btn-green">

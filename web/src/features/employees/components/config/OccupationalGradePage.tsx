@@ -4,7 +4,7 @@ import type { OccupationalGradeDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 const columns: Column<OccupationalGradeDto>[] = [
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },

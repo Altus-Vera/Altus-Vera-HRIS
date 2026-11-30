@@ -7,7 +7,7 @@ import { getPayGroups, createPayGroup, updatePayGroup, deletePayGroup, PayGroupD
 import { orgUnitApi } from '@/services/api/organizationApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function PayGroupModal({ open, onClose, editing }: { open: boolean; onClose: () => void; editing?: PayGroupDto }) {
   const qc = useQueryClient();
@@ -78,15 +78,17 @@ export function PayGroupsPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Pay Groups</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Pay Groups</h1>
           <button onClick={() => setModal({ open: true })}
             className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={groups} columns={columns} searchKeys={['name', 'companyName']} />
+        <div className='card p-6'>
+          <DataTable data={groups} columns={columns} searchKeys={['name', 'companyName']} />
+        </div>
       </div>
       {modal.open && <PayGroupModal open editing={modal.editing} onClose={() => setModal({ open: false })} />}
     </>

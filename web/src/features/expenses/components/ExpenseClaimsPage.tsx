@@ -13,7 +13,7 @@ import {
 } from '../api/expensesApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 interface LineRow { key: number; expenseItemId: string; description: string; quantity: string; unitRate: string; receiptNo: string }
 let _lineKey = 1;
@@ -109,12 +109,12 @@ function ClaimForm({ editing, onClose }: { editing?: ExpenseClaimDto; onClose: (
             <table className="w-full text-sm">
               <thead className="bg-subtle border-b border-line">
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium">Item</th>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium">Description</th>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium w-20">Qty</th>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium w-24">Rate</th>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium w-24">Amount</th>
-                  <th className="px-3 py-2 text-left text-xs text-muted font-medium">Receipt No</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Item</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Description</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-20">Qty</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-24">Rate</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-24">Amount</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Receipt No</th>
                   <th className="px-3 py-2 w-8" />
                 </tr>
               </thead>
@@ -236,11 +236,11 @@ function ViewClaimModal({ claim, onClose }: { claim: ExpenseClaimDto; onClose: (
           <table className="w-full text-sm">
             <thead className="bg-subtle border-b border-line">
               <tr>
-                <th className="px-3 py-2 text-left text-xs text-muted font-medium">Description</th>
-                <th className="px-3 py-2 text-right text-xs text-muted font-medium">Qty</th>
-                <th className="px-3 py-2 text-right text-xs text-muted font-medium">Rate</th>
-                <th className="px-3 py-2 text-right text-xs text-muted font-medium">Amount</th>
-                <th className="px-3 py-2 text-left text-xs text-muted font-medium">Receipt</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Description</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Qty</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Rate</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Amount</th>
+                <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Receipt</th>
               </tr>
             </thead>
             <tbody>
@@ -330,9 +330,9 @@ export function ExpenseClaimsPage() {
 
   return (
     <>
-      <div className="p-6 space-y-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-heading">Expense Claims</h1>
+          <h1 className="text-2xl font-bold text-heading">Expense Claims</h1>
           <button onClick={() => setModal({ open: true })}
             className="btn btn-primary">
             <Plus size={15} /> New Claim

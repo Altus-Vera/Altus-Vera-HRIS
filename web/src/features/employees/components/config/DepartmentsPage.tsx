@@ -6,7 +6,7 @@ import type { Column } from '@/components/ui/DataTable';
 import { apiClient } from '@/services/api/client';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 interface OrgUnitOption { id: number; name: string; }
 

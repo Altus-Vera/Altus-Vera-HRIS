@@ -90,7 +90,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-xl font-display font-semibold text-heading">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-heading">Dashboard</h1>
         <p className="text-sm text-muted mt-0.5">Organisation overview at a glance</p>
       </div>
 
@@ -170,7 +170,7 @@ export default function DashboardPage() {
             <thead>
               <tr className="border-b border-line">
                 {['Name', 'Email', 'Department', 'Joined'].map(h => (
-                  <th key={h} className="text-left text-xs text-muted uppercase tracking-wider font-medium pb-3 pr-4 last:pr-0">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">{h}</th>
                 ))}
               </tr>
             </thead>

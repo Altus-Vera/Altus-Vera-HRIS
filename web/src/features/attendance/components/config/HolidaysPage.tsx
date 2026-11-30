@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { getHolidays, createHoliday, updateHoliday, deleteHoliday, HolidayDto } from '../../api/attendanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function HolidayFormModal({ open, onClose, existing }: { open: boolean; onClose: () => void; existing?: HolidayDto }) {
   const qc = useQueryClient();
@@ -89,10 +89,10 @@ export function HolidaysPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
           <div className='flex items-center gap-4'>
-            <h2 className='text-lg font-bold text-heading'>Holidays</h2>
+            <h1 className='text-2xl font-bold text-heading'>Holidays</h1>
             <div className='flex items-center gap-2'>
               <button onClick={() => setYear(y => y - 1)} className='btn btn-secondary btn-sm'>â€¹</button>
               <span className='text-heading font-medium w-12 text-center'>{year}</span>
@@ -104,7 +104,9 @@ export function HolidaysPage() {
             <Plus size={15} /> Add Holiday
           </button>
         </div>
-        <DataTable data={holidays} columns={columns} searchKeys={['name', 'date']} />
+        <div className='card p-6'>
+          <DataTable data={holidays} columns={columns} searchKeys={['name', 'date']} />
+        </div>
       </div>
       {modal.open && <HolidayFormModal open onClose={() => setModal({ open: false })} existing={modal.row} />}
     </>

@@ -110,14 +110,16 @@ export default function OrgUnitsTab() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Org Unit List</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Org Unit List</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} rowKey={r => r.id} isLoading={isLoading} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} rowKey={r => r.id} isLoading={isLoading} />
+        </div>
       </div>
 
       <Modal title={modal.editing ? 'Edit Org Unit' : 'New Org Unit'} open={modal.open} onClose={closeModal} size='lg'>

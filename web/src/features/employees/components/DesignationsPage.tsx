@@ -144,9 +144,9 @@ export default function DesignationsPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Designations</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Designations</h1>
           <button
             onClick={openNew}
             className='btn btn-primary btn-sm'
@@ -155,12 +155,14 @@ export default function DesignationsPage() {
             New Designation
           </button>
         </div>
-        <DataTable
-          columns={columns}
-          data={designations}
-          isLoading={isLoading}
-          rowKey={r => r.id}
-        />
+        <div className='card p-6'>
+          <DataTable
+            columns={columns}
+            data={designations}
+            isLoading={isLoading}
+            rowKey={r => r.id}
+          />
+        </div>
       </div>
 
       <Modal title={editing ? 'Edit Designation' : 'New Designation'} open={modalOpen} onClose={closeModal} size="md">

@@ -11,7 +11,7 @@ import {
 } from '../api/trainingApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 interface SessionRow { date: string; venue: string; startTime: string; endTime: string }
 const emptySession = (): SessionRow => ({ date: '', venue: '', startTime: '', endTime: '' });
@@ -109,9 +109,9 @@ export function TrainingProgramsPage() {
   );
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Training Programs</h1>
+        <h1 className="text-2xl font-bold text-heading">Training Programs</h1>
         <button onClick={openNew} className="btn btn-primary">
           <Plus size={15} /> New
         </button>

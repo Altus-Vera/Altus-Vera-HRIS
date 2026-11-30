@@ -4,7 +4,7 @@ import { Download } from 'lucide-react';
 import { getSalaryBatches, generateBankTransferFile, MONTHS, YEARS } from '../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 export function BankTransferFilePage() {
   const now = new Date();
@@ -46,8 +46,8 @@ export function BankTransferFilePage() {
   const monthName = (v: number) => MONTHS.find(m => m.v === v)?.l ?? v;
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-xl font-semibold text-heading">Bank Transfer File</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-heading">Bank Transfer File</h1>
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">

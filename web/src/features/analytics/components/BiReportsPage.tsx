@@ -6,8 +6,8 @@ export function BiReportsPage() {
   const { data = [], isLoading } = useQuery({ queryKey: ['bi-reports'], queryFn: getBiReports });
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-xl font-semibold text-heading">Reports</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-heading">Reports</h1>
       <div className="card p-5">
         {isLoading && <p className="px-4 py-6 text-sm text-muted">Loading…</p>}
         {!isLoading && data.length === 0 && <p className="px-4 py-6 text-sm text-muted">No BI reports found.</p>}

@@ -28,9 +28,9 @@ export function ApprovedNoPayPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Approved No Pay</h1>
+        <h1 className="text-2xl font-bold text-heading">Approved No Pay</h1>
         <button className="btn btn-green">
           <Check size={15} /> Approve
         </button>

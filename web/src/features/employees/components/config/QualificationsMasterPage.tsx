@@ -5,7 +5,7 @@ import type { QualificationMasterDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 const columns: Column<QualificationMasterDto>[] = [
   { key: 'name', header: 'Name', render: (v) => v },

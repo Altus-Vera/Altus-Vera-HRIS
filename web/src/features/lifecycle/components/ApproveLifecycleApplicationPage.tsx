@@ -11,7 +11,7 @@ import {
 } from '../api/lifecycleApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 export function ApproveLifecycleApplicationPage() {
   const qc = useQueryClient();
@@ -64,8 +64,8 @@ export function ApproveLifecycleApplicationPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-xl font-semibold text-heading">Approve Lifecycle Applications</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-heading">Approve Lifecycle Applications</h1>
 
       <div className="card p-5">
         <DataTable data={apps} columns={columns} searchKeys={['employeeName', 'typeName', 'reasonName']} />

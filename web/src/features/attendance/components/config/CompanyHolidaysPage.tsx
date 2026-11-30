@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { getCompanyHolidays, createCompanyHoliday, updateCompanyHoliday, deleteCompanyHoliday, CompanyHolidayDto } from '../../api/attendanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 // â"€â"€ Full-page create/edit form â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
@@ -29,7 +29,7 @@ function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone:
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Company Holidays</button>
         <span>/</span>
@@ -118,15 +118,17 @@ export function CompanyHolidaysPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Company Holidays</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Company Holidays</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>
-      <DataTable data={holidays} columns={columns} searchKeys={['date', 'description']} />
+      <div className='card p-6'>
+        <DataTable data={holidays} columns={columns} searchKeys={['date', 'description']} />
+      </div>
     </div>
   );
 }

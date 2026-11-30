@@ -42,14 +42,16 @@ export function ExpenseCategoriesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Expense Categories</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Expense Categories</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        </div>
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit Expense Category' : 'New Expense Category'} size="sm">

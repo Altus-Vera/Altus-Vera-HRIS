@@ -8,7 +8,7 @@ import {
 } from '../../api/performanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: () => void }) {
   const qc = useQueryClient();
@@ -26,7 +26,7 @@ function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: ()
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Competency Area</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -87,15 +87,17 @@ export function CompetencyAreasPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Competency Area</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Competency Area</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>
-      <DataTable data={items} columns={columns} searchKeys={['name', 'competencyGroupName']} />
+      <div className='card p-6'>
+        <DataTable data={items} columns={columns} searchKeys={['name', 'competencyGroupName']} />
+      </div>
     </div>
   );
 }

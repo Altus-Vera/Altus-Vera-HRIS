@@ -8,7 +8,7 @@ import { apiClient } from '@/services/api/client';
 import { employeeApi } from '../api/employeeApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 export interface PendingChangeDto {
   id: number;
@@ -195,9 +195,9 @@ export function PendingChangesPage() {
 
   return (
     <>
-      <div className="p-6 space-y-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-heading">Pending Changes</h1>
+          <h1 className="text-2xl font-bold text-heading">Pending Changes</h1>
           <button onClick={() => setModal({ open: true })}
             className="btn btn-primary">
             <Plus size={15} /> New Request

@@ -8,7 +8,7 @@ import { getUsers, createUser, updateUser, deleteUser, UserDto, getUserRoles, ge
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const chk = 'w-4 h-4 rounded border-line-strong bg-input text-primary focus:ring-primary';
 
 type Form = {
@@ -93,14 +93,16 @@ export function UsersPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Users</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Users</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['username', 'roleName']} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['username', 'roleName']} />
+        </div>
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit User' : 'New User'} size="lg">

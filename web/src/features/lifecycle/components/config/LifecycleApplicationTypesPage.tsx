@@ -19,7 +19,7 @@ import {
 } from '../../api/lifecycleApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 // â"€â"€ Type Form Modal â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
@@ -214,9 +214,9 @@ export function LifecycleApplicationTypesPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Lifecycle Application Types</h1>
+        <h1 className="text-2xl font-bold text-heading">Lifecycle Application Types</h1>
         <button onClick={() => setTypeModal({ open: true })}
           className="btn btn-primary">
           <Plus size={15} /> Add New

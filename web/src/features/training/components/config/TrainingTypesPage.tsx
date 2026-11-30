@@ -45,14 +45,16 @@ export function TrainingTypesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Training Types</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Training Types</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        </div>
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit Training Type' : 'New Training Type'} size="sm">

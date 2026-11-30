@@ -11,7 +11,11 @@ export default function DataCenterLayout() {
   const location = useLocation();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-heading">Data Center</h1>
+        <p className="text-sm text-muted">Import and export HR data in bulk</p>
+      </div>
       <div className="card overflow-hidden">
         <div className="flex border-b border-line">
           {tabs.map(({ to, label, icon: Icon }) => (

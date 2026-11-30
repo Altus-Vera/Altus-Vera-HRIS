@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { locationApi, orgUnitApi } from '@/services/api/organizationApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const fInp = 'form-control';
 
 interface SheetRecord {
@@ -53,7 +53,7 @@ function CreateSheetForm({ onDone }: { onDone: (records: SheetRecord[]) => void;
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={() => onDone([])} className="hover:text-heading">Attendance Sheet</button>
         <span>/</span>
@@ -167,9 +167,9 @@ export function AttendanceSheetsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Attendance Sheets</h1>
+        <h1 className="text-2xl font-bold text-heading">Attendance Sheets</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-green">
           <Plus size={15} /> New

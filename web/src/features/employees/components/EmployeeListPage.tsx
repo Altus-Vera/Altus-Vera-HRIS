@@ -157,9 +157,9 @@ export default function EmployeeListPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Employees</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Employees</h1>
           <button
             onClick={() => { setEditId(null); setModalOpen(true) }}
             className='btn btn-primary btn-sm'
@@ -168,72 +168,74 @@ export default function EmployeeListPage() {
             New Employee
           </button>
         </div>
+        <div className='card p-6'>
 
-      {/* Filters bar */}
-      <div className="card p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <label className="form-label">Department</label>
-            <select
-              value={draft.departmentId ?? ''}
-              onChange={e => setDraft(d => ({ ...d, departmentId: e.target.value ? Number(e.target.value) : undefined }))}
-              className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
+        {/* Filters bar */}
+        <div className="card p-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="form-label">Department</label>
+              <select
+                value={draft.departmentId ?? ''}
+                onChange={e => setDraft(d => ({ ...d, departmentId: e.target.value ? Number(e.target.value) : undefined }))}
+                className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
+              >
+                <option value="">Select Department</option>
+                {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="form-label">Org Unit</label>
+              <select
+                value={draft.orgUnitId ?? ''}
+                onChange={e => setDraft(d => ({ ...d, orgUnitId: e.target.value ? Number(e.target.value) : undefined }))}
+                className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
+              >
+                <option value="">Select Org Unit</option>
+                {orgUnits.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="form-label">Designation</label>
+              <select
+                value={draft.designationId ?? ''}
+                onChange={e => setDraft(d => ({ ...d, designationId: e.target.value ? Number(e.target.value) : undefined }))}
+                className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
+              >
+                <option value="">Select Designation</option>
+                {designations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="form-label">Status</label>
+              <select
+                value={draft.isActive === undefined ? '' : draft.isActive ? 'active' : 'inactive'}
+                onChange={e => setDraft(d => ({
+                  ...d,
+                  isActive: e.target.value === '' ? undefined : e.target.value === 'active',
+                }))}
+                className="form-control !h-8 !px-2.5 text-xs min-w-[120px]"
+              >
+                <option value="">Select Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <button
+              onClick={handleClear}
+              className="btn btn-secondary btn-sm"
             >
-              <option value="">Select Department</option>
-              {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="form-label">Org Unit</label>
-            <select
-              value={draft.orgUnitId ?? ''}
-              onChange={e => setDraft(d => ({ ...d, orgUnitId: e.target.value ? Number(e.target.value) : undefined }))}
-              className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
+              <X size={13} />
+              Clear Filters
+            </button>
+            <button
+              onClick={handleSearch}
+              className="btn btn-primary btn-sm"
             >
-              <option value="">Select Org Unit</option>
-              {orgUnits.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
+              <Search size={13} />
+              Search
+            </button>
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="form-label">Designation</label>
-            <select
-              value={draft.designationId ?? ''}
-              onChange={e => setDraft(d => ({ ...d, designationId: e.target.value ? Number(e.target.value) : undefined }))}
-              className="form-control !h-8 !px-2.5 text-xs min-w-[140px]"
-            >
-              <option value="">Select Designation</option>
-              {designations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="form-label">Status</label>
-            <select
-              value={draft.isActive === undefined ? '' : draft.isActive ? 'active' : 'inactive'}
-              onChange={e => setDraft(d => ({
-                ...d,
-                isActive: e.target.value === '' ? undefined : e.target.value === 'active',
-              }))}
-              className="form-control !h-8 !px-2.5 text-xs min-w-[120px]"
-            >
-              <option value="">Select Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
-          <button
-            onClick={handleClear}
-            className="btn btn-secondary btn-sm"
-          >
-            <X size={13} />
-            Clear Filters
-          </button>
-          <button
-            onClick={handleSearch}
-            className="btn btn-primary btn-sm"
-          >
-            <Search size={13} />
-            Search
-          </button>
         </div>
       </div>
 

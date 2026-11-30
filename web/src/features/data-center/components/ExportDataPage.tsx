@@ -20,7 +20,7 @@ const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 10 }, (_, i) => THIS_YEAR - i);
 
 const inp = 'form-control';
-const lbl = 'block text-xs font-medium text-muted mb-1';
+const lbl = 'form-label';
 
 type ExportKey = 'employees' | 'time-logs' | 'leave-balances' | 'salary-data' | 'payroll-summary' | 'attendance' | 'leave-usage';
 

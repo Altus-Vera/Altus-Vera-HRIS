@@ -8,7 +8,7 @@ import {
 } from '../../api/performanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 interface ScaleValueRow { value: number; label: string; description: string }
 
@@ -46,7 +46,7 @@ function CompetencyForm({ editing, onDone }: { editing?: CompetencyDto; onDone: 
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Competency</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -83,9 +83,9 @@ function CompetencyForm({ editing, onDone }: { editing?: CompetencyDto; onDone: 
               <table className="w-full text-sm">
                 <thead className="bg-subtle border-b border-line">
                   <tr>
-                    <th className="px-4 py-2 text-left text-muted font-medium">Value</th>
-                    <th className="px-4 py-2 text-left text-muted font-medium">Label</th>
-                    <th className="px-4 py-2 text-left text-muted font-medium">Description</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Value</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Label</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Description</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -144,15 +144,17 @@ export function CompetenciesPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Competency</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Competency</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>
-      <DataTable data={items} columns={columns} searchKeys={['name', 'performanceScaleName']} />
+      <div className='card p-6'>
+        <DataTable data={items} columns={columns} searchKeys={['name', 'performanceScaleName']} />
+      </div>
     </div>
   );
 }

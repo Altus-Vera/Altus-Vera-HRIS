@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { getLeaveTypes, createLeaveType, updateLeaveType, deleteLeaveType, LeaveTypeDto } from '../../api/attendanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 type FormState = { name: string; code: string; isShortLeave: boolean; shortLeaveMinutes: string; isActive: boolean };
 
@@ -113,15 +113,17 @@ export function LeaveTypesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Leave Types</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Leave Types</h1>
           <button onClick={() => setModal({ open: true })}
             className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={types} columns={columns} searchKeys={['name', 'code']} />
+        <div className='card p-6'>
+          <DataTable data={types} columns={columns} searchKeys={['name', 'code']} />
+        </div>
       </div>
       {modal.open && <LeaveTypeModal open editing={modal.editing} onClose={() => setModal({ open: false })} />}
     </>

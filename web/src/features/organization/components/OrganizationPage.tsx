@@ -25,7 +25,7 @@ export default function OrganizationPage() {
     <div className="flex flex-col h-full">
       {/* Page header */}
       <div className="px-6 pt-6 pb-0">
-        <h1 className="text-xl font-semibold text-heading mb-4">Organization</h1>
+        <h1 className="text-2xl font-bold text-heading mb-4">Organization</h1>
 
         {/* Tab bar */}
         <div className="flex gap-1 border-b border-line-strong">

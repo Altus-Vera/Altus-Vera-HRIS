@@ -11,7 +11,7 @@ import {
 } from '../api/performanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function AssessmentSheetForm({ editing, onClose }: { editing?: AssessmentSheetDto; onClose: () => void }) {
   const qc = useQueryClient();
@@ -108,9 +108,9 @@ export function AssessmentSheetsPage() {
 
   return (
     <>
-      <div className="p-6 space-y-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-heading">Assessment Sheet</h1>
+          <h1 className="text-2xl font-bold text-heading">Assessment Sheet</h1>
           <button onClick={() => setModal({ open: true })}
             className="btn btn-primary">
             <Plus size={15} /> New

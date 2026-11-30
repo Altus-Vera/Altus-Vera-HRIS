@@ -9,7 +9,7 @@ import {
 } from '../../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 type FormState = { name: string; isActive: boolean; description: string; payrollItems: { name: string }[] };
 
@@ -43,7 +43,7 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Bank Transfer Definitions</button>
         <span>/</span>
@@ -75,7 +75,7 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
             <table className="w-full text-sm">
               <thead className="bg-subtle border-b border-line">
                 <tr>
-                  <th className="text-left px-3 py-2 text-muted font-medium">Name</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Name</th>
                   <th className="px-3 py-2 w-10">
                     <button onClick={addItem} disabled={!newItem.trim()}
                       className="btn btn-primary btn-sm">
@@ -146,15 +146,17 @@ export function BankTransferDefinitionsPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Bank Transfer Definitions</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Bank Transfer Definitions</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>
-      <DataTable data={items} columns={columns} searchKeys={['name']} />
+      <div className='card p-6'>
+        <DataTable data={items} columns={columns} searchKeys={['name']} />
+      </div>
     </div>
   );
 }

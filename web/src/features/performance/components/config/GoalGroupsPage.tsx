@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { getGoalGroups, createGoalGroup, updateGoalGroup, deleteGoalGroup, GoalGroupDto } from '../../api/performanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function GoalGroupForm({ editing, onDone }: { editing?: GoalGroupDto; onDone: () => void }) {
   const qc = useQueryClient();
@@ -17,7 +17,7 @@ function GoalGroupForm({ editing, onDone }: { editing?: GoalGroupDto; onDone: ()
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Goal Group</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -66,9 +66,9 @@ export function GoalGroupsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Goal Group</h1>
+        <h1 className="text-2xl font-bold text-heading">Goal Group</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-primary">
           <Plus size={15} /> New

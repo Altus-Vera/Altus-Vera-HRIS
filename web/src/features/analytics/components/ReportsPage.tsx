@@ -100,7 +100,7 @@ const FOLDERS: Array<{ label: string; reports: ReportDef[] }> = [
 
 /* ─── Styles ─────────────────────────────────────────────────────────────── */
 const inp = 'form-control !h-8 !px-2.5 text-xs';
-const lbl = 'block text-xs font-medium text-muted mb-1';
+const lbl = 'form-label';
 
 type ActionValue = 'Preview' | 'Raw' | 'Online' | 'Pivot';
 const ACTIONS: Array<{ label: string; value: ActionValue }> = [
@@ -249,9 +249,14 @@ export function ReportsPage() {
     : FOLDERS;
 
   return (
-    <div className="flex h-full">
+    <div className="space-y-6">
+    <div>
+      <h1 className="text-2xl font-bold text-heading">Reports</h1>
+      <p className="text-sm text-muted">Choose a report and set its parameters</p>
+    </div>
+    <div className="card overflow-hidden flex min-h-[600px]">
       {/* Tree sidebar */}
-      <div className="w-64 shrink-0 bg-surface border-r border-line flex flex-col">
+      <div className="w-72 shrink-0 border-r border-line flex flex-col">
         <div className="p-3 border-b border-line">
           <div className="relative">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
@@ -277,7 +282,7 @@ export function ReportsPage() {
       </div>
 
       {/* Criteria / action panel */}
-      <div className="flex-1 overflow-y-auto bg-page p-6">
+      <div className="flex-1 overflow-y-auto p-6">
         {selected ? (
           <ReportFilterForm key={selected.key} report={selected} />
         ) : (
@@ -287,6 +292,7 @@ export function ReportsPage() {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

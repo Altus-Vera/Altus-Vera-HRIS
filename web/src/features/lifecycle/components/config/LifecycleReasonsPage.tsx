@@ -7,7 +7,7 @@ import {
 } from '../../api/lifecycleApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 export function LifecycleReasonsPage() {
   return (

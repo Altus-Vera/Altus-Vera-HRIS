@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { getUserRoles, createUserRole, updateUserRole, deleteUserRole, UserRoleDto, SystemPrivilegeDto, SYSTEM_MODULES } from '../api/administrationApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const chk = 'w-4 h-4 rounded border-line-strong bg-input text-primary focus:ring-primary';
 
 type PrivMap = Record<string, SystemPrivilegeDto>;
@@ -95,14 +95,16 @@ export function UserRolesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>User Roles</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>User Roles</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        </div>
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit User Role' : 'New User Role'} size="lg">

@@ -10,7 +10,7 @@ import {
 import { Modal } from '@/components/ui/Modal';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const fInp = 'form-control';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -128,9 +128,9 @@ export function SalariesPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Salaries</h1>
+        <h1 className="text-2xl font-bold text-heading">Salaries</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setProcessOpen(true)}
             className="btn btn-primary">

@@ -8,7 +8,7 @@ import {
 } from '../../api/performanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 const DESIGNATIONS = [
   'Managing Director', 'Director', 'Chief Executive Officer', 'General Manager', 'Department Manager',
@@ -48,7 +48,7 @@ function ProfileForm({ editing, onDone }: { editing?: ProficiencyProfileDto; onD
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Proficiency Profile</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -82,9 +82,9 @@ function ProfileForm({ editing, onDone }: { editing?: ProficiencyProfileDto; onD
             <table className="w-full text-sm">
               <thead className="bg-subtle border-b border-line">
                 <tr>
-                  <th className="px-4 py-2 text-left text-muted font-medium">Competency</th>
-                  <th className="px-4 py-2 text-left text-muted font-medium">CompetencyScale</th>
-                  <th className="px-4 py-2 text-left text-muted font-medium">CompetancyScaleValue</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Competency</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">CompetencyScale</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">CompetancyScaleValue</th>
                   <th className="px-4 py-2 w-10"></th>
                 </tr>
               </thead>
@@ -159,9 +159,9 @@ export function ProficiencyProfilesPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Proficiency Profile</h1>
+        <h1 className="text-2xl font-bold text-heading">Proficiency Profile</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-primary">
           <Plus size={15} /> New

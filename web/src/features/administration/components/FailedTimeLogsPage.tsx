@@ -36,31 +36,33 @@ export function FailedTimeLogsPage() {
   ];
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Failed Time Logs</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Failed Time Logs</h1>
         <button onClick={() => reprocess.mutate()} disabled={reprocess.isPending}
           className='btn btn-sm bg-warning text-white hover:brightness-95'>
           <RefreshCw size={14} className={reprocess.isPending ? 'animate-spin' : ''} />
           {reprocess.isPending ? 'Processing…' : 'Reprocess'}
         </button>
       </div>
+      <div className='card p-6'>
 
-      <div className='flex flex-wrap items-end gap-3 bg-subtle border border-line rounded-lg p-4 mb-4'>
-        <div>
-          <label className='form-label'>Start Date</label>
-          <input type='date' className={inp} value={startDate} onChange={e => setStartDate(e.target.value)} />
+        <div className='flex flex-wrap items-end gap-3 bg-subtle border border-line rounded-lg p-4 mb-4'>
+          <div>
+            <label className='form-label'>Start Date</label>
+            <input type='date' className={inp} value={startDate} onChange={e => setStartDate(e.target.value)} />
+          </div>
+          <div>
+            <label className='form-label'>End Date</label>
+            <input type='date' className={inp} value={endDate} onChange={e => setEndDate(e.target.value)} />
+          </div>
+          <button onClick={handleSubmit} className='btn btn-primary btn-sm'>
+            <Search size={14} /> Submit
+          </button>
         </div>
-        <div>
-          <label className='form-label'>End Date</label>
-          <input type='date' className={inp} value={endDate} onChange={e => setEndDate(e.target.value)} />
-        </div>
-        <button onClick={handleSubmit} className='btn btn-primary btn-sm'>
-          <Search size={14} /> Submit
-        </button>
+
+        <DataTable<FailedTimeLogDto> data={data} columns={columns} isLoading={isLoading} searchKeys={['machineNumber', 'enrollNumber', 'errorMessage']} />
       </div>
-
-      <DataTable<FailedTimeLogDto> data={data} columns={columns} isLoading={isLoading} searchKeys={['machineNumber', 'enrollNumber', 'errorMessage']} />
     </div>
   );
 }

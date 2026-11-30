@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { getSalaryGrades, createSalaryGrade, updateSalaryGrade, deleteSalaryGrade, SalaryGradeDto } from '../../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 function SalaryGradeModal({ open, onClose, editing }: { open: boolean; onClose: () => void; editing?: SalaryGradeDto }) {
   const qc = useQueryClient();
@@ -61,15 +61,17 @@ export function SalaryGradesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Salary Grades</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Salary Grades</h1>
           <button onClick={() => setModal({ open: true })}
             className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={grades} columns={columns} searchKeys={['name']} />
+        <div className='card p-6'>
+          <DataTable data={grades} columns={columns} searchKeys={['name']} />
+        </div>
       </div>
       {modal.open && <SalaryGradeModal open editing={modal.editing} onClose={() => setModal({ open: false })} />}
     </>

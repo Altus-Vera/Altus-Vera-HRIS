@@ -4,7 +4,7 @@ import { Plus, Trash2, Pencil, ChevronDown, ChevronRight } from 'lucide-react';
 import { getShifts, createShift, updateShift, deleteShift, ShiftScheduleDto } from '../../api/attendanceApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 interface LocalEntry {
   workingDate: string;
@@ -92,7 +92,7 @@ function ShiftForm({ onDone, existing }: { onDone: () => void; existing?: ShiftS
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Shift Schedules</button>
         <span>/</span>
@@ -159,7 +159,7 @@ function ShiftForm({ onDone, existing }: { onDone: () => void; existing?: ShiftS
             <thead className="bg-subtle border-b border-line">
               <tr>
                 {['Working Date', 'On Time', 'Duration (hrs)', 'Off Time', 'Actions'].map(h => (
-                  <th key={h} className="px-4 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -262,7 +262,7 @@ function EntriesRow({ shift, onEdit, onDelete }: { shift: ShiftScheduleDto; onEd
                 <thead className="bg-subtle border-b border-line">
                   <tr>
                     {['Working Date', 'On Time', 'Duration (hrs)', 'Off Time'].map(h => (
-                      <th key={h} className="px-3 py-2 text-left text-muted font-medium">{h}</th>
+                      <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -299,32 +299,34 @@ export function ShiftSchedulesPage() {
   if (editing) return <ShiftForm onDone={() => setEditing(null)} existing={editing} />;
 
   return (
-    <div className='card p-6'>
-      <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-lg font-bold text-heading'>Shift Schedules</h2>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-2xl font-bold text-heading'>Shift Schedules</h1>
         <button onClick={() => setEditing('new')}
           className='btn btn-primary btn-sm'>
           <Plus size={15} /> Add New
         </button>
       </div>
-      <div className='border border-line rounded-lg overflow-hidden'>
-        <table className="w-full">
-          <thead className="bg-subtle border-b border-line">
-            <tr>
-              {['Name', 'Description', 'Date Range', 'Time', 'Includes', 'Entries', ''].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">{h}</th>
+      <div className='card p-6'>
+        <div className='border border-line rounded-lg overflow-hidden'>
+          <table className="w-full">
+            <thead className="bg-subtle border-b border-line">
+              <tr>
+                {['Name', 'Description', 'Date Range', 'Time', 'Includes', 'Entries', ''].map(h => (
+                  <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shifts.map(s => (
+                <EntriesRow key={s.id} shift={s} onEdit={s => setEditing(s)} onDelete={id => del.mutate(id)} />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {shifts.map(s => (
-              <EntriesRow key={s.id} shift={s} onEdit={s => setEditing(s)} onDelete={id => del.mutate(id)} />
-            ))}
-            {shifts.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-muted text-sm">No shift schedules found</td></tr>
-            )}
-          </tbody>
-        </table>
+              {shifts.length === 0 && (
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-muted text-sm">No shift schedules found</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ import {
 } from '../api/administrationApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const chk = 'w-4 h-4 rounded border-line-strong bg-input text-primary focus:ring-primary';
 const numInp = 'form-control !h-8 !px-2.5 text-xs w-16';
 const selInp = 'form-control !h-8 !px-2.5 text-xs';
@@ -65,14 +65,16 @@ export function LoginTimePoliciesPage() {
 
   return (
     <>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>Login Time Policies</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>Login Time Policies</h1>
           <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
-        <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        <div className='card p-6'>
+          <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name']} />
+        </div>
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit Login Time Policy' : 'New Login Time Policy'} size="lg">
@@ -94,12 +96,12 @@ export function LoginTimePoliciesPage() {
               <table className="w-full min-w-[560px] text-sm">
                 <thead className="bg-subtle border-b border-line">
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs text-muted font-medium">Day Type</th>
-                    <th className="px-3 py-2 text-center text-xs text-muted font-medium">Whole Day</th>
-                    <th className="px-3 py-2 text-center text-xs text-muted font-medium">Start Hr</th>
-                    <th className="px-3 py-2 text-center text-xs text-muted font-medium">Start Min</th>
-                    <th className="px-3 py-2 text-center text-xs text-muted font-medium">End Hr</th>
-                    <th className="px-3 py-2 text-center text-xs text-muted font-medium">End Min</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Day Type</th>
+                    <th className="px-4 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Whole Day</th>
+                    <th className="px-4 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Start Hr</th>
+                    <th className="px-4 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Start Min</th>
+                    <th className="px-4 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">End Hr</th>
+                    <th className="px-4 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">End Min</th>
                     <th className="px-2 py-2"></th>
                   </tr>
                 </thead>

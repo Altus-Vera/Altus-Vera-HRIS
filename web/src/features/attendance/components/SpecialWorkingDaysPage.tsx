@@ -6,7 +6,7 @@ import { getSpecialWorkingDays, createSpecialWorkingDay, updateSpecialWorkingDay
 import { locationApi } from '@/services/api/organizationApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const dateInp = 'form-control';
 
 // â"€â"€ Full-page create/edit form â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
@@ -33,7 +33,7 @@ function SpecialWorkingDayForm({ editing, onDone }: { editing?: SpecialWorkingDa
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Special Working Days</button>
         <span>/</span>
@@ -118,9 +118,9 @@ export function SpecialWorkingDaysPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Special Working Days</h1>
+        <h1 className="text-2xl font-bold text-heading">Special Working Days</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-primary">
           <Plus size={15} /> New

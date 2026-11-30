@@ -74,9 +74,9 @@ export default function LookupPage<T extends NameOnly>({
 
   return (
     <div className='space-y-0'>
-      <div className='card p-6'>
-        <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-lg font-bold text-heading'>{title}</h2>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between gap-3'>
+          <h1 className='text-2xl font-bold text-heading'>{title}</h1>
           <button
             onClick={openCreate}
             className='btn btn-primary btn-sm'
@@ -85,12 +85,14 @@ export default function LookupPage<T extends NameOnly>({
             Add New
           </button>
         </div>
-        <DataTable
-          columns={allColumns}
-          data={data}
-          isLoading={isLoading}
-          rowKey={(r) => r.id}
-        />
+        <div className='card p-6'>
+          <DataTable
+            columns={allColumns}
+            data={data}
+            isLoading={isLoading}
+            rowKey={(r) => r.id}
+          />
+        </div>
       </div>
 
       {/* Create / Edit Modal */}

@@ -9,7 +9,7 @@ import {
 } from '../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 
 type FormState = {
   employeeId: string; loanTypeId: string; issuedDate: string;
@@ -87,7 +87,7 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
   const monthName = (m: number) => MONTHS.find(x => x.v === m)?.l?.slice(0, 3) ?? m;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Loans</button>
         <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
@@ -167,11 +167,11 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
               <table className="w-full text-sm">
                 <thead className="bg-subtle border-b border-line">
                   <tr>
-                    <th className="text-left px-3 py-2 text-muted font-medium">Year</th>
-                    <th className="text-left px-3 py-2 text-muted font-medium">Month</th>
-                    <th className="text-left px-3 py-2 text-muted font-medium">Amount</th>
-                    <th className="text-left px-3 py-2 text-muted font-medium">Interest</th>
-                    <th className="text-left px-3 py-2 text-muted font-medium">Paid</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Year</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Month</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Amount</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Interest</th>
+                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Paid</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -234,9 +234,9 @@ export function LoanPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Loans</h1>
+        <h1 className="text-2xl font-bold text-heading">Loans</h1>
         <button onClick={() => setView({ mode: 'form' })}
           className="btn btn-primary">
           <Plus size={15} /> New

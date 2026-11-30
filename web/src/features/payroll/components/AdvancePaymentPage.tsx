@@ -9,7 +9,7 @@ import {
 } from '../api/payrollApi';
 
 const inp = 'form-control';
-const lbl = 'block text-sm font-medium text-body mb-1';
+const lbl = 'form-label';
 const fInp = 'form-control';
 
 type FormState = { employeeId: string; date: string; amount: string; remarks: string };
@@ -43,7 +43,7 @@ function AdvancePaymentForm({ editing, onDone }: { editing?: AdvancePaymentDto; 
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Advance Payments</button>
         <span>/</span>
@@ -110,7 +110,7 @@ function BulkAddForm({ onDone }: { onDone: () => void }) {
   const cellInp = 'w-full bg-transparent border-0 text-sm text-heading focus:outline-none focus:ring-1 focus:ring-primary rounded px-1 py-0.5';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-sm text-muted flex items-center gap-1">
         <button onClick={onDone} className="hover:text-heading">Advance Payments</button>
         <span>/</span>
@@ -120,11 +120,11 @@ function BulkAddForm({ onDone }: { onDone: () => void }) {
         <table className="w-full text-sm">
           <thead className="bg-subtle border-b border-line">
             <tr>
-              <th className="text-left px-3 py-2 text-muted font-medium w-10">#</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Employee</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Date</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Amount</th>
-              <th className="text-left px-3 py-2 text-muted font-medium">Remarks</th>
+              <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap w-10">#</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Employee</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Date</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Amount</th>
+              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">Remarks</th>
               <th className="px-3 py-2 w-10">
                 <button onClick={addRow} className="btn btn-primary btn-sm">+ Add</button>
               </th>
@@ -208,9 +208,9 @@ export function AdvancePaymentPage() {
   ];
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-heading">Advance Payments</h1>
+        <h1 className="text-2xl font-bold text-heading">Advance Payments</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setView({ mode: 'bulk' })}
             className="btn btn-green">
