@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   LayoutDashboard, Users, Clock, DollarSign, Building2,
   TrendingUp, GraduationCap, Receipt, Settings, BarChart3,
-  Database, LogOut, PanelLeft, Bell, ChevronDown, ChevronRight,
+  Database, LogOut, PanelLeft, Menu, Bell, ChevronDown,
   Cog, RefreshCw, Sun, Moon,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
@@ -229,40 +229,52 @@ const NAV: NavItem[] = [
   },
 ]
 
+/* ─── Sidebar sections (mirrors the LMS sidebar grouping) ───────────── */
+const SECTIONS: { label: string; items: string[] }[] = [
+  { label: 'Overview',          items: ['Dashboard'] },
+  { label: 'Workforce',         items: ['Organization', 'Employees', 'Lifecycle'] },
+  { label: 'Time & pay',        items: ['Attendance', 'Payroll', 'Expenses'] },
+  { label: 'Talent',            items: ['Performance', 'Training'] },
+  { label: 'Insights & system', items: ['Analytics', 'Data Center', 'Administration'] },
+]
+
+const linkCls = ({ isActive }: { isActive: boolean }) => cn(
+  'group flex items-center gap-3 rounded-xl px-3 h-10 text-sm font-medium transition-colors',
+  isActive ? 'bg-primary-soft text-primary' : 'text-body hover:bg-subtle hover:text-heading'
+)
+
+const subLinkCls = ({ isActive }: { isActive: boolean }) => cn(
+  'flex items-center rounded-xl pl-11 pr-3 h-9 text-sm transition-colors',
+  isActive ? 'bg-primary-soft text-primary font-semibold' : 'text-body hover:bg-subtle hover:text-heading'
+)
+
+const isActivePath = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`)
+
 /* ─── Sub-link (leaf) ─────────────────────────────────────────────────── */
 function SubLink({ to, label }: { to: string; label: string }) {
   return (
-    <NavLink
-      to={to}
-      className={({ isActive }) => cn(
-        'block pl-4 pr-3 py-2 text-sm rounded-lg transition-colors',
-        isActive ? 'bg-primary-soft text-primary font-semibold' : 'text-body hover:text-heading hover:bg-subtle'
-      )}
-    >
-      {label}
+    <NavLink to={to} className={subLinkCls} title={label}>
+      <span className="truncate">{label}</span>
     </NavLink>
   )
 }
 
 /* ─── Sub-group (Configuration, etc.) ────────────────────────────────── */
-function SubGroup({ item, sidebarOpen }: { item: NavSubGroup; sidebarOpen: boolean }) {
-  const location = useLocation()
-  const isAnyActive = item.children.some(c => location.pathname.startsWith(c.to))
-  const [open, setOpen] = useState(isAnyActive)
-
-  if (!sidebarOpen) return null
+function SubGroup({ item }: { item: NavSubGroup }) {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(() => item.children.some(c => isActivePath(pathname, c.to)))
 
   return (
-    <div>
+    <div className="pt-1">
       <button
-        onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between pl-4 pr-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted hover:text-heading rounded-lg transition-colors"
+        onClick={(e) => { e.stopPropagation(); setOpen(v => !v) }}
+        className="flex w-full items-center justify-between pl-11 pr-3 h-8 text-[11px] font-bold uppercase tracking-wider text-muted hover:text-heading"
       >
-        <span>{item.label}</span>
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        {item.label}
+        <ChevronDown size={14} className={cn('transition-transform', !open && '-rotate-90')} />
       </button>
       {open && (
-        <div className="ml-3 border-l border-line-strong pl-2 space-y-0.5 mt-0.5">
+        <div className="space-y-0.5">
           {item.children.map(c => <SubLink key={c.to} {...c} />)}
         </div>
       )}
@@ -271,12 +283,10 @@ function SubGroup({ item, sidebarOpen }: { item: NavSubGroup; sidebarOpen: boole
 }
 
 /* ─── Group (Organization, etc.) ─────────────────────────────────────── */
-function NavGroup_({ item, sidebarOpen }: { item: NavGroup; sidebarOpen: boolean }) {
-  const location = useLocation()
+function NavGroup_({ item, wide, onExpand }: { item: NavGroup; wide: boolean; onExpand: () => void }) {
+  const { pathname } = useLocation()
   const isAnyActive = item.children.some(c =>
-    c.type === 'link'
-      ? location.pathname.startsWith(c.to)
-      : c.children.some(sc => location.pathname.startsWith(sc.to))
+    c.type === 'link' ? isActivePath(pathname, c.to) : c.children.some(sc => isActivePath(pathname, sc.to))
   )
   const [open, setOpen] = useState(isAnyActive)
   const Icon = item.icon
@@ -284,28 +294,32 @@ function NavGroup_({ item, sidebarOpen }: { item: NavGroup; sidebarOpen: boolean
   return (
     <div>
       <button
-        onClick={() => setOpen(v => !v)}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (!wide) { onExpand(); setOpen(true); return }
+          setOpen(v => !v)
+        }}
         className={cn(
-          'w-full flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium transition-colors',
-          isAnyActive ? 'text-heading' : 'text-body hover:text-heading hover:bg-subtle'
+          'flex w-full items-center gap-3 rounded-xl px-3 h-10 text-sm font-medium transition-colors',
+          isAnyActive ? 'text-primary' : 'text-body hover:bg-subtle hover:text-heading'
         )}
-        title={!sidebarOpen ? item.label : undefined}
+        title={item.label}
       >
-        <Icon size={19} className={cn('shrink-0', isAnyActive && 'text-primary')} />
-        {sidebarOpen && (
+        <Icon size={19} className="shrink-0" />
+        {wide && (
           <>
             <span className="flex-1 text-left truncate">{item.label}</span>
-            {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+            <ChevronDown size={14} className={cn('text-muted transition-transform', !open && '-rotate-90')} />
           </>
         )}
       </button>
 
-      {sidebarOpen && open && (
-        <div className="ml-3 border-l border-line-strong pl-2 space-y-0.5 mt-0.5 mb-1">
+      {wide && open && (
+        <div className="mt-0.5 space-y-0.5">
           {item.children.map((child, i) =>
             child.type === 'link'
               ? <SubLink key={child.to} {...child} />
-              : <SubGroup key={i} item={child} sidebarOpen={sidebarOpen} />
+              : <SubGroup key={i} item={child} />
           )}
         </div>
       )}
@@ -316,10 +330,13 @@ function NavGroup_({ item, sidebarOpen }: { item: NavGroup; sidebarOpen: boolean
 /* ─── AppShell ────────────────────────────────────────────────────────── */
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const { user, clearAuth } = useAuthStore()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+
+  const wide = sidebarOpen || mobileOpen
 
   function handleLogout() {
     clearAuth()
@@ -330,10 +347,13 @@ export function AppShell() {
     <div className="flex h-screen bg-page text-body overflow-hidden">
 
       {/* ── Sidebar ──────────────────────────────────────────── */}
-      <aside className={cn(
-        'flex flex-col bg-sidebar border-r border-line transition-all duration-200 shrink-0',
-        sidebarOpen ? 'w-[268px]' : 'w-[76px]'
-      )}>
+      <aside
+        className={cn(
+          'fixed lg:static inset-y-0 left-0 z-40 h-screen shrink-0 flex flex-col bg-sidebar border-r border-line transition-all duration-200',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+          wide ? 'w-[268px]' : 'w-[76px]'
+        )}
+      >
         {/* Logo */}
         <div className="flex items-center gap-3 h-16 px-5 shrink-0">
           <img
@@ -342,39 +362,38 @@ export function AppShell() {
             className="h-[34px] w-auto shrink-0 select-none"
             draggable={false}
           />
-          {sidebarOpen && (
-            <div className="min-w-0 leading-tight">
-              <p className="font-extrabold text-[15px] tracking-[0.06em] text-primary truncate">ALTUS VERA</p>
-              <p className="text-[8.5px] font-semibold tracking-[0.1em] text-muted uppercase truncate">HRIS Platform</p>
+          {wide && (
+            <div className="leading-tight">
+              <div className="font-extrabold text-[15px] tracking-[0.06em] text-primary">ALTUS VERA</div>
+              <div className="text-[8.5px] font-semibold tracking-[0.1em] whitespace-nowrap text-muted">PEOPLE · PAYROLL · PERFORMANCE</div>
             </div>
           )}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-3 pb-6 space-y-1">
-          {NAV.map((item, i) =>
-            item.type === 'link' ? (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => cn(
-                  'flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-primary-soft text-primary'
-                    : 'text-body hover:text-heading hover:bg-subtle'
+        <nav className="flex-1 overflow-y-auto px-3 pb-6 space-y-6" onClick={() => setMobileOpen(false)}>
+          {SECTIONS.map(section => (
+            <div key={section.label}>
+              {wide
+                ? <div className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">{section.label}</div>
+                : <div className="mx-3 mb-2 border-t border-line" />}
+              <div className="space-y-1">
+                {NAV.filter(n => section.items.includes(n.label)).map(item =>
+                  item.type === 'link' ? (
+                    <NavLink key={item.to} to={item.to} className={linkCls} title={item.label}>
+                      <item.icon size={19} className="shrink-0" />
+                      {wide && <span className="truncate">{item.label}</span>}
+                    </NavLink>
+                  ) : (
+                    <NavGroup_ key={item.label} item={item} wide={wide} onExpand={() => setSidebarOpen(true)} />
+                  )
                 )}
-                title={!sidebarOpen ? item.label : undefined}
-              >
-                <item.icon size={19} className="shrink-0" />
-                {sidebarOpen && <span className="truncate">{item.label}</span>}
-              </NavLink>
-            ) : (
-              <NavGroup_ key={i} item={item} sidebarOpen={sidebarOpen} />
-            )
-          )}
+              </div>
+            </div>
+          ))}
         </nav>
-
       </aside>
+      {mobileOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
       {/* ── Main ─────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
@@ -383,11 +402,10 @@ export function AppShell() {
         <header className="h-16 flex items-center gap-2 px-4 lg:px-6 border-b border-line shrink-0 backdrop-blur"
           style={{ background: 'color-mix(in srgb, var(--color-bg-header) 85%, transparent)' }}
         >
-          <button
-            onClick={() => setSidebarOpen(v => !v)}
-            className="icon-btn"
-            aria-label="Toggle sidebar"
-          >
+          <button className="icon-btn lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+            <Menu size={20} />
+          </button>
+          <button className="icon-btn hidden lg:inline-flex" onClick={() => setSidebarOpen(v => !v)} aria-label="Collapse sidebar">
             <PanelLeft size={20} />
           </button>
           <div className="ml-auto flex items-center gap-1">
