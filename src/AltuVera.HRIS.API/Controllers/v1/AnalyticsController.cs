@@ -1,11 +1,13 @@
 using AltuVera.HRIS.Application.Common.Interfaces;
 using AltuVera.HRIS.Domain.Enums;
 using ClosedXML.Excel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace AltuVera.HRIS.API.Controllers.v1;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/analytics")]
 public sealed class AnalyticsController(IApplicationDbContext db) : ControllerBase
