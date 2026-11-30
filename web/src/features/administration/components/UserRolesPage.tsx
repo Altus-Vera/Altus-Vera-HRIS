@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, ChevronRight, ChevronDown } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -6,9 +6,9 @@ import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { getUserRoles, createUserRole, updateUserRole, deleteUserRole, UserRoleDto, SystemPrivilegeDto, SYSTEM_MODULES } from '../api/administrationApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const chk = 'w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-500 focus:ring-blue-500';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const chk = 'w-4 h-4 rounded border-line-strong bg-input text-primary focus:ring-primary';
 
 type PrivMap = Record<string, SystemPrivilegeDto>;
 
@@ -26,19 +26,19 @@ function PrivRow({ module, priv, onChange }: { module: string; priv: SystemPrivi
   const anyOn = priv.canView || priv.canAdd || priv.canEdit || priv.canDelete;
 
   return (
-    <div className="border border-navy-700 rounded-lg overflow-hidden">
+    <div className="border border-line rounded-lg overflow-hidden">
       <button type="button" onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-3 py-2 bg-navy-800 hover:bg-navy-700 text-sm text-slate-200">
+        className="w-full flex items-center justify-between px-3 py-2 bg-subtle hover:bg-subtle text-sm text-heading">
         <span className="flex items-center gap-2">
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           {module}
         </span>
-        {anyOn && <span className="text-xs text-blue-400">configured</span>}
+        {anyOn && <span className="text-xs text-primary">configured</span>}
       </button>
       {open && (
-        <div className="px-4 py-3 bg-navy-900 flex flex-wrap gap-6">
+        <div className="px-4 py-3 bg-surface flex flex-wrap gap-6">
           {(['canView', 'canAdd', 'canEdit', 'canDelete'] as const).map(key => (
-            <label key={key} className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+            <label key={key} className="flex items-center gap-2 text-sm text-body cursor-pointer">
               <input type="checkbox" className={chk} checked={priv[key]} onChange={e => onChange({ ...priv, [key]: e.target.checked })} />
               {key.replace('can', '')}
             </label>
@@ -81,13 +81,13 @@ export function UserRolesPage() {
 
   const columns = [
     { key: 'name' as const, label: 'Name' },
-    { key: 'isSuperUser' as const, label: 'Is Superviser', render: (v: boolean) => v ? <span className="text-green-400">Yes</span> : <span className="text-slate-500">No</span> },
+    { key: 'isSuperUser' as const, label: 'Is Superviser', render: (v: boolean) => v ? <span className="text-success">Yes</span> : <span className="text-muted">No</span> },
     {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: UserRoleDto) => (
         <div className="flex gap-1">
-          <button onClick={() => openEdit(row)} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => openEdit(row)} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => setDeleteTarget(row)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -95,10 +95,10 @@ export function UserRolesPage() {
 
   return (
     <>
-      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='card p-6'>
         <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>User Roles</h2>
-          <button onClick={openNew} className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          <h2 className='text-lg font-bold text-heading'>User Roles</h2>
+          <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
@@ -111,13 +111,13 @@ export function UserRolesPage() {
             <label className={lbl}>Name</label>
             <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Role name" />
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
             <input type="checkbox" className={chk} checked={isSuperUser} onChange={e => setIsSuperUser(e.target.checked)} />
             Super User
           </label>
 
           <div>
-            <p className="text-sm font-medium text-slate-300 mb-2">System Privileges</p>
+            <p className="text-sm font-medium text-body mb-2">System Privileges</p>
             <div className="space-y-1 max-h-80 overflow-y-auto pr-1">
               {SYSTEM_MODULES.map(m => (
                 <PrivRow key={m} module={m} priv={privMap[m]} onChange={p => setPrivMap(prev => ({ ...prev, [m]: p }))} />
@@ -126,9 +126,9 @@ export function UserRolesPage() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => setModal({ open: false })} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+            <button onClick={() => setModal({ open: false })} className="btn btn-secondary">Cancel</button>
             <button onClick={() => save.mutate()} disabled={!name.trim() || save.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+              className="btn btn-primary">
               {save.isPending ? 'Saving…' : 'Save'}
             </button>
           </div>

@@ -8,6 +8,8 @@ import {
 } from '../api/employeeApi'
 import { gradeApi, departmentApi, lookupApi, occupationalGradeApi } from '../api/lookupApi'
 import { apiClient } from '@/services/api/client'
+import { getShifts } from '@/features/attendance/api/attendanceApi'
+import { getPayGroups, getSalaryGrades } from '@/features/payroll/api/payrollApi'
 
 interface SimpleOption { id: number; name: string }
 
@@ -81,16 +83,16 @@ function blankForm(): Partial<UpdateEmployeeRequest> {
 function Section({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="border border-navy-700 rounded-lg overflow-hidden">
+    <div className="border border-line rounded-lg overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 bg-navy-800 text-sm font-medium text-slate-200 hover:bg-navy-750 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-2.5 bg-subtle text-sm font-medium text-heading hover:bg-surface-hover transition-colors"
       >
         {title}
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
       </button>
-      {open && <div className="p-4 bg-navy-900 space-y-3">{children}</div>}
+      {open && <div className="p-4 bg-surface space-y-3">{children}</div>}
     </div>
   )
 }
@@ -104,15 +106,15 @@ function Row({ children }: { children: React.ReactNode }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs text-slate-400">{label}</label>
+      <label className="form-label">{label}</label>
       {children}
     </div>
   )
 }
 
-const inputCls = "rounded bg-navy-800 border border-navy-700 px-2.5 py-1.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-600 w-full"
+const inputCls = "form-control"
 const selectCls = inputCls
-const checkboxCls = "w-4 h-4 accent-blue-600"
+const checkboxCls = "w-4 h-4 accent-primary"
 
 function Input({ value, onChange, type = 'text', placeholder }: { value: string | number | undefined | null; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return <input type={type} className={inputCls} value={value ?? ''} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
@@ -129,7 +131,7 @@ function Select({ value, onChange, options }: { value: string | number | undefin
 
 function Checkbox({ label, checked, onChange }: { label: string; checked: boolean | undefined; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+    <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
       <input type="checkbox" className={checkboxCls} checked={!!checked} onChange={e => onChange(e.target.checked)} />
       {label}
     </label>
@@ -153,13 +155,13 @@ function LookupSelect({ value, onChange, options, placeholder = '— Select —'
 // ── Sub-table helpers ─────────────────────────────────────────────────────────
 
 const tbtnCls = "px-2 py-1 rounded text-xs"
-const addBtnCls = `${tbtnCls} bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1`
-const editBtnCls = `${tbtnCls} bg-navy-700 hover:bg-navy-600 text-slate-300`
-const delBtnCls  = `${tbtnCls} bg-red-900/60 hover:bg-red-800/80 text-red-300`
+const addBtnCls = `${tbtnCls} bg-primary hover:bg-primary-hover text-white flex items-center gap-1`
+const editBtnCls = `${tbtnCls} bg-subtle hover:bg-subtle text-body`
+const delBtnCls  = `${tbtnCls} bg-danger-soft hover:brightness-95 text-danger`
 
 function SubTableRow({ children, onEdit, onDelete }: { children: React.ReactNode; onEdit: () => void; onDelete: () => void }) {
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded bg-navy-800 border border-navy-700 text-sm text-slate-300">
+    <div className="flex items-center gap-2 px-3 py-2 rounded bg-subtle border border-line text-sm text-body">
       <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2 min-w-0">{children}</div>
       <div className="flex gap-1 shrink-0">
         <button type="button" className={editBtnCls} onClick={onEdit}><Pencil size={12} /></button>
@@ -172,7 +174,7 @@ function SubTableRow({ children, onEdit, onDelete }: { children: React.ReactNode
 function SubCell({ label, value }: { label?: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      {label && <span className="text-xs text-slate-500 block">{label}</span>}
+      {label && <span className="text-xs text-muted block">{label}</span>}
       <span className="truncate block">{value ?? '—'}</span>
     </div>
   )
@@ -329,6 +331,26 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
     queryKey: ['occupational-grade-descriptions'],
     queryFn: () => occupationalGradeApi.getAll(),
   })
+  const { data: religions = [] } = useQuery({
+    queryKey: ['religions'],
+    queryFn: () => lookupApi.getList('religions'),
+  })
+  const { data: races = [] } = useQuery({
+    queryKey: ['races'],
+    queryFn: () => lookupApi.getList('races'),
+  })
+  const { data: shiftSchedules = [] } = useQuery({
+    queryKey: ['shifts'],
+    queryFn: getShifts,
+  })
+  const { data: payGroups = [] } = useQuery({
+    queryKey: ['pay-groups'],
+    queryFn: getPayGroups,
+  })
+  const { data: salaryGrades = [] } = useQuery({
+    queryKey: ['salary-grades'],
+    queryFn: getSalaryGrades,
+  })
 
   const set = <K extends keyof UpdateEmployeeRequest>(key: K, value: UpdateEmployeeRequest[K]) =>
     setForm(f => ({ ...f, [key]: value }))
@@ -368,13 +390,13 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 overflow-y-auto py-8">
-      <div className="bg-navy-950 border border-navy-700 rounded-xl w-full max-w-4xl mx-4 shadow-2xl">
+      <div className="bg-page border border-line rounded-xl w-full max-w-4xl mx-4 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-navy-700">
-          <h2 className="text-lg font-semibold text-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+          <h2 className="text-lg font-semibold text-heading">
             {isEdit ? 'Edit Employee' : 'New Employee'}
           </h2>
-          <button onClick={onClose} className="p-1.5 rounded hover:bg-navy-700 text-slate-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="icon-btn !w-8 !h-8">
             <X size={18} />
           </button>
         </div>
@@ -445,10 +467,16 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
                   <LookupSelect value={form.nationalityId} onChange={v => set('nationalityId', v)} options={nationalities} />
                 </Field>
                 <Field label="Race">
-                  <Input value={form.race} onChange={v => set('race', v || null)} />
+                  <select className={selectCls} value={form.race ?? ''} onChange={e => set('race', e.target.value || null)}>
+                    <option value="">— Select —</option>
+                    {races.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
+                  </select>
                 </Field>
                 <Field label="Religion">
-                  <Input value={form.religion} onChange={v => set('religion', v || null)} />
+                  <select className={selectCls} value={form.religion ?? ''} onChange={e => set('religion', e.target.value || null)}>
+                    <option value="">— Select —</option>
+                    {religions.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
+                  </select>
                 </Field>
               </Row>
             </Section>
@@ -616,7 +644,7 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
                   <Select value={form.punchMode} onChange={v => set('punchMode', v)} options={PUNCH_MODES} />
                 </Field>
                 <Field label="Shift Schedule">
-                  <input type="number" className={inputCls} value={form.shiftScheduleId ?? ''} onChange={e => set('shiftScheduleId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.shiftScheduleId} onChange={v => set('shiftScheduleId', v)} options={shiftSchedules.map(s => ({ id: s.id, name: s.name }))} />
                 </Field>
               </Row>
             </Section>
@@ -637,10 +665,10 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
                   <Input type="number" value={form.dailyWage} onChange={v => set('dailyWage', v ? Number(v) : null)} />
                 </Field>
                 <Field label="Pay Group">
-                  <input type="number" className={inputCls} value={form.payGroupId ?? ''} onChange={e => set('payGroupId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.payGroupId} onChange={v => set('payGroupId', v)} options={payGroups.map(g => ({ id: g.id, name: g.name }))} />
                 </Field>
                 <Field label="Salary Grade">
-                  <input type="number" className={inputCls} value={form.salaryGradeId ?? ''} onChange={e => set('salaryGradeId', e.target.value ? Number(e.target.value) : null)} />
+                  <LookupSelect value={form.salaryGradeId} onChange={v => set('salaryGradeId', v)} options={salaryGrades} />
                 </Field>
               </Row>
               <div className="flex flex-wrap gap-4 pt-1">
@@ -751,18 +779,18 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-navy-700">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-navy-800 border border-navy-700 text-sm text-slate-300 hover:text-white hover:bg-navy-700 transition-colors"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm text-white font-medium transition-colors disabled:opacity-50"
+              className="btn btn-primary"
             >
               {isSaving ? 'Saving…' : isEdit ? 'Update' : 'Create'}
             </button>
@@ -805,7 +833,7 @@ function DependentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
             <input className={inputCls} placeholder="Relationship" value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
             <input className={inputCls} type="date" value={form.dateOfBirth ?? ''} onChange={e => setForm(f => ({ ...f, dateOfBirth: e.target.value || null }))} />
@@ -852,7 +880,7 @@ function EmergencyContactsSection({ employeeId, qc }: { employeeId: number; qc: 
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
             <input className={inputCls} placeholder="Relationship" value={form.relationship} onChange={e => setForm(f => ({ ...f, relationship: e.target.value }))} />
             <input className={inputCls} placeholder="Mobile No" value={form.mobileNo ?? ''} onChange={e => setForm(f => ({ ...f, mobileNo: e.target.value || null }))} />
@@ -900,12 +928,12 @@ function BankAccountsSection({ employeeId, qc }: { employeeId: number; qc: QC })
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Bank" value={form.bank} onChange={e => setForm(f => ({ ...f, bank: e.target.value }))} />
             <input className={inputCls} placeholder="Branch" value={form.branch} onChange={e => setForm(f => ({ ...f, branch: e.target.value }))} />
             <input className={inputCls} placeholder="Account No" value={form.accountNo} onChange={e => setForm(f => ({ ...f, accountNo: e.target.value }))} />
             <input className={inputCls} placeholder="Account Type" value={form.accountType} onChange={e => setForm(f => ({ ...f, accountType: e.target.value }))} />
-            <label className="flex items-center gap-2 text-sm text-slate-300 col-span-full">
+            <label className="flex items-center gap-2 text-sm text-body col-span-full">
               <input type="checkbox" className={checkboxCls} checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} /> Active
             </label>
             <div className="col-span-full flex gap-2">
@@ -950,7 +978,7 @@ function QualificationsSection({ employeeId, qc }: { employeeId: number; qc: QC 
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
             <input className={inputCls} placeholder="Qualification" value={form.qualification} onChange={e => setForm(f => ({ ...f, qualification: e.target.value }))} />
             <input className={inputCls} type="number" placeholder="Year" value={form.year ?? ''} onChange={e => setForm(f => ({ ...f, year: e.target.value ? Number(e.target.value) : null }))} />
@@ -996,7 +1024,7 @@ function ExperiencesSection({ employeeId, qc }: { employeeId: number; qc: QC }) 
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
             <input className={inputCls} placeholder="Company" value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} />
             <input className={inputCls} placeholder="Designation" value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} />
@@ -1044,7 +1072,7 @@ function ExpertiseSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Domain" value={form.domain} onChange={e => setForm(f => ({ ...f, domain: e.target.value }))} />
             <input className={inputCls} placeholder="Area" value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} />
             <input className={inputCls} placeholder="Description" value={form.description ?? ''} onChange={e => setForm(f => ({ ...f, description: e.target.value || null }))} />
@@ -1090,7 +1118,7 @@ function MembershipsSection({ employeeId, qc }: { employeeId: number; qc: QC }) 
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
             <input className={inputCls} placeholder="Institute" value={form.institute} onChange={e => setForm(f => ({ ...f, institute: e.target.value }))} />
             <input className={inputCls} placeholder="Title" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
@@ -1136,7 +1164,7 @@ function AssetsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
             <input className={inputCls} placeholder="Status" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))} />
             <input className={inputCls} type="date" value={form.issuedDate ?? ''} onChange={e => setForm(f => ({ ...f, issuedDate: e.target.value || null }))} />
@@ -1186,7 +1214,7 @@ function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) 
       <div className="space-y-2">
         {data.map(r => (
           editingId === r.id ? (
-            <div key={r.id} className="grid grid-cols-2 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+            <div key={r.id} className="grid grid-cols-2 gap-2 p-3 bg-subtle rounded border border-line-strong">
               <input className={inputCls} placeholder="Name" value={editName} onChange={e => setEditName(e.target.value)} />
               <input className={inputCls} placeholder="Description" value={editDesc} onChange={e => setEditDesc(e.target.value)} />
               <div className="col-span-full flex gap-2">
@@ -1199,7 +1227,7 @@ function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) 
               <SubCell label="Name" value={r.name} />
               <SubCell label="Description" value={r.description} />
               <SubCell label="File" value={
-                <a href={`${API_BASE}${r.filePath}`} target="_blank" rel="noreferrer" className="text-blue-400 underline text-xs truncate block">
+                <a href={`${API_BASE}${r.filePath}`} target="_blank" rel="noreferrer" className="text-primary underline text-xs truncate block">
                   Download
                 </a>
               } />
@@ -1260,7 +1288,7 @@ function MiscSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
           </SubTableRow>
         ))}
         {(adding || editing) && (
-          <div className="grid grid-cols-2 gap-2 p-3 bg-navy-800 rounded border border-navy-600">
+          <div className="grid grid-cols-2 gap-2 p-3 bg-subtle rounded border border-line-strong">
             <input className={inputCls} placeholder="Activity" value={form.activity} onChange={e => setForm(f => ({ ...f, activity: e.target.value }))} />
             <input className={inputCls} placeholder="Remarks" value={form.remarks ?? ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value || null }))} />
             <div className="col-span-full flex gap-2">

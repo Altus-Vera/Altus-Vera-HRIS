@@ -25,18 +25,18 @@ export default function OrganizationPage() {
     <div className="flex flex-col h-full">
       {/* Page header */}
       <div className="px-6 pt-6 pb-0">
-        <h1 className="text-xl font-semibold text-white mb-4">Organization</h1>
+        <h1 className="text-xl font-semibold text-heading mb-4">Organization</h1>
 
         {/* Tab bar */}
-        <div className="flex gap-1 border-b border-slate-700">
+        <div className="flex gap-1 border-b border-line-strong">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActive(id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 active === id
-                  ? 'border-brand-600 text-brand-500'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-500'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted hover:text-heading hover:border-line-strong'
               }`}
             >
               <Icon size={15} />

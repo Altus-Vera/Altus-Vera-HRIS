@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, Play } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -9,8 +9,8 @@ import {
   EvaluationScriptDto, SCRIPT_TYPES,
 } from '../api/administrationApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 export function EvaluationScriptsPage() {
   const qc = useQueryClient();
@@ -46,8 +46,8 @@ export function EvaluationScriptsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: EvaluationScriptDto) => (
         <div className="flex gap-1">
-          <button onClick={() => openEdit(row)} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => openEdit(row)} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => setDeleteTarget(row)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -55,10 +55,10 @@ export function EvaluationScriptsPage() {
 
   return (
     <>
-      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='card p-6'>
         <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Evaluation Scripts</h2>
-          <button onClick={openNew} className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          <h2 className='text-lg font-bold text-heading'>Evaluation Scripts</h2>
+          <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
@@ -69,11 +69,11 @@ export function EvaluationScriptsPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={lbl}>Name <span className="text-red-400">*</span></label>
+              <label className={lbl}>Name <span className="text-danger">*</span></label>
               <input className={inp} value={form.name} onChange={e => set({ name: e.target.value })} placeholder="Script name" />
             </div>
             <div>
-              <label className={lbl}>Script Type <span className="text-red-400">*</span></label>
+              <label className={lbl}>Script Type <span className="text-danger">*</span></label>
               <select className={inp} value={form.scriptType} onChange={e => set({ scriptType: e.target.value })}>
                 {SCRIPT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
@@ -83,12 +83,12 @@ export function EvaluationScriptsPage() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className={lbl.replace('mb-1', '')}>Script Content</label>
-              <button type="button" className="flex items-center gap-1 text-xs text-green-400 hover:text-green-300 px-2 py-1 border border-green-700 rounded">
+              <button type="button" className="btn btn-secondary btn-sm text-success hover:text-success">
                 <Play size={11} /> Validate Script
               </button>
             </div>
             <textarea
-              className="w-full bg-[#1e1e2e] border border-navy-600 rounded-lg px-3 py-2 text-sm text-green-300 font-mono placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+              className="w-full bg-[#1e1e2e] border border-line-strong rounded-lg px-3 py-2 text-sm text-success font-mono placeholder-muted focus:outline-none focus:ring-2 focus:ring-primary resize-y"
               rows={12}
               value={form.scriptContent}
               onChange={e => set({ scriptContent: e.target.value })}
@@ -98,9 +98,9 @@ export function EvaluationScriptsPage() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => setModal({ open: false })} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+            <button onClick={() => setModal({ open: false })} className="btn btn-secondary">Cancel</button>
             <button onClick={() => save.mutate()} disabled={!form.name.trim() || !form.scriptType || save.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+              className="btn btn-primary">
               {save.isPending ? 'Saving…' : 'Save'}
             </button>
           </div>

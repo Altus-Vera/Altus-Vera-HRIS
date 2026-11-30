@@ -1,13 +1,13 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { getCompanyHolidays, createCompanyHoliday, updateCompanyHoliday, deleteCompanyHoliday, CompanyHolidayDto } from '../../api/attendanceApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
-// ── Full-page create/edit form ─────────────────────────────────────────────────
+// â"€â"€ Full-page create/edit form â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone: () => void }) {
   const qc = useQueryClient();
@@ -30,16 +30,16 @@ function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone:
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Company Holidays</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Company Holidays</button>
         <span>/</span>
-        <span className="text-white">{editing ? 'Edit' : 'Create'}</span>
+        <span className="text-heading">{editing ? 'Edit' : 'Create'}</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-3 gap-6 items-end">
           <div>
-            <label className={lbl}>Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.date}
               onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
           </div>
@@ -47,14 +47,14 @@ function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone:
             <div className="flex items-center gap-2">
               <input type="checkbox" id="statutory" checked={form.isStatutory}
                 onChange={e => setForm(f => ({ ...f, isStatutory: e.target.checked }))}
-                className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
-              <label htmlFor="statutory" className="text-sm text-slate-300">Statutory</label>
+                className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
+              <label htmlFor="statutory" className="form-label">Statutory</label>
             </div>
             <div className="flex items-center gap-2">
               <input type="checkbox" id="poya" checked={form.isPoyaDay}
                 onChange={e => setForm(f => ({ ...f, isPoyaDay: e.target.checked }))}
-                className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
-              <label htmlFor="poya" className="text-sm text-slate-300">Poya Day</label>
+                className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
+              <label htmlFor="poya" className="form-label">Poya Day</label>
             </div>
           </div>
         </div>
@@ -68,11 +68,11 @@ function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone:
 
       <div className="flex justify-center gap-3">
         <button onClick={onDone}
-          className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-danger">
           Cancel
         </button>
         <button onClick={() => save.mutate()} disabled={!form.date || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -80,7 +80,7 @@ function HolidayForm({ editing, onDone }: { editing?: CompanyHolidayDto; onDone:
   );
 }
 
-// ── List page ─────────────────────────────────────────────────────────────────
+// â"€â"€ List page â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 type ViewState = { mode: 'list' } | { mode: 'form'; editing?: CompanyHolidayDto };
 
@@ -102,27 +102,27 @@ export function CompanyHolidaysPage() {
   const columns = [
     { key: 'date' as const, label: 'Date', render: (v: string) => v ? v.slice(0, 10) : '—' },
     { key: 'description' as const, label: 'Description', render: (v: string | null) => v ?? '—' },
-    { key: 'isStatutory' as const, label: 'Statutory', render: (v: boolean) => v ? <span className="text-xs bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded">Yes</span> : '—' },
-    { key: 'isPoyaDay' as const, label: 'Poya Day', render: (v: boolean) => v ? <span className="text-xs bg-yellow-500/20 text-yellow-400 px-1.5 py-0.5 rounded">Yes</span> : '—' },
+    { key: 'isStatutory' as const, label: 'Statutory', render: (v: boolean) => v ? <span className="text-xs bg-accent-soft text-accent px-1.5 py-0.5 rounded">Yes</span> : '—' },
+    { key: 'isPoyaDay' as const, label: 'Poya Day', render: (v: boolean) => v ? <span className="badge bg-warning-soft text-warning">Yes</span> : '—' },
     {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: CompanyHolidayDto) => (
         <div className="flex items-center gap-1">
           <button onClick={() => setView({ mode: 'form', editing: row })}
-            className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
+            className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
           <button onClick={() => { if (confirm('Delete this holiday?')) del.mutate(row.id); }}
-            className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+            className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Company Holidays</h2>
+        <h2 className='text-lg font-bold text-heading'>Company Holidays</h2>
         <button onClick={() => setView({ mode: 'form' })}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>

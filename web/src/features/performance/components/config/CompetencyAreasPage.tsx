@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -7,8 +7,8 @@ import {
   getCompetencyGroups, CompetencyAreaDto, CompetencyGroupDto,
 } from '../../api/performanceApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: () => void }) {
   const qc = useQueryClient();
@@ -27,13 +27,13 @@ function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: ()
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Competency Area</button>
-        <span>/</span><span className="text-white">{editing ? 'Edit' : 'New'}</span>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Competency Area</button>
+        <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div>
-          <label className={lbl}>Name <span className="text-red-400">*</span></label>
+          <label className={lbl}>Name <span className="text-danger">*</span></label>
           <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Area name" />
         </div>
         <div>
@@ -41,7 +41,7 @@ function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: ()
           <textarea className={inp} rows={3} value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" />
         </div>
         <div>
-          <label className={lbl}>Competency Group <span className="text-red-400">*</span></label>
+          <label className={lbl}>Competency Group <span className="text-danger">*</span></label>
           <select className={inp} value={competencyGroupId} onChange={e => setCompetencyGroupId(e.target.value)}>
             <option value="">Select</option>
             {groups.map((g: CompetencyGroupDto) => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -49,9 +49,9 @@ function AreaForm({ editing, onDone }: { editing?: CompetencyAreaDto; onDone: ()
         </div>
       </div>
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!name || !competencyGroupId || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -79,19 +79,19 @@ export function CompetencyAreasPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: CompetencyAreaDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this area?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this area?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Competency Area</h2>
+        <h2 className='text-lg font-bold text-heading'>Competency Area</h2>
         <button onClick={() => setView({ mode: 'form' })}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>

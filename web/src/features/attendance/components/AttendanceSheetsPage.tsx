@@ -1,12 +1,12 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, FileText } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { locationApi, orgUnitApi } from '@/services/api/organizationApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const fInp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const fInp = 'form-control';
 
 interface SheetRecord {
   id: string;
@@ -15,7 +15,7 @@ interface SheetRecord {
   location: string;
 }
 
-// ── Create form (full page) ───────────────────────────────────────────────────
+// â"€â"€ Create form (full page) â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 function CreateSheetForm({ onDone }: { onDone: (records: SheetRecord[]) => void; }) {
   const today = new Date().toISOString().slice(0, 10);
@@ -54,31 +54,31 @@ function CreateSheetForm({ onDone }: { onDone: (records: SheetRecord[]) => void;
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={() => onDone([])} className="hover:text-white">Attendance Sheet</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={() => onDone([])} className="hover:text-heading">Attendance Sheet</button>
         <span>/</span>
-        <span className="text-white">Create</span>
+        <span className="text-heading">Create</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <label className={lbl}>Start Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Start Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={from} onChange={e => setFrom(e.target.value)} />
           </div>
           <div>
-            <label className={lbl}>End Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>End Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={to} onChange={e => setTo(e.target.value)} />
           </div>
           <div>
-            <label className={lbl}>Company <span className="text-red-400">*</span></label>
+            <label className={lbl}>Company <span className="text-danger">*</span></label>
             <select className={inp} value={companyId} onChange={e => setCompanyId(e.target.value)}>
               <option value="">Select Company</option>
               {companies.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Location <span className="text-red-400">*</span></label>
+            <label className={lbl}>Location <span className="text-danger">*</span></label>
             <select className={inp} value={locationId} onChange={e => setLocationId(e.target.value)}>
               <option value="">Select Location</option>
               {(locations as any[]).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -89,11 +89,11 @@ function CreateSheetForm({ onDone }: { onDone: (records: SheetRecord[]) => void;
 
       <div className="flex justify-center gap-3">
         <button onClick={() => onDone([])}
-          className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-danger">
           Cancel
         </button>
         <button onClick={generate} disabled={!from || !to}
-          className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-green">
           Generate Attendance Sheet
         </button>
       </div>
@@ -101,7 +101,7 @@ function CreateSheetForm({ onDone }: { onDone: (records: SheetRecord[]) => void;
   );
 }
 
-// ── Main list page ────────────────────────────────────────────────────────────
+// â"€â"€ Main list page â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 type ViewState = { mode: 'list' } | { mode: 'form' };
 
@@ -161,7 +161,7 @@ export function AttendanceSheetsPage() {
     {
       key: 'id' as const, label: '',
       render: (_: string) => (
-        <button className="p-1 text-slate-400 hover:text-blue-400" title="View"><FileText size={14} /></button>
+        <button className="p-1 text-muted hover:text-primary" title="View"><FileText size={14} /></button>
       ),
     },
   ];
@@ -169,41 +169,41 @@ export function AttendanceSheetsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Attendance Sheets</h1>
+        <h1 className="text-xl font-semibold text-heading">Attendance Sheets</h1>
         <button onClick={() => setView({ mode: 'form' })}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-green">
           <Plus size={15} /> New
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Start Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Start Date</label>
           <input className={fInp} type="date" value={from} onChange={e => { setFrom(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">End Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">End Date</label>
           <input className={fInp} type="date" value={to} onChange={e => { setTo(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Company</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Company</label>
           <select className={fInp} value={companyId} onChange={e => { setCompanyId(e.target.value); setSubmitted(false); }}>
             <option value="">Select Company</option>
             {companies.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Location</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Location</label>
           <select className={fInp} value={locationId} onChange={e => { setLocationId(e.target.value); setSubmitted(false); }}>
             <option value="">Select Location</option>
             {(locations as any[]).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </div>
         <button onClick={handleSubmit}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           Submit
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={displayedSheets} columns={columns} searchKeys={['date', 'company', 'location']} />
       </div>
     </div>

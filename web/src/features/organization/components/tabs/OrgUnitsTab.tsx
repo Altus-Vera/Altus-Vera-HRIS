@@ -63,19 +63,19 @@ export default function OrgUnitsTab() {
     { key: 'abbreviation', header: 'Abbreviation' },
     { key: 'levelName', header: 'Level', render: (v) => v ?? '-' },
     { key: 'locationName', header: 'Location', render: (v) => v ?? '-' },
-    { key: 'path', header: 'Path', render: (v) => <span className='text-xs text-slate-400'>{v}</span> },
+    { key: 'path', header: 'Path', render: (v) => <span className='text-xs text-muted'>{v}</span> },
     {
       key: 'isActive', header: 'Active', sortable: false,
       render: (v) => v
-        ? <CheckCircle size={16} className='text-green-400' />
-        : <XCircle size={16} className='text-red-400' />,
+        ? <CheckCircle size={16} className='text-success' />
+        : <XCircle size={16} className='text-danger' />,
     },
     {
       key: 'id', header: '', sortable: false,
       render: (_v, row) => (
         <div className='flex gap-2'>
-          <button onClick={() => openEdit(row as OrgUnit)} className='text-blue-400 hover:text-blue-300 transition'><Pencil size={15} /></button>
-          <button onClick={() => setDeleteTarget(row as OrgUnit)} className='text-red-400 hover:text-red-300 transition'><Trash2 size={15} /></button>
+          <button onClick={() => openEdit(row as OrgUnit)} className='text-primary hover:text-primary-hover transition'><Pencil size={15} /></button>
+          <button onClick={() => setDeleteTarget(row as OrgUnit)} className='text-danger hover:text-danger transition'><Trash2 size={15} /></button>
         </div>
       ),
     },
@@ -83,24 +83,24 @@ export default function OrgUnitsTab() {
 
   const input = (label: string, key: keyof typeof form, type = 'text') => (
     <div>
-      <label className='block text-xs text-slate-400 mb-1'>{label}</label>
+      <label className='form-label'>{label}</label>
       <input
         type={type}
         value={String(form[key] ?? '')}
         onChange={e => set(key, e.target.value)}
-        className={`w-full px-3 py-2 bg-navy-800 border rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 ${errors[key as string] ? 'border-red-500' : 'border-navy-700'}`}
+        className={`form-control ${errors[key as string] ? '!border-danger' : ''}`}
       />
-      {errors[key as string] && <p className='text-xs text-red-400 mt-0.5'>{errors[key as string]}</p>}
+      {errors[key as string] && <p className='text-xs text-danger mt-0.5'>{errors[key as string]}</p>}
     </div>
   )
 
   const select = (label: string, key: keyof typeof form, options: { value: number | string; label: string }[], required?: boolean) => (
     <div>
-      <label className='block text-xs text-slate-400 mb-1'>{label}{required && ' *'}</label>
+      <label className='form-label'>{label}{required && ' *'}</label>
       <select
         value={String(form[key] ?? '')}
         onChange={e => set(key, e.target.value ? Number(e.target.value) : undefined)}
-        className='w-full px-3 py-2 bg-navy-800 border border-navy-700 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500'
+        className='form-control'
       >
         <option value=''>Select</option>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -110,10 +110,10 @@ export default function OrgUnitsTab() {
 
   return (
     <>
-      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='card p-6'>
         <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Org Unit List</h2>
-          <button onClick={openNew} className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition'>
+          <h2 className='text-lg font-bold text-heading'>Org Unit List</h2>
+          <button onClick={openNew} className='btn btn-primary btn-sm'>
             <Plus size={15} /> New
           </button>
         </div>
@@ -132,23 +132,23 @@ export default function OrgUnitsTab() {
           {input('Fax No', 'faxNo')}
           <div className='col-span-2'>{input('E-mail', 'email', 'email')}</div>
           <div className='flex items-center gap-6 col-span-2'>
-            <label className='flex items-center gap-2 text-sm text-slate-300 cursor-pointer'>
-              <input type='checkbox' checked={form.isActive} onChange={e => set('isActive', e.target.checked)} className='w-4 h-4 accent-brand-600' />
+            <label className='flex items-center gap-2 text-sm text-body cursor-pointer'>
+              <input type='checkbox' checked={form.isActive} onChange={e => set('isActive', e.target.checked)} className='w-4 h-4 accent-primary' />
               Active
             </label>
-            <label className='flex items-center gap-2 text-sm text-slate-300 cursor-pointer'>
-              <input type='checkbox' checked={form.isCompany} onChange={e => set('isCompany', e.target.checked)} className='w-4 h-4 accent-brand-600' />
+            <label className='flex items-center gap-2 text-sm text-body cursor-pointer'>
+              <input type='checkbox' checked={form.isCompany} onChange={e => set('isCompany', e.target.checked)} className='w-4 h-4 accent-primary' />
               Company
             </label>
           </div>
         </div>
         <div className='flex justify-end gap-3 mt-5'>
-          <button onClick={closeModal} className='px-4 py-2 border border-navy-600 text-slate-300 hover:bg-navy-800 rounded-lg text-sm transition'>Cancel</button>
-          <button onClick={handleSubmit} disabled={save.isPending} className='px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm transition disabled:opacity-50'>
+          <button onClick={closeModal} className='btn btn-secondary'>Cancel</button>
+          <button onClick={handleSubmit} disabled={save.isPending} className='btn btn-primary'>
             {save.isPending ? 'Saving...' : 'Submit'}
           </button>
         </div>
-        {save.isError && <p className='text-red-400 text-xs mt-2'>Failed to save. Please try again.</p>}
+        {save.isError && <p className='text-danger text-xs mt-2'>Failed to save. Please try again.</p>}
       </Modal>
 
       <ConfirmDialog

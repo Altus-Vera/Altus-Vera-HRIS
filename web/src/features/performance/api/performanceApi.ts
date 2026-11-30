@@ -63,3 +63,6 @@ export const updateGoalProposal = (id: number, d: object) => apiClient.put(`${P}
 export const deleteGoalProposal = (id: number) => apiClient.delete(`${P}/goal-proposals/${id}`)
 
 export const getAssessmentSheets = () => apiClient.get<AssessmentSheetDto[]>(`${P}/assessment-sheets`).then(r => r.data)
+export const createAssessmentSheet = (d: object) => apiClient.post(`${P}/assessment-sheets`, d)
+export const updateAssessmentSheet = (id: number, d: object) => apiClient.put(`${P}/assessment-sheets/${id}`, d)
+export const deleteAssessmentSheet = (id: number) => apiClient.delete(`${P}/assessment-sheets/${id}`)

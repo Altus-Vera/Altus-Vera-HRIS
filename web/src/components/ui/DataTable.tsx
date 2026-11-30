@@ -63,56 +63,56 @@ export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emp
     <div className="flex flex-col gap-3">
       {/* Controls */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-sm text-slate-400">
+        <div className="flex items-center gap-2 text-sm text-muted">
           <span>Display</span>
           <select
             value={pageSize}
             onChange={e => { setPageSize(Number(e.target.value)); setPage(1) }}
-            className="bg-navy-800 border border-navy-700 text-white rounded px-2 py-1 text-sm"
+            className="form-control !w-auto !h-9 !py-0 pl-3 pr-8"
           >
             {PAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           <span>records</span>
         </div>
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
           <input
             value={search}
             onChange={e => handleSearch(e.target.value)}
             placeholder="Search…"
-            className="pl-8 pr-3 py-1.5 bg-navy-800 border border-navy-700 text-white text-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-500 w-52"
+            className="form-control !h-9 pl-9 w-60"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-lg border border-navy-700">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-navy-800 text-slate-300">
+          <thead className="bg-subtle border-b border-line">
             <tr>
               {columns.map(col => (
                 <th
                   key={String(col.key)}
                   onClick={() => col.sortable !== false && handleSort(String(col.key))}
-                  className={`px-4 py-3 text-left font-medium whitespace-nowrap ${col.sortable !== false ? 'cursor-pointer select-none hover:text-white' : ''}`}
+                  className={`px-5 py-3 text-left text-[11px] font-bold text-muted uppercase tracking-wider whitespace-nowrap ${col.sortable !== false ? 'cursor-pointer select-none hover:text-heading' : ''}`}
                 >
                   {col.label ?? col.header}
                   {sortKey === String(col.key) && (
-                    <span className="ml-1 text-brand-500">{sortDir === 'asc' ? '↑' : '↓'}</span>
+                    <span className="ml-1 text-primary">{sortDir === 'asc' ? '↑' : '↓'}</span>
                   )}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-navy-700/50">
+          <tbody className="divide-y divide-line">
             {isLoading ? (
-              <tr><td colSpan={columns.length} className="text-center py-8 text-slate-500">Loading…</td></tr>
+              <tr><td colSpan={columns.length} className="text-center py-12 text-muted">Loading…</td></tr>
             ) : paginated.length === 0 ? (
-              <tr><td colSpan={columns.length} className="text-center py-8 text-slate-500">{emptyText}</td></tr>
+              <tr><td colSpan={columns.length} className="text-center py-12 text-muted">{emptyText}</td></tr>
             ) : paginated.map((row, ri) => (
-              <tr key={rowKey ? rowKey(row) : ri} className="hover:bg-navy-800/50 transition-colors">
+              <tr key={rowKey ? rowKey(row) : ri} className="hover:bg-surface-hover transition-colors">
                 {columns.map(col => (
-                  <td key={String(col.key)} className="px-4 py-3 text-slate-300">
+                  <td key={String(col.key)} className="px-5 py-3.5 text-body">
                     {col.render ? col.render((row as Record<string, unknown>)[col.key as string], row) : String((row as Record<string, unknown>)[col.key as string] ?? '')}
                   </td>
                 ))}
@@ -123,7 +123,7 @@ export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emp
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between text-sm text-slate-400">
+      <div className="flex items-center justify-between text-sm text-muted">
         <span>
           {sorted.length === 0
             ? 'No entries'
@@ -133,7 +133,7 @@ export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emp
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="p-1.5 rounded hover:bg-navy-700 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="icon-btn !w-8 !h-8 disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={16} />
           </button>
@@ -144,7 +144,7 @@ export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emp
               <button
                 key={n}
                 onClick={() => setPage(n)}
-                className={`px-3 py-1 rounded text-sm ${n === page ? 'bg-brand-600 text-white' : 'hover:bg-navy-700'}`}
+                className={`min-w-8 h-8 px-2.5 rounded-lg text-sm font-semibold ${n === page ? 'bg-primary text-white' : 'text-body hover:bg-subtle'}`}
               >
                 {n}
               </button>
@@ -153,7 +153,7 @@ export function DataTable<T>({ data, columns, rowKey, searchKeys, isLoading, emp
           <button
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="p-1.5 rounded hover:bg-navy-700 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="icon-btn !w-8 !h-8 disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronRight size={16} />
           </button>

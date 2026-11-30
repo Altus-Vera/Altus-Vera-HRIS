@@ -9,12 +9,12 @@ const nameCol: Column<LookupDto>[] = [
 
 const nameForm = (v: Partial<LookupDto>, onChange: (x: Partial<LookupDto>) => void) => (
   <div>
-    <label className="block text-sm font-medium text-slate-300 mb-1">Name <span className="text-red-400">*</span></label>
+    <label className="form-label">Name <span className="text-danger">*</span></label>
     <input
       type="text"
       value={v.name ?? ''}
       onChange={e => onChange({ ...v, name: e.target.value })}
-      className="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="form-control"
     />
   </div>
 );

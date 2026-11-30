@@ -90,6 +90,8 @@ export const getApprovedOTHours = (p?: { from?: string; to?: string }) =>
   apiClient.get<ApprovedOTHourDto[]>(`${P}/approved-ot-hours`, { params: p }).then(r => r.data)
 export const createApprovedOTHour = (d: { employeeId: number; date: string; maxOTHours: number }) =>
   apiClient.post<number>(`${P}/approved-ot-hours`, d).then(r => r.data)
+export const updateApprovedOTHour = (id: number, d: { employeeId: number; date: string; maxOTHours: number }) =>
+  apiClient.put(`${P}/approved-ot-hours/${id}`, d)
 export const deleteApprovedOTHour = (id: number) =>
   apiClient.delete(`${P}/approved-ot-hours/${id}`)
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, XCircle } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -7,19 +7,21 @@ import {
   getLeaves, applyLeave, cancelLeave,
   LEAVE_TYPES, LeaveApplicationDto,
 } from '../api/attendanceApi';
+import { employeeApi } from '@/features/employees/api/employeeApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 const statusColor: Record<string, string> = {
-  Pending:   'bg-yellow-500/20 text-yellow-400',
-  Approved:  'bg-emerald-500/20 text-emerald-400',
-  Rejected:  'bg-red-500/20 text-red-400',
-  Cancelled: 'bg-slate-500/20 text-slate-400',
+  Pending:   'bg-warning-soft text-warning',
+  Approved:  'bg-success-soft text-success',
+  Rejected:  'bg-danger-soft text-danger',
+  Cancelled: 'bg-subtle text-muted',
 };
 
 function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
+  const { data: employees = [] } = useQuery({ queryKey: ['employees-simple'], queryFn: () => employeeApi.getAll() });
   const [form, setForm] = useState({ employeeId: '', leaveType: 'Annual', startDate: '', endDate: '', reason: '' });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }));
@@ -34,32 +36,35 @@ function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={lbl}>Employee ID <span className="text-red-400">*</span></label>
-            <input className={inp} type="number" value={form.employeeId} onChange={set('employeeId')} placeholder="Employee ID" />
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
+            <select className={inp} value={form.employeeId} onChange={set('employeeId')}>
+              <option value="">Select Employee</option>
+              {employees.map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
+            </select>
           </div>
           <div>
-            <label className={lbl}>Leave Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Leave Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.leaveType} onChange={set('leaveType')}>
               {LEAVE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Start Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Start Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.startDate} onChange={set('startDate')} />
           </div>
           <div>
-            <label className={lbl}>End Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>End Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.endDate} onChange={set('endDate')} />
           </div>
         </div>
         <div>
-          <label className={lbl}>Reason <span className="text-red-400">*</span></label>
+          <label className={lbl}>Reason <span className="text-danger">*</span></label>
           <textarea className={inp} rows={3} value={form.reason} onChange={set('reason')} placeholder="Reason for leave…" />
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()} disabled={!form.employeeId || !form.startDate || !form.endDate || !form.reason || save.isPending}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             {save.isPending ? 'Submitting…' : 'Submit'}
           </button>
         </div>
@@ -94,7 +99,7 @@ export function LeaveApplicationsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: LeaveApplicationDto) => row.status === 'Pending' ? (
         <button onClick={() => { if (confirm('Cancel this leave?')) cancel.mutate(row.id); }}
-          className="flex items-center gap-1 px-2 py-1 text-xs text-slate-400 hover:text-red-400 border border-navy-600 rounded">
+          className="btn btn-secondary btn-sm hover:text-danger">
           <XCircle size={12} /> Cancel
         </button>
       ) : null,
@@ -104,9 +109,9 @@ export function LeaveApplicationsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Leave Applications</h1>
+        <h1 className="text-xl font-semibold text-heading">Leave Applications</h1>
         <button onClick={() => setApplyModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> Apply for Leave
         </button>
       </div>
@@ -114,13 +119,13 @@ export function LeaveApplicationsPage() {
       <div className="flex gap-2">
         {['', 'Pending', 'Approved', 'Rejected', 'Cancelled'].map(s => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 text-xs rounded-lg border transition-colors ${statusFilter === s ? 'bg-blue-600 border-blue-600 text-white' : 'border-navy-600 text-slate-400 hover:text-white hover:bg-navy-800'}`}>
+            className={`btn btn-secondary btn-sm ${statusFilter === s ? 'bg-primary border-primary text-white' : 'border-line-strong text-muted hover:text-heading hover:bg-subtle'}`}>
             {s || 'All'}
           </button>
         ))}
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={leaves} columns={columns} searchKeys={['employeeName', 'leaveType', 'reason']} />
       </div>
 

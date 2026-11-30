@@ -1,10 +1,10 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, RefreshCw } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { getFailedTimeLogs, reprocessFailedTimeLogs, FailedTimeLogDto } from '../api/administrationApi';
 
-const inp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inp = 'form-control';
 
 export function FailedTimeLogsPage() {
   const qc = useQueryClient();
@@ -31,31 +31,31 @@ export function FailedTimeLogsPage() {
     { key: 'verifyMode' as const, label: 'Verify Mode', render: (v: string | null) => v ?? '—' },
     { key: 'dutyMode' as const, label: 'Duty Mode', render: (v: string | null) => v ?? '—' },
     { key: 'deviceSerial' as const, label: 'Device Serial', render: (v: string | null) => v ?? '—' },
-    { key: 'errorMessage' as const, label: 'Error Message', render: (v: string | null) => v ? <span className="text-red-400">{v}</span> : '—' },
+    { key: 'errorMessage' as const, label: 'Error Message', render: (v: string | null) => v ? <span className="text-danger">{v}</span> : '—' },
     { key: 'enteredDate' as const, label: 'Entered Date', render: (v: string | null) => v ? new Date(v).toLocaleString() : '—' },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Failed Time Logs</h2>
+        <h2 className='text-lg font-bold text-heading'>Failed Time Logs</h2>
         <button onClick={() => reprocess.mutate()} disabled={reprocess.isPending}
-          className='flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50'>
+          className='btn btn-sm bg-warning text-white hover:brightness-95'>
           <RefreshCw size={14} className={reprocess.isPending ? 'animate-spin' : ''} />
           {reprocess.isPending ? 'Processing…' : 'Reprocess'}
         </button>
       </div>
 
-      <div className='flex flex-wrap items-end gap-3 bg-navy-800 border border-navy-700 rounded-lg p-4 mb-4'>
+      <div className='flex flex-wrap items-end gap-3 bg-subtle border border-line rounded-lg p-4 mb-4'>
         <div>
-          <label className='block text-xs font-medium text-slate-400 mb-1'>Start Date</label>
+          <label className='form-label'>Start Date</label>
           <input type='date' className={inp} value={startDate} onChange={e => setStartDate(e.target.value)} />
         </div>
         <div>
-          <label className='block text-xs font-medium text-slate-400 mb-1'>End Date</label>
+          <label className='form-label'>End Date</label>
           <input type='date' className={inp} value={endDate} onChange={e => setEndDate(e.target.value)} />
         </div>
-        <button onClick={handleSubmit} className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+        <button onClick={handleSubmit} className='btn btn-primary btn-sm'>
           <Search size={14} /> Submit
         </button>
       </div>

@@ -79,6 +79,8 @@ export const getShifts = () =>
   apiClient.get<ShiftScheduleDto[]>('/attendance/shifts').then(r => r.data);
 export const createShift = (data: object) =>
   apiClient.post<{ id: number }>('/attendance/shifts', data).then(r => r.data.id);
+export const updateShift = (id: number, data: object) =>
+  apiClient.put(`/attendance/shifts/${id}`, data);
 export const deleteShift = (id: number) =>
   apiClient.delete(`/attendance/shifts/${id}`);
 
@@ -119,6 +121,10 @@ export const getTimeLogs = (params?: { from?: string; to?: string; employeeId?: 
   apiClient.get<TimeLogDto[]>('/attendance/time-logs', { params }).then(r => r.data);
 export const createTimeLog = (data: object) =>
   apiClient.post<{ id: number }>('/attendance/time-logs', data).then(r => r.data.id);
+export const updateTimeLog = (id: number, data: object) =>
+  apiClient.put(`/attendance/time-logs/${id}`, data);
+export const deleteTimeLog = (id: number) =>
+  apiClient.delete(`/attendance/time-logs/${id}`);
 export const toggleTimeLogIgnored = (id: number, isIgnored: boolean) =>
   apiClient.patch(`/attendance/time-logs/${id}/ignored`, { isIgnored });
 

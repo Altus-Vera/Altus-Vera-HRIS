@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, Eye } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -13,20 +13,21 @@ import {
   getLifecycleReasons,
   LifecycleApplicationListDto,
 } from '../api/lifecycleApi';
+import { employeeApi } from '@/features/employees/api/employeeApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
-    Pending:  'bg-yellow-500/20 text-yellow-400',
-    Approved: 'bg-emerald-500/20 text-emerald-400',
-    Rejected: 'bg-red-500/20 text-red-400',
+    Pending:  'bg-warning-soft text-warning',
+    Approved: 'bg-success-soft text-success',
+    Rejected: 'bg-danger-soft text-danger',
   };
   return <span className={`text-xs px-2 py-0.5 rounded font-medium ${map[status] ?? ''}`}>{status}</span>;
 };
 
-// ── Application Form Modal ────────────────────────────────────────────────────
+// â"€â"€ Application Form Modal â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 function AppFormModal({ open, onClose, existing }: {
   open: boolean;
@@ -36,6 +37,7 @@ function AppFormModal({ open, onClose, existing }: {
   const qc = useQueryClient();
   const { data: types = [] } = useQuery({ queryKey: ['lifecycle-app-types'], queryFn: getLifecycleApplicationTypes });
   const { data: reasons = [] } = useQuery({ queryKey: ['lifecycle-reasons'], queryFn: getLifecycleReasons });
+  const { data: employees = [] } = useQuery({ queryKey: ['employees-simple'], queryFn: () => employeeApi.getAll() });
 
   const [form, setForm] = useState({
     employeeId: existing?.employeeId?.toString() ?? '',
@@ -73,29 +75,32 @@ function AppFormModal({ open, onClose, existing }: {
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={lbl}>Employee ID <span className="text-red-400">*</span></label>
-            <input className={inp} type="number" value={form.employeeId} onChange={set('employeeId')} placeholder="Employee ID" />
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
+            <select className={inp} value={form.employeeId} onChange={set('employeeId')}>
+              <option value="">Select Employee</option>
+              {employees.map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
+            </select>
           </div>
           <div>
-            <label className={lbl}>Application Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Application Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.typeId} onChange={set('typeId')}>
               <option value="">Select type…</option>
               {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Reason <span className="text-red-400">*</span></label>
+            <label className={lbl}>Reason <span className="text-danger">*</span></label>
             <select className={inp} value={form.reasonId} onChange={set('reasonId')}>
               <option value="">Select reason…</option>
               {reasons.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.date} onChange={set('date')} />
           </div>
           <div>
-            <label className={lbl}>Effective Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Effective Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.effectiveDate} onChange={set('effectiveDate')} />
           </div>
         </div>
@@ -104,9 +109,9 @@ function AppFormModal({ open, onClose, existing }: {
           <textarea className={inp} rows={3} value={form.notes} onChange={set('notes')} placeholder="Optional notes…" />
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()} disabled={!isValid || save.isPending}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             {save.isPending ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -115,7 +120,7 @@ function AppFormModal({ open, onClose, existing }: {
   );
 }
 
-// ── Detail Modal ──────────────────────────────────────────────────────────────
+// â"€â"€ Detail Modal â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 function AppDetailModal({ id, onClose }: { id: number; onClose: () => void }) {
   const { data } = useQuery({ queryKey: ['lifecycle-app', id], queryFn: () => getLifecycleApplicationById(id) });
@@ -134,32 +139,32 @@ function AppDetailModal({ id, onClose }: { id: number; onClose: () => void }) {
             ['Status', data.status],
           ].map(([k, v]) => (
             <div key={k}>
-              <span className="text-slate-400">{k}</span>
-              <div className="text-white mt-0.5">{k === 'Status' ? statusBadge(v) : v}</div>
+              <span className="text-muted">{k}</span>
+              <div className="text-heading mt-0.5">{k === 'Status' ? statusBadge(v) : v}</div>
             </div>
           ))}
         </div>
-        {data.notes && <div><span className="text-slate-400">Notes</span><p className="text-white mt-0.5">{data.notes}</p></div>}
+        {data.notes && <div><span className="text-muted">Notes</span><p className="text-heading mt-0.5">{data.notes}</p></div>}
         {data.approvedBy && (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
-            <p className="text-emerald-400 text-xs">Approved by {data.approvedBy} on {new Date(data.approvedAt!).toLocaleDateString()}</p>
+          <div className="bg-success-soft border border-success/30 rounded-lg p-3">
+            <p className="text-success text-xs">Approved by {data.approvedBy} on {new Date(data.approvedAt!).toLocaleDateString()}</p>
           </div>
         )}
         {data.rejectionReason && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
-            <p className="text-red-400 text-xs">Rejected: {data.rejectionReason}</p>
+          <div className="bg-danger-soft border border-danger/30 rounded-lg p-3">
+            <p className="text-danger text-xs">Rejected: {data.rejectionReason}</p>
           </div>
         )}
         {data.changes.length > 0 && (
           <div>
-            <p className="text-slate-300 font-medium mb-2">Change Log</p>
+            <p className="text-body font-medium mb-2">Change Log</p>
             <div className="space-y-1">
               {data.changes.map(c => (
-                <div key={c.id} className="flex gap-2 text-xs bg-navy-800 border border-navy-700 rounded px-3 py-2">
-                  <span className="text-slate-400 w-28 shrink-0">{c.fieldName}</span>
-                  <span className="text-red-400 line-through">{c.oldValue ?? '—'}</span>
-                  <span className="text-slate-500">→</span>
-                  <span className="text-emerald-400">{c.newValue ?? '—'}</span>
+                <div key={c.id} className="badge flex gap-2 bg-subtle border border-line">
+                  <span className="text-muted w-28 shrink-0">{c.fieldName}</span>
+                  <span className="text-danger line-through">{c.oldValue ?? '—'}</span>
+                  <span className="text-muted">â†'</span>
+                  <span className="text-success">{c.newValue ?? '—'}</span>
                 </div>
               ))}
             </div>
@@ -170,7 +175,7 @@ function AppDetailModal({ id, onClose }: { id: number; onClose: () => void }) {
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
+// â"€â"€ Main Page â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 export function LifecycleApplicationsPage() {
   const qc = useQueryClient();
@@ -195,13 +200,13 @@ export function LifecycleApplicationsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: LifecycleApplicationListDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setDetailId(row.id)} className="p-1 text-slate-400 hover:text-blue-400"><Eye size={14} /></button>
+          <button onClick={() => setDetailId(row.id)} className="p-1 text-muted hover:text-primary"><Eye size={14} /></button>
           {row.status === 'Pending' && (
-            <button onClick={() => setModal({ open: true, row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
+            <button onClick={() => setModal({ open: true, row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
           )}
           {row.status === 'Pending' && (
             <button onClick={() => { if (confirm('Delete this application?')) del.mutate(row.id); }}
-              className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+              className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
           )}
         </div>
       ),
@@ -211,14 +216,14 @@ export function LifecycleApplicationsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Lifecycle Applications</h1>
+        <h1 className="text-xl font-semibold text-heading">Lifecycle Applications</h1>
         <button onClick={() => setModal({ open: true })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> New Application
         </button>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={apps} columns={columns} searchKeys={['employeeName', 'typeName', 'reasonName']} />
       </div>
 

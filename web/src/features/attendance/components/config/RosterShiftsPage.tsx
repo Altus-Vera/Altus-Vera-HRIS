@@ -1,11 +1,11 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { getRosterShifts, createRosterShift, updateRosterShift, deleteRosterShift, RosterShiftDto } from '../../api/attendanceApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 function calcEndTime(startTime: string, durationHours: string): string {
   if (!startTime || !durationHours) return '';
@@ -66,20 +66,20 @@ function RosterShiftForm({ editing, onDone }: { editing?: RosterShiftDto; onDone
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Roster Shifts</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Roster Shifts</button>
         <span>/</span>
-        <span className="text-white">{editing ? 'Edit' : 'Create'}</span>
+        <span className="text-heading">{editing ? 'Edit' : 'Create'}</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <label className={lbl}>Name <span className="text-danger">*</span></label>
             <input className={inp} value={form.name} onChange={set('name')} placeholder="New" />
           </div>
           <div>
-            <label className={lbl}>Short Code <span className="text-red-400">*</span></label>
+            <label className={lbl}>Short Code <span className="text-danger">*</span></label>
             <input className={inp} value={form.code} onChange={set('code')} placeholder="e.g. D" maxLength={5} />
           </div>
         </div>
@@ -107,8 +107,8 @@ function RosterShiftForm({ editing, onDone }: { editing?: RosterShiftDto; onDone
           <div className="flex items-center gap-3">
             <input type="color" value={form.colorCode}
               onChange={e => setForm(f => ({ ...f, colorCode: e.target.value }))}
-              className="w-10 h-9 rounded cursor-pointer border border-navy-600 bg-navy-800 p-0.5" />
-            <input className="w-32 bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-10 h-9 rounded cursor-pointer border border-line-strong bg-subtle p-0.5" />
+            <input className="form-control w-32"
               value={form.colorCode} onChange={e => setForm(f => ({ ...f, colorCode: e.target.value }))} placeholder="#000000" />
           </div>
         </div>
@@ -116,12 +116,12 @@ function RosterShiftForm({ editing, onDone }: { editing?: RosterShiftDto; onDone
 
       <div className="flex justify-center gap-3">
         <button onClick={onDone}
-          className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-danger">
           Cancel
         </button>
         <button onClick={() => save.mutate()}
           disabled={!form.name || !form.code || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -151,7 +151,7 @@ export function RosterShiftsPage() {
     {
       key: 'colorCode' as const, label: 'Color',
       render: (v: string | null) => v
-        ? <span className="inline-flex items-center gap-2"><span className="w-4 h-4 rounded border border-navy-600 inline-block" style={{ background: v }} />{v}</span>
+        ? <span className="inline-flex items-center gap-2"><span className="w-4 h-4 rounded border border-line-strong inline-block" style={{ background: v }} />{v}</span>
         : '—',
     },
     {
@@ -159,20 +159,20 @@ export function RosterShiftsPage() {
       render: (_: number, row: RosterShiftDto) => (
         <div className="flex items-center gap-1">
           <button onClick={() => setView({ mode: 'form', editing: row })}
-            className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
+            className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
           <button onClick={() => { if (confirm('Delete this roster shift?')) del.mutate(row.id); }}
-            className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+            className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Roster Shifts</h2>
+        <h2 className='text-lg font-bold text-heading'>Roster Shifts</h2>
         <button onClick={() => setView({ mode: 'form' })}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> Add New
         </button>
       </div>

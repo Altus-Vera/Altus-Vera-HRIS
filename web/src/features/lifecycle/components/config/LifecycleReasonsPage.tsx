@@ -6,8 +6,8 @@ import {
   deleteLifecycleReason,
 } from '../../api/lifecycleApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 export function LifecycleReasonsPage() {
   return (
@@ -22,7 +22,7 @@ export function LifecycleReasonsPage() {
       emptyForm={{ name: '' }}
       renderForm={(value, onChange) => (
         <div>
-          <label className={lbl}>Name <span className="text-red-400">*</span></label>
+          <label className={lbl}>Name <span className="text-danger">*</span></label>
           <input
             className={inp}
             value={value.name ?? ''}

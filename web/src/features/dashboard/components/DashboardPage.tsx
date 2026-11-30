@@ -8,8 +8,8 @@ import { apiClient } from '@/services/api/client'
 import type { DashboardSummary } from '../types'
 import { formatDate } from '@/lib/utils'
 
-const DEPT_COLORS = ['#2970B8', '#3D87CC', '#5BA4D8', '#82BEE8', '#1A5499', '#152339']
-const GENDER_COLORS = { Male: '#2970B8', Female: '#82BEE8', Other: '#5BA4D8' }
+const DEPT_COLORS = ['#3B6FE0', '#00B3A1', '#6B93F5', '#2DD4BF', '#F59E0B', '#94A3B8']
+const GENDER_COLORS = { Male: '#3B6FE0', Female: '#00B3A1', Other: '#F59E0B' }
 
 function StatCard({ icon: Icon, label, value, sub, color = 'blue' }: {
   icon: React.ElementType
@@ -19,20 +19,20 @@ function StatCard({ icon: Icon, label, value, sub, color = 'blue' }: {
   color?: 'blue' | 'green' | 'amber' | 'red'
 }) {
   const colorMap = {
-    blue:  'bg-blue-500/10 text-blue-400',
-    green: 'bg-emerald-500/10 text-emerald-400',
-    amber: 'bg-amber-500/10 text-amber-400',
-    red:   'bg-red-500/10 text-red-400',
+    blue:  'bg-primary-soft text-primary',
+    green: 'bg-success-soft text-success',
+    amber: 'bg-warning-soft text-warning',
+    red:   'bg-danger-soft text-danger',
   }
   return (
-    <div className="bg-navy-800 border border-navy-700 rounded-xl p-5 flex items-center gap-4">
+    <div className="card p-5 flex items-center gap-4">
       <div className={`p-3 rounded-xl ${colorMap[color]}`}>
         <Icon size={20} />
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-slate-400 uppercase tracking-wider font-medium">{label}</p>
-        <p className="text-2xl font-bold font-display text-white tabular-nums">{value.toLocaleString()}</p>
-        {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
+        <p className="text-xs text-muted uppercase tracking-wider font-medium">{label}</p>
+        <p className="text-2xl font-bold font-display text-heading tabular-nums">{value.toLocaleString()}</p>
+        {sub && <p className="text-xs text-muted mt-0.5">{sub}</p>}
       </div>
     </div>
   )
@@ -41,8 +41,8 @@ function StatCard({ icon: Icon, label, value, sub, color = 'blue' }: {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 shadow-xl text-sm">
-      {label && <p className="text-slate-300 font-medium mb-1">{label}</p>}
+    <div className="bg-subtle border border-line-strong rounded-lg px-3 py-2 shadow-xl text-sm">
+      {label && <p className="text-body font-medium mb-1">{label}</p>}
       {payload.map((p: any) => (
         <p key={p.name} style={{ color: p.color }} className="tabular-nums">
           {p.name}: <span className="font-semibold">{p.value}</span>
@@ -90,8 +90,8 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-xl font-display font-semibold text-white">Dashboard</h1>
-        <p className="text-sm text-slate-400 mt-0.5">Organisation overview at a glance</p>
+        <h1 className="text-xl font-display font-semibold text-heading">Dashboard</h1>
+        <p className="text-sm text-muted mt-0.5">Organisation overview at a glance</p>
       </div>
 
       {/* Stat tiles */}
@@ -106,28 +106,28 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
 
         {/* Dept employee count */}
-        <div className="xl:col-span-2 bg-navy-800 border border-navy-700 rounded-xl p-5">
-          <p className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-            <Building2 size={15} className="text-brand-blue" />
+        <div className="xl:col-span-2 card p-5">
+          <p className="text-sm font-semibold text-heading mb-4 flex items-center gap-2">
+            <Building2 size={15} className="text-primary" />
             Department Wise Employee Count
           </p>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={summary.departmentBreakdown} barCategoryGap="30%">
-              <CartesianGrid strokeDasharray="3 3" stroke="#1A2B4A" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" vertical={false} />
               <XAxis dataKey="department" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(41,112,184,0.08)' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(59,111,224,0.08)' }} />
               <Legend wrapperStyle={{ fontSize: 12, color: '#94a3b8' }} />
-              <Bar dataKey="male"   name="Male"   fill="#2970B8" radius={[3,3,0,0]} />
-              <Bar dataKey="female" name="Female" fill="#82BEE8" radius={[3,3,0,0]} />
+              <Bar dataKey="male"   name="Male"   fill="#3B6FE0" radius={[3,3,0,0]} />
+              <Bar dataKey="female" name="Female" fill="#00B3A1" radius={[3,3,0,0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         {/* Gender breakdown */}
-        <div className="bg-navy-800 border border-navy-700 rounded-xl p-5">
-          <p className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-            <Users size={15} className="text-brand-blue" />
+        <div className="card p-5">
+          <p className="text-sm font-semibold text-heading mb-4 flex items-center gap-2">
+            <Users size={15} className="text-primary" />
             Gender Distribution
           </p>
           <ResponsiveContainer width="100%" height={180}>
@@ -153,9 +153,9 @@ export default function DashboardPage() {
           </ResponsiveContainer>
           <div className="flex flex-wrap gap-3 mt-2 justify-center">
             {summary.genderBreakdown.map((g, i) => (
-              <div key={g.gender} className="flex items-center gap-1.5 text-xs text-slate-400">
+              <div key={g.gender} className="flex items-center gap-1.5 text-xs text-muted">
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: GENDER_COLORS[g.gender as keyof typeof GENDER_COLORS] ?? DEPT_COLORS[i] }} />
-                {g.gender}: <span className="text-white font-medium tabular-nums">{g.count}</span>
+                {g.gender}: <span className="text-heading font-medium tabular-nums">{g.count}</span>
               </div>
             ))}
           </div>
@@ -163,31 +163,31 @@ export default function DashboardPage() {
       </div>
 
       {/* Recent joiners */}
-      <div className="bg-navy-800 border border-navy-700 rounded-xl p-5">
-        <p className="text-sm font-semibold text-white mb-4">Recent Joiners (Last 30 Days)</p>
+      <div className="card p-5">
+        <p className="text-sm font-semibold text-heading mb-4">Recent Joiners (Last 30 Days)</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-navy-700">
+              <tr className="border-b border-line">
                 {['Name', 'Email', 'Department', 'Joined'].map(h => (
-                  <th key={h} className="text-left text-xs text-slate-400 uppercase tracking-wider font-medium pb-3 pr-4 last:pr-0">{h}</th>
+                  <th key={h} className="text-left text-xs text-muted uppercase tracking-wider font-medium pb-3 pr-4 last:pr-0">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-navy-700">
+            <tbody className="divide-y divide-line">
               {summary.recentJoiners.map(emp => (
-                <tr key={emp.id} className="hover:bg-navy-700/40 transition-colors">
-                  <td className="py-3 pr-4 font-medium text-white">
-                    <span className="text-slate-400 mr-1">{emp.salutation}</span>
+                <tr key={emp.id} className="hover:bg-surface-hover transition-colors">
+                  <td className="py-3 pr-4 font-medium text-heading">
+                    <span className="text-muted mr-1">{emp.salutation}</span>
                     {emp.fullName}
                   </td>
-                  <td className="py-3 pr-4 text-slate-400">{emp.workEmail}</td>
+                  <td className="py-3 pr-4 text-muted">{emp.workEmail}</td>
                   <td className="py-3 pr-4">
-                    <span className="px-2 py-0.5 rounded-full bg-brand-blue/15 text-brand-blue-light text-xs font-medium">
+                    <span className="badge bg-primary-soft text-primary">
                       {emp.department}
                     </span>
                   </td>
-                  <td className="py-3 text-slate-400 tabular-nums">
+                  <td className="py-3 text-muted tabular-nums">
                     {formatDate(emp.joinedDate)}
                   </td>
                 </tr>

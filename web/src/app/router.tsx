@@ -27,6 +27,7 @@ const ExpensesLayout                 = lazy(() => import('@/features/expenses/co
 const ExpenseTypesPage               = lazy(() => import('@/features/expenses/components/config/ExpenseTypesPage').then(m => ({ default: m.ExpenseTypesPage })))
 const ExpenseCategoriesPage          = lazy(() => import('@/features/expenses/components/config/ExpenseCategoriesPage').then(m => ({ default: m.ExpenseCategoriesPage })))
 const ExpenseItemsPage               = lazy(() => import('@/features/expenses/components/config/ExpenseItemsPage').then(m => ({ default: m.ExpenseItemsPage })))
+const ExpenseClaimsPage              = lazy(() => import('@/features/expenses/components/ExpenseClaimsPage').then(m => ({ default: m.ExpenseClaimsPage })))
 
 const TrainingLayout                 = lazy(() => import('@/features/training/components/TrainingLayout'))
 const TrainingTypesPage              = lazy(() => import('@/features/training/components/config/TrainingTypesPage').then(m => ({ default: m.TrainingTypesPage })))
@@ -47,6 +48,10 @@ const ReportDesignerPage             = lazy(() => import('@/features/analytics/c
 const AnalyticsDashboardPage         = lazy(() => import('@/features/analytics/components/DashboardPage').then(m => ({ default: m.DashboardPage })))
 const BiDashboardsPage               = lazy(() => import('@/features/analytics/components/BiDashboardsPage').then(m => ({ default: m.BiDashboardsPage })))
 const BiDashboardDesignerPage        = lazy(() => import('@/features/analytics/components/BiDashboardDesignerPage').then(m => ({ default: m.BiDashboardDesignerPage })))
+
+const DataCenterLayout               = lazy(() => import('@/features/data-center/components/DataCenterLayout'))
+const ImportDataPage                 = lazy(() => import('@/features/data-center/components/ImportDataPage').then(m => ({ default: m.ImportDataPage })))
+const ExportDataPage                 = lazy(() => import('@/features/data-center/components/ExportDataPage').then(m => ({ default: m.ExportDataPage })))
 
 const AdminLayout                    = lazy(() => import('@/features/administration/components/AdminLayout').then(m => ({ default: m.AdminLayout })))
 const UsersPage                      = lazy(() => import('@/features/administration/components/UsersPage').then(m => ({ default: m.UsersPage })))
@@ -79,6 +84,10 @@ const EmployeeHolidaysPage           = lazy(() => import('@/features/attendance/
 const LeaveEntitlementsPage          = lazy(() => import('@/features/attendance/components/LeaveEntitlementsPage').then(m => ({ default: m.LeaveEntitlementsPage })))
 const LeavesPage                     = lazy(() => import('@/features/attendance/components/LeavesPage').then(m => ({ default: m.LeavesPage })))
 const LeaveTypesPage                 = lazy(() => import('@/features/attendance/components/config/LeaveTypesPage').then(m => ({ default: m.LeaveTypesPage })))
+const HolidaysPage                   = lazy(() => import('@/features/attendance/components/config/HolidaysPage').then(m => ({ default: m.HolidaysPage })))
+const LeaveBalancesPage              = lazy(() => import('@/features/attendance/components/config/LeaveBalancesPage').then(m => ({ default: m.LeaveBalancesPage })))
+const LeaveApplicationsPage          = lazy(() => import('@/features/attendance/components/LeaveApplicationsPage').then(m => ({ default: m.LeaveApplicationsPage })))
+const ApproveLeave                   = lazy(() => import('@/features/attendance/components/ApproveLeave').then(m => ({ default: m.ApproveLeave })))
 
 const LifecycleLayout                = lazy(() => import('@/features/lifecycle/components/LifecycleLayout'))
 const LifecycleApplicationsPage      = lazy(() => import('@/features/lifecycle/components/LifecycleApplicationsPage').then(m => ({ default: m.LifecycleApplicationsPage })))
@@ -94,10 +103,11 @@ const CountriesTab   = lazy(() => import('@/features/organization/components/tab
 const LocationsTab   = lazy(() => import('@/features/organization/components/tabs/LocationsTab'))
 const LevelsTab      = lazy(() => import('@/features/organization/components/tabs/LevelsTab'))
 
-const EmployeeLayout         = lazy(() => import('@/features/employees/components/EmployeeLayout'))
-const EmployeeListPage       = lazy(() => import('@/features/employees/components/EmployeeListPage'))
-const DesignationsPage       = lazy(() => import('@/features/employees/components/DesignationsPage'))
-const PlaceholderPage        = lazy(() => import('@/features/employees/components/PlaceholderPage'))
+const EmployeeLayout              = lazy(() => import('@/features/employees/components/EmployeeLayout'))
+const EmployeeListPage            = lazy(() => import('@/features/employees/components/EmployeeListPage'))
+const DesignationsPage            = lazy(() => import('@/features/employees/components/DesignationsPage'))
+const PendingChangesPage          = lazy(() => import('@/features/employees/components/PendingChangesPage').then(m => ({ default: m.PendingChangesPage })))
+const ReportingHierarchyPage      = lazy(() => import('@/features/employees/components/ReportingHierarchyPage').then(m => ({ default: m.ReportingHierarchyPage })))
 
 // Config pages — complex
 const DepartmentsPage            = lazy(() => import('@/features/employees/components/config/DepartmentsPage'))
@@ -136,7 +146,6 @@ const S = ({ children }: { children: React.ReactNode }) => (
   <Suspense fallback={null}>{children}</Suspense>
 )
 
-const placeholder = (title: string) => <S><PlaceholderPage title={title} /></S>
 
 export const router = createBrowserRouter([
   {
@@ -159,8 +168,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/employees/list" replace /> },
           { path: 'list',                element: <S><EmployeeListPage /></S> },
-          { path: 'pending-changes',     element: placeholder('Pending Changes') },
-          { path: 'reporting-hierarchy', element: placeholder('Reporting Hierarchy') },
+          { path: 'pending-changes',     element: <S><PendingChangesPage /></S> },
+          { path: 'reporting-hierarchy', element: <S><ReportingHierarchyPage /></S> },
           { path: 'config/departments',                      element: <S><DepartmentsPage /></S> },
           { path: 'config/designations',                     element: <S><DesignationsPage /></S> },
           { path: 'config/categories',                       element: <S><CategoriesPage /></S> },
@@ -213,7 +222,11 @@ export const router = createBrowserRouter([
           { path: 'employee-holidays',    element: <S><EmployeeHolidaysPage /></S> },
           { path: 'leave-entitlements',   element: <S><LeaveEntitlementsPage /></S> },
           { path: 'leaves',               element: <S><LeavesPage /></S> },
-          { path: 'config/leave-types',   element: <S><LeaveTypesPage /></S> },
+          { path: 'config/leave-types',    element: <S><LeaveTypesPage /></S> },
+          { path: 'config/holidays',       element: <S><HolidaysPage /></S> },
+          { path: 'config/leave-balances', element: <S><LeaveBalancesPage /></S> },
+          { path: 'leave-applications',    element: <S><LeaveApplicationsPage /></S> },
+          { path: 'approve-leave',         element: <S><ApproveLeave /></S> },
         ],
       },
       {
@@ -259,7 +272,8 @@ export const router = createBrowserRouter([
         path: 'expenses',
         element: <S><ExpensesLayout /></S>,
         children: [
-          { index: true, element: <Navigate to="/expenses/config/types" replace /> },
+          { index: true, element: <Navigate to="/expenses/claims" replace /> },
+          { path: 'claims',            element: <S><ExpenseClaimsPage /></S> },
           { path: 'config/types',      element: <S><ExpenseTypesPage /></S> },
           { path: 'config/categories', element: <S><ExpenseCategoriesPage /></S> },
           { path: 'config/items',      element: <S><ExpenseItemsPage /></S> },
@@ -318,6 +332,15 @@ export const router = createBrowserRouter([
           { path: 'countries',    element: <S><CountriesTab /></S> },
           { path: 'locations',    element: <S><LocationsTab /></S> },
           { path: 'levels',       element: <S><LevelsTab /></S> },
+        ],
+      },
+      {
+        path: 'data-center',
+        element: <S><DataCenterLayout /></S>,
+        children: [
+          { index: true, element: <Navigate to="/data-center/import" replace /> },
+          { path: 'import', element: <S><ImportDataPage /></S> },
+          { path: 'export', element: <S><ExportDataPage /></S> },
         ],
       },
     ],

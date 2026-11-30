@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -8,8 +8,8 @@ import {
   getLoanTypes, LoanDto, LoanInstallmentDto, MONTHS, YEARS,
 } from '../api/payrollApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 type FormState = {
   employeeId: string; loanTypeId: string; issuedDate: string;
@@ -88,22 +88,22 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Loans</button>
-        <span>/</span><span className="text-white">{editing ? 'Edit' : 'New'}</span>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Loans</button>
+        <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <label className={lbl}>Employee <span className="text-red-400">*</span></label>
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
             <select className={inp} value={form.employeeId} onChange={setF('employeeId')}>
               <option value="">Select Employee</option>
               {(employees as any[]).map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Loan Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Loan Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.loanTypeId} onChange={setF('loanTypeId')}>
               <option value="">Select Type</option>
               {loanTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -114,11 +114,11 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
             <input className={inp} type="date" value={form.issuedDate} onChange={setF('issuedDate')} />
           </div>
           <div>
-            <label className={lbl}>Amount <span className="text-red-400">*</span></label>
+            <label className={lbl}>Amount <span className="text-danger">*</span></label>
             <input className={inp} type="number" step="0.01" value={form.amount} onChange={setF('amount')} placeholder="0.00" />
           </div>
           <div>
-            <label className={lbl}>No Of Installments <span className="text-red-400">*</span></label>
+            <label className={lbl}>No Of Installments <span className="text-danger">*</span></label>
             <input className={inp} type="number" value={form.noOfInstallments} onChange={setF('noOfInstallments')} placeholder="e.g. 12" />
           </div>
           <div>
@@ -126,7 +126,7 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
             <input className={inp} type="number" step="0.01" value={form.interestRate} onChange={setF('interestRate')} placeholder="0" />
           </div>
           <div>
-            <label className={lbl}>Interest Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Interest Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.interestType} onChange={setF('interestType')}>
               <option value="Flat">Flat</option>
               <option value="Reducing">Reducing</option>
@@ -134,13 +134,13 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
           </div>
           <div />
           <div>
-            <label className={lbl}>First Installment Year <span className="text-red-400">*</span></label>
+            <label className={lbl}>First Installment Year <span className="text-danger">*</span></label>
             <select className={inp} value={form.firstInstallmentYear} onChange={setF('firstInstallmentYear')}>
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>First Installment Month <span className="text-red-400">*</span></label>
+            <label className={lbl}>First Installment Month <span className="text-danger">*</span></label>
             <select className={inp} value={form.firstInstallmentMonth} onChange={setF('firstInstallmentMonth')}>
               {MONTHS.map(m => <option key={m.v} value={m.v}>{m.l}</option>)}
             </select>
@@ -150,7 +150,7 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
         <div className="flex">
           <button onClick={generateInstallments}
             disabled={!form.amount || !form.noOfInstallments}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             Apply (Generate Installments)
           </button>
         </div>
@@ -162,26 +162,26 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
 
         {installments.length > 0 && (
           <div>
-            <p className="text-sm font-medium text-slate-300 mb-2">Installments</p>
-            <div className="border border-navy-600 rounded-lg overflow-hidden">
+            <p className="text-sm font-medium text-body mb-2">Installments</p>
+            <div className="border border-line-strong rounded-lg overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-navy-800">
+                <thead className="bg-subtle border-b border-line">
                   <tr>
-                    <th className="text-left px-3 py-2 text-slate-400 font-medium">Year</th>
-                    <th className="text-left px-3 py-2 text-slate-400 font-medium">Month</th>
-                    <th className="text-left px-3 py-2 text-slate-400 font-medium">Amount</th>
-                    <th className="text-left px-3 py-2 text-slate-400 font-medium">Interest</th>
-                    <th className="text-left px-3 py-2 text-slate-400 font-medium">Paid</th>
+                    <th className="text-left px-3 py-2 text-muted font-medium">Year</th>
+                    <th className="text-left px-3 py-2 text-muted font-medium">Month</th>
+                    <th className="text-left px-3 py-2 text-muted font-medium">Amount</th>
+                    <th className="text-left px-3 py-2 text-muted font-medium">Interest</th>
+                    <th className="text-left px-3 py-2 text-muted font-medium">Paid</th>
                   </tr>
                 </thead>
                 <tbody>
                   {installments.map((ins, i) => (
-                    <tr key={i} className="border-t border-navy-700">
-                      <td className="px-3 py-2 text-white">{ins.year}</td>
-                      <td className="px-3 py-2 text-white">{monthName(ins.month)}</td>
-                      <td className="px-3 py-2 text-white">{ins.amount.toFixed(2)}</td>
-                      <td className="px-3 py-2 text-white">{ins.interest.toFixed(2)}</td>
-                      <td className="px-3 py-2 text-slate-400">—</td>
+                    <tr key={i} className="border-t border-line">
+                      <td className="px-3 py-2 text-heading">{ins.year}</td>
+                      <td className="px-3 py-2 text-heading">{monthName(ins.month)}</td>
+                      <td className="px-3 py-2 text-heading">{ins.amount.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-heading">{ins.interest.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-muted">—</td>
                     </tr>
                   ))}
                 </tbody>
@@ -192,9 +192,9 @@ function LoanForm({ editing, onDone }: { editing?: LoanDto; onDone: () => void }
       </div>
 
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!form.employeeId || !form.loanTypeId || !form.amount || !form.noOfInstallments || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -221,13 +221,13 @@ export function LoanPage() {
     { key: 'employeeName' as const, label: 'Employee' },
     { key: 'loanTypeName' as const, label: 'Loan Type' },
     { key: 'amount' as const, label: 'Amount', render: (v: number) => v.toLocaleString('en-US', { minimumFractionDigits: 2 }) },
-    { key: 'status' as const, label: 'Status', render: (v: string) => <span className={`text-xs px-2 py-0.5 rounded font-medium ${v === 'Active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-500/20 text-slate-400'}`}>{v}</span> },
+    { key: 'status' as const, label: 'Status', render: (v: string) => <span className={`text-xs px-2 py-0.5 rounded font-medium ${v === 'Active' ? 'bg-success-soft text-success' : 'bg-subtle text-muted'}`}>{v}</span> },
     {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: LoanDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this loan?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this loan?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -236,13 +236,13 @@ export function LoanPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Loans</h1>
+        <h1 className="text-xl font-semibold text-heading">Loans</h1>
         <button onClick={() => setView({ mode: 'form' })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> New
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={items} columns={columns} searchKeys={['employeeName', 'employeeNo', 'loanTypeName']} />
       </div>
     </div>

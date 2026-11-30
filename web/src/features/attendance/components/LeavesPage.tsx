@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Check, X, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -10,15 +10,15 @@ import {
 } from '../api/attendanceApi';
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const dateInp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const dateInp = 'form-control';
 
 const STATUS_COLORS: Record<string, string> = {
-  Pending: 'bg-yellow-500/20 text-yellow-400',
-  Approved: 'bg-emerald-500/20 text-emerald-400',
-  Rejected: 'bg-red-500/20 text-red-400',
-  Cancelled: 'bg-slate-500/20 text-slate-400',
+  Pending: 'bg-warning-soft text-warning',
+  Approved: 'bg-success-soft text-success',
+  Rejected: 'bg-danger-soft text-danger',
+  Cancelled: 'bg-subtle text-muted',
 };
 
 function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -55,13 +55,13 @@ function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void
     <Modal open={open} onClose={onClose} title="Apply Leave" size="lg">
       <div className="space-y-4">
         {form.employeeId && entitlements.length > 0 && (
-          <div className="bg-navy-800 border border-navy-600 rounded-lg p-3">
-            <p className="text-xs text-slate-400 mb-2">Entitlement Balance</p>
+          <div className="bg-subtle border border-line-strong rounded-lg p-3">
+            <p className="text-xs text-muted mb-2">Entitlement Balance</p>
             <div className="flex flex-wrap gap-2">
               {entitlements.map(e => (
-                <div key={e.id} className="text-xs bg-navy-700 rounded px-2 py-1">
-                  <span className="text-slate-400">{e.leaveTypeName}:</span>
-                  <span className="text-white ml-1">{e.daysEntitled} days</span>
+                <div key={e.id} className="badge bg-subtle">
+                  <span className="text-muted">{e.leaveTypeName}:</span>
+                  <span className="text-heading ml-1">{e.daysEntitled} days</span>
                 </div>
               ))}
             </div>
@@ -69,28 +69,28 @@ function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void
         )}
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className={lbl}>Employee <span className="text-red-400">*</span></label>
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
             <select className={inp} value={form.employeeId} onChange={set('employeeId')}>
               <option value="">Select Employee</option>
               {employees.map((e: any) => <option key={e.id} value={e.id}>{e.fullName}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Leave Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Leave Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.leaveTypeId} onChange={set('leaveTypeId')}>
               <option value="">Select Type</option>
               {leaveTypes.map(t => <option key={t.id} value={t.id}>{t.name} ({t.code})</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.date} onChange={set('date')} />
           </div>
           <div>
-            <label className={lbl}>Leave Days <span className="text-red-400">*</span></label>
+            <label className={lbl}>Leave Days <span className="text-danger">*</span></label>
             <select className={inp} value={form.leaveDays} onChange={set('leaveDays')}>
-              <option value="0.25">¼ Day</option>
-              <option value="0.5">½ Day</option>
+              <option value="0.25">Â¼ Day</option>
+              <option value="0.5">Â½ Day</option>
               <option value="1">1 Day</option>
             </select>
           </div>
@@ -107,10 +107,10 @@ function ApplyLeaveModal({ open, onClose }: { open: boolean; onClose: () => void
           </div>
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()}
             disabled={!form.employeeId || !form.leaveTypeId || !form.date || save.isPending}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             {save.isPending ? 'Saving…' : 'Apply'}
           </button>
         </div>
@@ -129,15 +129,15 @@ function RejectModal({ leave, onClose }: { leave: LeaveDto; onClose: () => void 
   return (
     <Modal open onClose={onClose} title="Reject Leave">
       <div className="space-y-4">
-        <p className="text-sm text-slate-300">Reject leave for <strong>{leave.employeeName}</strong> on {leave.date}?</p>
+        <p className="text-sm text-body">Reject leave for <strong>{leave.employeeName}</strong> on {leave.date}?</p>
         <div>
-          <label className={lbl}>Rejection Reason <span className="text-red-400">*</span></label>
+          <label className={lbl}>Rejection Reason <span className="text-danger">*</span></label>
           <textarea className={inp} rows={3} value={reason} onChange={e => setReason(e.target.value)} placeholder="Enter reason…" />
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => reject.mutate()} disabled={!reason || reject.isPending}
-            className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-danger">
             {reject.isPending ? 'Rejecting…' : 'Reject'}
           </button>
         </div>
@@ -195,17 +195,17 @@ export function LeavesPage() {
           {row.status === 'Pending' && (
             <>
               <button onClick={() => approve.mutate(row.id)} title="Approve"
-                className="p-1 text-slate-400 hover:text-emerald-400"><Check size={14} /></button>
+                className="p-1 text-muted hover:text-success"><Check size={14} /></button>
               <button onClick={() => setRejectLeaveItem(row)} title="Reject"
-                className="p-1 text-slate-400 hover:text-red-400"><X size={14} /></button>
+                className="p-1 text-muted hover:text-danger"><X size={14} /></button>
             </>
           )}
           {row.status === 'Approved' && (
             <button onClick={() => { if (confirm('Cancel this leave?')) cancel.mutate(row.id); }} title="Cancel"
-              className="p-1 text-slate-400 hover:text-yellow-400"><X size={14} /></button>
+              className="p-1 text-muted hover:text-warning"><X size={14} /></button>
           )}
           <button onClick={() => { if (confirm('Delete this leave record?')) del.mutate(row.id); }}
-            className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+            className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -214,23 +214,23 @@ export function LeavesPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Leaves</h1>
+        <h1 className="text-xl font-semibold text-heading">Leaves</h1>
         <button onClick={() => setApplyModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> New
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Start Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Start Date</label>
           <input className={dateInp} type="date" value={from} onChange={e => { setFrom(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">End Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">End Date</label>
           <input className={dateInp} type="date" value={to} onChange={e => { setTo(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Status</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Status</label>
           <select className={dateInp} value={status} onChange={e => { setStatus(e.target.value); setSubmitted(false); }}>
             <option value="">All</option>
             <option value="Pending">Pending</option>
@@ -240,11 +240,11 @@ export function LeavesPage() {
           </select>
         </div>
         <button onClick={() => setSubmitted(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           Submit
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={leaves} columns={columns} searchKeys={['employeeName', 'employeeNo', 'leaveTypeName', 'orgUnitName']} />
       </div>
       {applyModal && <ApplyLeaveModal open onClose={() => setApplyModal(false)} />}

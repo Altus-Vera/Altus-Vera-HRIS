@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Play, Check, Lock } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -9,14 +9,14 @@ import {
 } from '../api/payrollApi';
 import { Modal } from '@/components/ui/Modal';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const fInp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const fInp = 'form-control';
 
 const STATUS_COLORS: Record<string, string> = {
-  Processed: 'bg-blue-500/20 text-blue-400',
-  Approved: 'bg-emerald-500/20 text-emerald-400',
-  Frozen: 'bg-purple-500/20 text-purple-400',
+  Processed: 'bg-primary-soft text-primary',
+  Approved: 'bg-success-soft text-success',
+  Frozen: 'bg-accent-soft text-accent',
 };
 
 function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -32,13 +32,13 @@ function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void })
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={lbl}>Year <span className="text-red-400">*</span></label>
+            <label className={lbl}>Year <span className="text-danger">*</span></label>
             <select className={inp} value={form.year} onChange={setF('year')}>
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Month <span className="text-red-400">*</span></label>
+            <label className={lbl}>Month <span className="text-danger">*</span></label>
             <select className={inp} value={form.month} onChange={setF('month')}>
               {MONTHS.map(m => <option key={m.v} value={m.v}>{m.l}</option>)}
             </select>
@@ -59,8 +59,8 @@ function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void })
           </div>
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
-          <button className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Process</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
+          <button className="btn btn-primary">Process</button>
         </div>
       </div>
     </Modal>
@@ -117,10 +117,10 @@ export function SalariesPage() {
       render: (_: number, row: SalaryBatchDto) => (
         <div className="flex items-center gap-1">
           {row.status === 'Processed' && (
-            <button onClick={() => approve.mutate(row.id)} title="Approve" className="p-1 text-slate-400 hover:text-emerald-400"><Check size={14} /></button>
+            <button onClick={() => approve.mutate(row.id)} title="Approve" className="p-1 text-muted hover:text-success"><Check size={14} /></button>
           )}
           {row.status === 'Approved' && (
-            <button onClick={() => { if (confirm('Freeze this batch?')) freeze.mutate(row.id); }} title="Freeze" className="p-1 text-slate-400 hover:text-purple-400"><Lock size={14} /></button>
+            <button onClick={() => { if (confirm('Freeze this batch?')) freeze.mutate(row.id); }} title="Freeze" className="p-1 text-muted hover:text-accent"><Lock size={14} /></button>
           )}
         </div>
       ),
@@ -130,48 +130,48 @@ export function SalariesPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Salaries</h1>
+        <h1 className="text-xl font-semibold text-heading">Salaries</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setProcessOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-primary">
             <Play size={15} /> Process
           </button>
           <button onClick={() => { if (selected.length) selected.forEach(id => approve.mutate(id)); }}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-green">
             <Check size={15} /> Approve
           </button>
           <button onClick={() => { if (selected.length) selected.forEach(id => freeze.mutate(id)); }}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg">
+            className="btn bg-accent text-white hover:brightness-95">
             <Lock size={15} /> Freeze
           </button>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Start Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Start Date</label>
           <input className={fInp} type="date" value={from} onChange={e => { setFrom(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">End Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">End Date</label>
           <input className={fInp} type="date" value={to} onChange={e => { setTo(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Company</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Company</label>
           <select className={fInp} value={companyId} onChange={e => { setCompanyId(e.target.value); setSubmitted(false); }}>
             <option value="">All</option>
             {companies.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Pay Group</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Pay Group</label>
           <select className={fInp} value={payGroupId} onChange={e => { setPayGroupId(e.target.value); setSubmitted(false); }}>
             <option value="">All</option>
             {payGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
         </div>
-        <button onClick={() => setSubmitted(true)} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">Search</button>
+        <button onClick={() => setSubmitted(true)} className="btn btn-primary">Search</button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={batches} columns={columns} searchKeys={['batchNo', 'processedBy', 'company']} />
       </div>
       {processOpen && <ProcessModal open onClose={() => setProcessOpen(false)} />}

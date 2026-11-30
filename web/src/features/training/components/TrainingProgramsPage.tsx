@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, Users, Calendar } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -10,8 +10,8 @@ import {
   TrainingProgramDto,
 } from '../api/trainingApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 interface SessionRow { date: string; venue: string; startTime: string; endTime: string }
 const emptySession = (): SessionRow => ({ date: '', venue: '', startTime: '', endTime: '' });
@@ -94,8 +94,8 @@ export function TrainingProgramsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: TrainingProgramDto) => (
         <div className="flex gap-1">
-          <button onClick={() => openEdit(row)} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => openEdit(row)} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => setDeleteTarget(row)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -103,7 +103,7 @@ export function TrainingProgramsPage() {
 
   const tabBtn = (t: typeof tab, label: string, Icon: React.ElementType) => (
     <button onClick={() => setTab(t)}
-      className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === t ? 'border-blue-500 text-blue-400' : 'border-transparent text-slate-400 hover:text-slate-300'}`}>
+      className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === t ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-body'}`}>
       <Icon size={14} /> {label}
     </button>
   );
@@ -111,18 +111,18 @@ export function TrainingProgramsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Training Programs</h1>
-        <button onClick={openNew} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+        <h1 className="text-xl font-semibold text-heading">Training Programs</h1>
+        <button onClick={openNew} className="btn btn-primary">
           <Plus size={15} /> New
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={data} columns={columns} isLoading={isLoading} searchKeys={['name', 'courseName']} />
       </div>
 
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.row ? 'Edit Training Program' : 'New Training Program'} size="lg">
         <div className="space-y-0">
-          <div className="flex border-b border-navy-700 mb-4">
+          <div className="flex border-b border-line mb-4">
             {tabBtn('details', 'Details', Calendar)}
             {tabBtn('participants', `Participants (${participantIds.length})`, Users)}
             {tabBtn('sessions', `Sessions (${sessions.filter(s => s.date).length})`, Calendar)}
@@ -131,11 +131,11 @@ export function TrainingProgramsPage() {
           {tab === 'details' && (
             <div className="space-y-4">
               <div>
-                <label className={lbl}>Name <span className="text-red-400">*</span></label>
+                <label className={lbl}>Name <span className="text-danger">*</span></label>
                 <input className={inp} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Program name" />
               </div>
               <div>
-                <label className={lbl}>Course <span className="text-red-400">*</span></label>
+                <label className={lbl}>Course <span className="text-danger">*</span></label>
                 <select className={inp} value={form.courseId} onChange={e => setForm(f => ({ ...f, courseId: e.target.value }))}>
                   <option value="">Select course</option>
                   {courses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -161,9 +161,9 @@ export function TrainingProgramsPage() {
           {tab === 'participants' && (
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {employees.map(emp => (
-                <label key={emp.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-navy-800 cursor-pointer">
-                  <input type="checkbox" checked={participantIds.includes(emp.id)} onChange={() => toggleParticipant(emp.id)} className="accent-blue-500" />
-                  <span className="text-sm text-slate-300">{emp.nameWithInitials}</span>
+                <label key={emp.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-subtle cursor-pointer">
+                  <input type="checkbox" checked={participantIds.includes(emp.id)} onChange={() => toggleParticipant(emp.id)} className="accent-primary" />
+                  <span className="text-sm text-body">{emp.nameWithInitials}</span>
                 </label>
               ))}
             </div>
@@ -179,19 +179,19 @@ export function TrainingProgramsPage() {
                   <div className="flex gap-2 items-center">
                     <input type="time" className={inp} value={s.endTime} onChange={e => updateSession(i, 'endTime', e.target.value)} />
                     {sessions.length > 1 && (
-                      <button onClick={() => removeSession(i)} className="p-1 text-slate-500 hover:text-red-400 shrink-0"><Trash2 size={13} /></button>
+                      <button onClick={() => removeSession(i)} className="p-1 text-muted hover:text-danger shrink-0"><Trash2 size={13} /></button>
                     )}
                   </div>
                 </div>
               ))}
-              <button onClick={addSession} className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 mt-1"><Plus size={12} /> Add Session</button>
+              <button onClick={addSession} className="text-xs text-primary hover:text-primary-hover flex items-center gap-1 mt-1"><Plus size={12} /> Add Session</button>
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-navy-700 mt-4">
-            <button onClick={() => setModal({ open: false })} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <div className="flex justify-end gap-2 pt-4 border-t border-line mt-4">
+            <button onClick={() => setModal({ open: false })} className="btn btn-secondary">Cancel</button>
             <button onClick={() => save.mutate()} disabled={!form.name.trim() || save.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+              className="btn btn-primary">
               {save.isPending ? 'Saving…' : 'Save'}
             </button>
           </div>

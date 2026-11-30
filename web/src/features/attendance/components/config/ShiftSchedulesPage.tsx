@@ -1,10 +1,10 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
-import { getShifts, createShift, deleteShift, ShiftScheduleDto } from '../../api/attendanceApi';
+import { Plus, Trash2, Pencil, ChevronDown, ChevronRight } from 'lucide-react';
+import { getShifts, createShift, updateShift, deleteShift, ShiftScheduleDto } from '../../api/attendanceApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 interface LocalEntry {
   workingDate: string;
@@ -38,15 +38,21 @@ function generateEntries(
   return entries;
 }
 
-function ShiftForm({ onDone }: { onDone: () => void }) {
+function ShiftForm({ onDone, existing }: { onDone: () => void; existing?: ShiftScheduleDto }) {
   const qc = useQueryClient();
   const [form, setForm] = useState({
-    name: '', description: '',
-    startDate: '', endDate: '',
-    startTime: '08:00', endTime: '17:00',
-    includeSaturdays: false, includeSundays: false,
+    name: existing?.name ?? '',
+    description: existing?.description ?? '',
+    startDate: existing?.startDate ?? '',
+    endDate: existing?.endDate ?? '',
+    startTime: existing?.startTime ?? '08:00',
+    endTime: existing?.endTime ?? '17:00',
+    includeSaturdays: existing?.includeSaturdays ?? false,
+    includeSundays: existing?.includeSundays ?? false,
   });
-  const [entries, setEntries] = useState<LocalEntry[]>([]);
+  const [entries, setEntries] = useState<LocalEntry[]>(
+    existing?.entries.map(e => ({ workingDate: e.workingDate, onTime: e.onTime, offTime: e.offTime, duration: e.duration })) ?? []
+  );
   const [newEntry, setNewEntry] = useState<LocalEntry | null>(null);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -69,30 +75,33 @@ function ShiftForm({ onDone }: { onDone: () => void }) {
   const removeEntry = (i: number) => setEntries(e => e.filter((_, idx) => idx !== i));
 
   const save = useMutation({
-    mutationFn: () => createShift({
-      name: form.name,
-      description: form.description || null,
-      startDate: form.startDate,
-      endDate: form.endDate,
-      startTime: form.startTime,
-      endTime: form.endTime,
-      includeSaturdays: form.includeSaturdays,
-      includeSundays: form.includeSundays,
-    }),
+    mutationFn: () => {
+      const payload = {
+        name: form.name,
+        description: form.description || null,
+        startDate: form.startDate,
+        endDate: form.endDate,
+        startTime: form.startTime,
+        endTime: form.endTime,
+        includeSaturdays: form.includeSaturdays,
+        includeSundays: form.includeSundays,
+      };
+      return (existing ? updateShift(existing.id, payload) : createShift(payload)).then(() => {});
+    },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['shifts'] }); onDone(); },
   });
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Shift Schedules</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Shift Schedules</button>
         <span>/</span>
-        <span className="text-white">Create</span>
+        <span className="text-heading">{existing ? 'Edit' : 'Create'}</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div>
-          <label className={lbl}>Name <span className="text-red-400">*</span></label>
+          <label className={lbl}>Name <span className="text-danger">*</span></label>
           <input className={inp} value={form.name} onChange={set('name')} placeholder="New" />
         </div>
         <div>
@@ -118,16 +127,16 @@ function ShiftForm({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <div className="flex gap-6">
-          <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
             <input type="checkbox" checked={form.includeSaturdays}
               onChange={e => setForm(f => ({ ...f, includeSaturdays: e.target.checked }))}
-              className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
+              className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
             Saturdays
           </label>
-          <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
             <input type="checkbox" checked={form.includeSundays}
               onChange={e => setForm(f => ({ ...f, includeSundays: e.target.checked }))}
-              className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
+              className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
             Sundays
           </label>
         </div>
@@ -135,66 +144,66 @@ function ShiftForm({ onDone }: { onDone: () => void }) {
         {/* Entry buttons */}
         <div className="flex gap-2">
           <button onClick={handleGenerate}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-primary">
             Generate Entries
           </button>
           <button onClick={addNewEntry}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-green">
             New Entry
           </button>
         </div>
 
         {/* Entry table */}
-        <div className="border border-navy-700 rounded-lg overflow-hidden">
+        <div className="border border-line rounded-lg overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-navy-800">
+            <thead className="bg-subtle border-b border-line">
               <tr>
                 {['Working Date', 'On Time', 'Duration (hrs)', 'Off Time', 'Actions'].map(h => (
-                  <th key={h} className="px-4 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">{h}</th>
+                  <th key={h} className="px-4 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {entries.map((e, i) => (
-                <tr key={i} className="border-t border-navy-700 hover:bg-navy-800/30">
-                  <td className="px-4 py-2 text-slate-300">{e.workingDate}</td>
-                  <td className="px-4 py-2 text-slate-300">{e.onTime}</td>
-                  <td className="px-4 py-2 text-slate-300">{e.duration}</td>
-                  <td className="px-4 py-2 text-slate-300">{e.offTime}</td>
+                <tr key={i} className="border-t border-line hover:bg-surface-hover">
+                  <td className="px-4 py-2 text-body">{e.workingDate}</td>
+                  <td className="px-4 py-2 text-body">{e.onTime}</td>
+                  <td className="px-4 py-2 text-body">{e.duration}</td>
+                  <td className="px-4 py-2 text-body">{e.offTime}</td>
                   <td className="px-4 py-2">
-                    <button onClick={() => removeEntry(i)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={13} /></button>
+                    <button onClick={() => removeEntry(i)} className="p-1 text-muted hover:text-danger"><Trash2 size={13} /></button>
                   </td>
                 </tr>
               ))}
               {newEntry && (
-                <tr className="border-t border-navy-700 bg-navy-800/40">
+                <tr className="border-t border-line bg-subtle">
                   <td className="px-2 py-1">
-                    <input className="bg-navy-700 border border-navy-600 rounded px-2 py-1 text-xs text-white w-32"
+                    <input className="form-control !h-8 !px-2.5 text-xs w-32"
                       type="date" value={newEntry.workingDate}
                       onChange={e => setNewEntry(n => n ? { ...n, workingDate: e.target.value } : n)} />
                   </td>
                   <td className="px-2 py-1">
-                    <input className="bg-navy-700 border border-navy-600 rounded px-2 py-1 text-xs text-white w-24"
+                    <input className="form-control !h-8 !px-2.5 text-xs w-24"
                       type="time" value={newEntry.onTime}
                       onChange={e => setNewEntry(n => n ? { ...n, onTime: e.target.value } : n)} />
                   </td>
-                  <td className="px-2 py-1 text-slate-400 text-xs pl-4">
+                  <td className="px-2 py-1 text-muted text-xs pl-4">
                     {calcDuration(newEntry.onTime, newEntry.offTime)}
                   </td>
                   <td className="px-2 py-1">
-                    <input className="bg-navy-700 border border-navy-600 rounded px-2 py-1 text-xs text-white w-24"
+                    <input className="form-control !h-8 !px-2.5 text-xs w-24"
                       type="time" value={newEntry.offTime}
                       onChange={e => setNewEntry(n => n ? { ...n, offTime: e.target.value } : n)} />
                   </td>
                   <td className="px-2 py-1 flex gap-1">
-                    <button onClick={confirmNewEntry} className="px-2 py-0.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded">Add</button>
-                    <button onClick={() => setNewEntry(null)} className="px-2 py-0.5 text-slate-400 hover:text-white text-xs">✕</button>
+                    <button onClick={confirmNewEntry} className="btn btn-primary btn-sm">Add</button>
+                    <button onClick={() => setNewEntry(null)} className="btn btn-ghost btn-sm">âœ•</button>
                   </td>
                 </tr>
               )}
               {entries.length === 0 && !newEntry && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-slate-500 text-sm">
+                  <td colSpan={5} className="px-4 py-6 text-center text-muted text-sm">
                     No entries. Use Generate Entries or Add Entry.
                   </td>
                 </tr>
@@ -206,12 +215,12 @@ function ShiftForm({ onDone }: { onDone: () => void }) {
 
       <div className="flex justify-center gap-3">
         <button onClick={onDone}
-          className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-danger">
           Cancel
         </button>
         <button onClick={() => save.mutate()}
           disabled={!form.name || !form.startDate || !form.endDate || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -219,50 +228,51 @@ function ShiftForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function EntriesRow({ shift, onDelete }: { shift: ShiftScheduleDto; onDelete: (id: number) => void }) {
+function EntriesRow({ shift, onEdit, onDelete }: { shift: ShiftScheduleDto; onEdit: (s: ShiftScheduleDto) => void; onDelete: (id: number) => void }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <>
-      <tr className="border-t border-navy-700 hover:bg-navy-800/40">
-        <td className="px-4 py-3 text-sm text-white">{shift.name}</td>
-        <td className="px-4 py-3 text-sm text-slate-300">{shift.description ?? '—'}</td>
-        <td className="px-4 py-3 text-sm text-slate-300">{shift.startDate} → {shift.endDate}</td>
-        <td className="px-4 py-3 text-sm text-slate-300">{shift.startTime} – {shift.endTime}</td>
-        <td className="px-4 py-3 text-sm text-slate-400">
-          {shift.includeSaturdays && <span className="mr-1 text-xs bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">Sat</span>}
-          {shift.includeSundays && <span className="text-xs bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">Sun</span>}
+      <tr className="border-t border-line hover:bg-surface-hover">
+        <td className="px-4 py-3 text-sm text-heading">{shift.name}</td>
+        <td className="px-4 py-3 text-sm text-body">{shift.description ?? '—'}</td>
+        <td className="px-4 py-3 text-sm text-body">{shift.startDate} â†' {shift.endDate}</td>
+        <td className="px-4 py-3 text-sm text-body">{shift.startTime} — {shift.endTime}</td>
+        <td className="px-4 py-3 text-sm text-muted">
+          {shift.includeSaturdays && <span className="badge mr-1 bg-primary-soft text-primary">Sat</span>}
+          {shift.includeSundays && <span className="badge bg-primary-soft text-primary">Sun</span>}
           {!shift.includeSaturdays && !shift.includeSundays && '—'}
         </td>
-        <td className="px-4 py-3 text-sm text-slate-400">{shift.entries.length} days</td>
+        <td className="px-4 py-3 text-sm text-muted">{shift.entries.length} days</td>
         <td className="px-4 py-3">
           <div className="flex items-center gap-1">
-            <button onClick={() => setExpanded(e => !e)} className="p-1 text-slate-400 hover:text-white">
+            <button onClick={() => setExpanded(e => !e)} className="p-1 text-muted hover:text-heading">
               {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
+            <button onClick={() => onEdit(shift)} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
             <button onClick={() => { if (confirm('Delete this shift schedule?')) onDelete(shift.id); }}
-              className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+              className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
           </div>
         </td>
       </tr>
       {expanded && (
         <tr>
           <td colSpan={7} className="px-4 pb-3">
-            <div className="mt-1 rounded-lg border border-navy-700 overflow-hidden">
+            <div className="mt-1 rounded-lg border border-line overflow-hidden">
               <table className="w-full text-xs">
-                <thead className="bg-navy-800">
+                <thead className="bg-subtle border-b border-line">
                   <tr>
                     {['Working Date', 'On Time', 'Duration (hrs)', 'Off Time'].map(h => (
-                      <th key={h} className="px-3 py-2 text-left text-slate-400 font-medium">{h}</th>
+                      <th key={h} className="px-3 py-2 text-left text-muted font-medium">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {shift.entries.map(e => (
-                    <tr key={e.id} className="border-t border-navy-700">
-                      <td className="px-3 py-1.5 text-slate-300">{e.workingDate}</td>
-                      <td className="px-3 py-1.5 text-slate-300">{e.onTime}</td>
-                      <td className="px-3 py-1.5 text-slate-300">{e.duration}</td>
-                      <td className="px-3 py-1.5 text-slate-300">{e.offTime}</td>
+                    <tr key={e.id} className="border-t border-line">
+                      <td className="px-3 py-1.5 text-body">{e.workingDate}</td>
+                      <td className="px-3 py-1.5 text-body">{e.onTime}</td>
+                      <td className="px-3 py-1.5 text-body">{e.duration}</td>
+                      <td className="px-3 py-1.5 text-body">{e.offTime}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -278,39 +288,40 @@ function EntriesRow({ shift, onDelete }: { shift: ShiftScheduleDto; onDelete: (i
 export function ShiftSchedulesPage() {
   const qc = useQueryClient();
   const { data: shifts = [] } = useQuery({ queryKey: ['shifts'], queryFn: getShifts });
-  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<ShiftScheduleDto | null | 'new'>(null);
 
   const del = useMutation({
     mutationFn: (id: number) => deleteShift(id).then(() => {}),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['shifts'] }),
   });
 
-  if (creating) return <ShiftForm onDone={() => setCreating(false)} />;
+  if (editing === 'new') return <ShiftForm onDone={() => setEditing(null)} />;
+  if (editing) return <ShiftForm onDone={() => setEditing(null)} existing={editing} />;
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Shift Schedules</h2>
-        <button onClick={() => setCreating(true)}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+        <h2 className='text-lg font-bold text-heading'>Shift Schedules</h2>
+        <button onClick={() => setEditing('new')}
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> Add New
         </button>
       </div>
-      <div className='border border-navy-700 rounded-lg overflow-hidden'>
+      <div className='border border-line rounded-lg overflow-hidden'>
         <table className="w-full">
-          <thead className="bg-navy-800 border-b border-navy-700">
+          <thead className="bg-subtle border-b border-line">
             <tr>
               {['Name', 'Description', 'Date Range', 'Time', 'Includes', 'Entries', ''].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">{h}</th>
+                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {shifts.map(s => (
-              <EntriesRow key={s.id} shift={s} onDelete={id => del.mutate(id)} />
+              <EntriesRow key={s.id} shift={s} onEdit={s => setEditing(s)} onDelete={id => del.mutate(id)} />
             ))}
             {shifts.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-500 text-sm">No shift schedules found</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-muted text-sm">No shift schedules found</td></tr>
             )}
           </tbody>
         </table>

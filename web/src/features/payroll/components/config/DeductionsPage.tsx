@@ -1,11 +1,11 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { getDeductions, createDeduction, updateDeduction, deleteDeduction, DeductionDto } from '../../api/payrollApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 type FormState = Omit<DeductionDto, 'id'>;
 
@@ -30,34 +30,34 @@ function DeductionForm({ editing, onDone }: { editing?: DeductionDto; onDone: ()
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Deductions</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Deductions</button>
         <span>/</span>
-        <span className="text-white">{editing ? 'Edit' : 'New'}</span>
+        <span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <label className={lbl}>Name <span className="text-danger">*</span></label>
             <input className={inp} value={form.name} onChange={setF('name')} placeholder="e.g. Medical Deduction" />
           </div>
           <div>
-            <label className={lbl}>Basis <span className="text-red-400">*</span></label>
+            <label className={lbl}>Basis <span className="text-danger">*</span></label>
             <select className={inp} value={form.basis} onChange={setF('basis')}>
               <option value="Monthly">Monthly</option>
               <option value="Daily">Daily</option>
             </select>
           </div>
           <div>
-            <label className={lbl}>Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.type} onChange={setF('type')}>
               <option value="Fixed">Fixed</option>
               <option value="Variable">Variable</option>
             </select>
           </div>
           <div>
-            <label className={lbl}>Evaluation Method <span className="text-red-400">*</span></label>
+            <label className={lbl}>Evaluation Method <span className="text-danger">*</span></label>
             <select className={inp} value={form.evaluationMethod} onChange={setF('evaluationMethod')}>
               <option value="Value">Value</option>
               <option value="Formula">Formula</option>
@@ -71,15 +71,15 @@ function DeductionForm({ editing, onDone }: { editing?: DeductionDto; onDone: ()
         <div className="flex items-center gap-2">
           <input type="checkbox" id="cfs" checked={form.considerForPayslip}
             onChange={e => setForm(f => ({ ...f, considerForPayslip: e.target.checked }))}
-            className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
-          <label htmlFor="cfs" className="text-sm text-slate-300">Consider For Payslip</label>
+            className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
+          <label htmlFor="cfs" className="form-label">Consider For Payslip</label>
         </div>
       </div>
 
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!form.name || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -110,19 +110,19 @@ export function DeductionsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: DeductionDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this deduction?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this deduction?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Deductions</h2>
+        <h2 className='text-lg font-bold text-heading'>Deductions</h2>
         <button onClick={() => setView({ mode: 'form' })}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>

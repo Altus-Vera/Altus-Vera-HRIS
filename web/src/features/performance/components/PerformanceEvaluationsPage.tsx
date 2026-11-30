@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -8,8 +8,8 @@ import {
   PerformanceEvaluationDto, PerformanceEvaluationStageDto,
 } from '../api/performanceApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 const EVAL_METHODS = ['90Degree', '180Degree', '360Degree'];
 
@@ -63,14 +63,14 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Performance Evaluation</button>
-        <span>/</span><span className="text-white">{editing ? 'Edit' : 'New'}</span>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Performance Evaluation</button>
+        <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div className="col-span-2">
-            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <label className={lbl}>Name <span className="text-danger">*</span></label>
             <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Evaluation name" />
           </div>
           <div className="col-span-2">
@@ -78,11 +78,11 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
             <textarea className={inp} rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" />
           </div>
           <div>
-            <label className={lbl}>Year <span className="text-red-400">*</span></label>
+            <label className={lbl}>Year <span className="text-danger">*</span></label>
             <input className={inp} type="number" value={year} onChange={e => setYear(e.target.value)} placeholder="Year" />
           </div>
           <div>
-            <label className={lbl}>Evaluation Method <span className="text-red-400">*</span></label>
+            <label className={lbl}>Evaluation Method <span className="text-danger">*</span></label>
             <select className={inp} value={evaluationMethod} onChange={e => setEvaluationMethod(e.target.value)}>
               {EVAL_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
@@ -97,31 +97,31 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
           </div>
         </div>
         <div>
-          <div className="text-sm font-medium text-slate-300 mb-3">Weightage</div>
+          <div className="text-sm font-medium text-body mb-3">Weightage</div>
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <label className={lbl}>Self Weightage <span className="text-red-400">*</span></label>
+              <label className={lbl}>Self Weightage <span className="text-danger">*</span></label>
               <input className={inp} type="number" step="0.01" value={selfWeightage} onChange={e => setSelfWeightage(e.target.value)} placeholder="0" />
             </div>
             <div>
-              <label className={lbl}>Supervisor Weightage <span className="text-red-400">*</span></label>
+              <label className={lbl}>Supervisor Weightage <span className="text-danger">*</span></label>
               <input className={inp} type="number" step="0.01" value={supervisorWeightage} onChange={e => setSupervisorWeightage(e.target.value)} placeholder="0" />
             </div>
             <div>
-              <label className={lbl}>Peer Weightage <span className="text-red-400">*</span></label>
+              <label className={lbl}>Peer Weightage <span className="text-danger">*</span></label>
               <input className={inp} type="number" step="0.01" value={peerWeightage} onChange={e => setPeerWeightage(e.target.value)} placeholder="0" />
             </div>
             <div>
-              <label className={lbl}>Subordinate Weightage <span className="text-red-400">*</span></label>
+              <label className={lbl}>Subordinate Weightage <span className="text-danger">*</span></label>
               <input className={inp} type="number" step="0.01" value={subordinateWeightage} onChange={e => setSubordinateWeightage(e.target.value)} placeholder="0" />
             </div>
           </div>
         </div>
         <div>
-          <div className="flex border-b border-navy-600 mb-4">
+          <div className="flex border-b border-line-strong mb-4">
             {(['employees', 'stages'] as ActiveTab[]).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-sm font-medium capitalize ${activeTab === tab ? 'text-blue-400 border-b-2 border-blue-400' : 'text-slate-400 hover:text-slate-300'}`}>
+                className={`px-4 py-2 text-sm font-medium capitalize ${activeTab === tab ? 'text-primary border-b-2 border-primary' : 'text-muted hover:text-body'}`}>
                 {tab === 'employees' ? 'Employees' : 'Performance Evaluation Stages'}
               </button>
             ))}
@@ -129,31 +129,31 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
           {activeTab === 'employees' && (
             <div>
               <div className="flex justify-end mb-2">
-                <button onClick={addEmployee} className="flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded">
+                <button onClick={addEmployee} className="btn btn-primary btn-sm">
                   <Plus size={12} /> Add
                 </button>
               </div>
-              <div className="border border-navy-600 rounded-lg overflow-hidden">
+              <div className="border border-line-strong rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-navy-800">
+                  <thead className="bg-subtle border-b border-line">
                     <tr>
-                      <th className="px-4 py-2 text-left text-slate-400 font-medium">Employee</th>
+                      <th className="px-4 py-2 text-left text-muted font-medium">Employee</th>
                       <th className="px-4 py-2 w-10"></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {employees.length === 0 && <tr><td colSpan={2} className="px-4 py-4 text-center text-slate-500 text-sm">No employees added</td></tr>}
+                    {employees.length === 0 && <tr><td colSpan={2} className="px-4 py-4 text-center text-muted text-sm">No employees added</td></tr>}
                     {employees.map((row, i) => (
-                      <tr key={i} className="border-t border-navy-700">
+                      <tr key={i} className="border-t border-line">
                         <td className="px-4 py-2">
-                          <select className="w-full bg-navy-800 border border-navy-600 rounded px-2 py-1 text-sm text-white focus:outline-none"
+                          <select className="form-control !h-8 !px-2.5 text-xs"
                             value={row.employeeId} onChange={e => setEmpId(i, e.target.value)}>
                             <option value="">Select Employee</option>
                             {(allEmployees as any[]).map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
                           </select>
                         </td>
                         <td className="px-4 py-2">
-                          <button onClick={() => removeEmployee(i)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                          <button onClick={() => removeEmployee(i)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
                         </td>
                       </tr>
                     ))}
@@ -165,38 +165,38 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
           {activeTab === 'stages' && (
             <div>
               <div className="flex justify-end mb-2">
-                <button onClick={addStage} className="flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded">
+                <button onClick={addStage} className="btn btn-primary btn-sm">
                   <Plus size={12} /> Add
                 </button>
               </div>
-              <div className="border border-navy-600 rounded-lg overflow-hidden">
+              <div className="border border-line-strong rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-navy-800">
+                  <thead className="bg-subtle border-b border-line">
                     <tr>
-                      <th className="px-4 py-2 text-left text-slate-400 font-medium">Name</th>
-                      <th className="px-4 py-2 text-left text-slate-400 font-medium">Start Date</th>
-                      <th className="px-4 py-2 text-left text-slate-400 font-medium">End Date</th>
+                      <th className="px-4 py-2 text-left text-muted font-medium">Name</th>
+                      <th className="px-4 py-2 text-left text-muted font-medium">Start Date</th>
+                      <th className="px-4 py-2 text-left text-muted font-medium">End Date</th>
                       <th className="px-4 py-2 w-10"></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {stages.length === 0 && <tr><td colSpan={4} className="px-4 py-4 text-center text-slate-500 text-sm">No stages added</td></tr>}
+                    {stages.length === 0 && <tr><td colSpan={4} className="px-4 py-4 text-center text-muted text-sm">No stages added</td></tr>}
                     {stages.map((row, i) => (
-                      <tr key={i} className="border-t border-navy-700">
+                      <tr key={i} className="border-t border-line">
                         <td className="px-4 py-2">
-                          <input className="w-full bg-navy-800 border border-navy-600 rounded px-2 py-1 text-sm text-white focus:outline-none"
+                          <input className="form-control !h-8 !px-2.5 text-xs"
                             value={row.name} onChange={e => setStageField(i, 'name', e.target.value)} placeholder="Stage name" />
                         </td>
                         <td className="px-4 py-2">
-                          <input className="bg-navy-800 border border-navy-600 rounded px-2 py-1 text-sm text-white focus:outline-none"
+                          <input className="form-control !h-8 !px-2.5 text-xs"
                             type="date" value={row.startDate} onChange={e => setStageField(i, 'startDate', e.target.value)} />
                         </td>
                         <td className="px-4 py-2">
-                          <input className="bg-navy-800 border border-navy-600 rounded px-2 py-1 text-sm text-white focus:outline-none"
+                          <input className="form-control !h-8 !px-2.5 text-xs"
                             type="date" value={row.endDate} onChange={e => setStageField(i, 'endDate', e.target.value)} />
                         </td>
                         <td className="px-4 py-2">
-                          <button onClick={() => removeStage(i)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                          <button onClick={() => removeStage(i)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
                         </td>
                       </tr>
                     ))}
@@ -208,9 +208,9 @@ function EvaluationForm({ editing, onDone }: { editing?: PerformanceEvaluationDt
         </div>
       </div>
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Back</button>
+        <button onClick={onDone} className="btn btn-danger">Back</button>
         <button onClick={() => save.mutate()} disabled={!name || !year || !evaluationMethod || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -237,8 +237,8 @@ export function PerformanceEvaluationsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: PerformanceEvaluationDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this evaluation?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this evaluation?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -247,13 +247,13 @@ export function PerformanceEvaluationsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Performance Evaluation</h1>
+        <h1 className="text-xl font-semibold text-heading">Performance Evaluation</h1>
         <button onClick={() => setView({ mode: 'form' })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> New
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={items} columns={columns} searchKeys={['name']} />
       </div>
     </div>

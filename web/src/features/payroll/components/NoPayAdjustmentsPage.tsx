@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -8,9 +8,9 @@ import {
   NoPayAdjustmentDto, MONTHS, YEARS,
 } from '../api/payrollApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const fInp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const fInp = 'form-control';
 
 type FormState = { employeeId: string; year: string; month: string; numberOfDays: string; remarks: string };
 
@@ -38,33 +38,33 @@ function NoPayAdjustmentForm({ editing, onDone }: { editing?: NoPayAdjustmentDto
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">No Pay Adjustments</button>
-        <span>/</span><span className="text-white">{editing ? 'Edit' : 'New'}</span>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">No Pay Adjustments</button>
+        <span>/</span><span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div className="col-span-2">
-            <label className={lbl}>Employee <span className="text-red-400">*</span></label>
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
             <select className={inp} value={form.employeeId} onChange={setF('employeeId')}>
               <option value="">Select Employee</option>
               {(employees as any[]).map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Year <span className="text-red-400">*</span></label>
+            <label className={lbl}>Year <span className="text-danger">*</span></label>
             <select className={inp} value={form.year} onChange={setF('year')}>
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Month <span className="text-red-400">*</span></label>
+            <label className={lbl}>Month <span className="text-danger">*</span></label>
             <select className={inp} value={form.month} onChange={setF('month')}>
               {MONTHS.map(m => <option key={m.v} value={m.v}>{m.l}</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Number Of Days <span className="text-red-400">*</span></label>
+            <label className={lbl}>Number Of Days <span className="text-danger">*</span></label>
             <input className={inp} type="number" step="0.5" value={form.numberOfDays} onChange={setF('numberOfDays')} placeholder="e.g. 1" />
           </div>
           <div>
@@ -74,9 +74,9 @@ function NoPayAdjustmentForm({ editing, onDone }: { editing?: NoPayAdjustmentDto
         </div>
       </div>
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!form.employeeId || !form.year || !form.month || !form.numberOfDays || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -120,8 +120,8 @@ export function NoPayAdjustmentsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: NoPayAdjustmentDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this adjustment?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this adjustment?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -130,24 +130,24 @@ export function NoPayAdjustmentsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">No Pay Adjustments</h1>
+        <h1 className="text-xl font-semibold text-heading">No Pay Adjustments</h1>
         <button onClick={() => setView({ mode: 'form' })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> New
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Start Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Start Date</label>
           <input className={fInp} type="date" value={from} onChange={e => { setFrom(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">End Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">End Date</label>
           <input className={fInp} type="date" value={to} onChange={e => { setTo(e.target.value); setSubmitted(false); }} />
         </div>
-        <button onClick={() => setSubmitted(true)} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">Search</button>
+        <button onClick={() => setSubmitted(true)} className="btn btn-primary">Search</button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={items} columns={columns} searchKeys={['employeeName', 'employeeNo']} />
       </div>
     </div>

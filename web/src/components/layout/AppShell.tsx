@@ -3,10 +3,11 @@ import { useState } from 'react'
 import {
   LayoutDashboard, Users, Clock, DollarSign, Building2,
   TrendingUp, GraduationCap, Receipt, Settings, BarChart3,
-  Database, LogOut, Menu, X, Bell, ChevronDown, ChevronRight,
-  Cog, RefreshCw,
+  Database, LogOut, PanelLeft, Bell, ChevronDown, ChevronRight,
+  Cog, RefreshCw, Sun, Moon,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
+import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 
 /* ─── Nav schema ──────────────────────────────────────────────────────── */
@@ -97,10 +98,14 @@ const NAV: NavItem[] = [
       { type: 'link', to: '/attendance/employee-holidays',    label: 'Employee Holidays' },
       { type: 'link', to: '/attendance/leave-entitlements',   label: 'Leave Entitlements' },
       { type: 'link', to: '/attendance/leaves',               label: 'Leaves' },
+      { type: 'link', to: '/attendance/leave-applications',   label: 'Leave Applications' },
+      { type: 'link', to: '/attendance/approve-leave',        label: 'Approve Leave' },
       {
         type: 'subgroup', label: 'Configuration',
         children: [
-          { type: 'link', to: '/attendance/config/leave-types', label: 'Leave Types' },
+          { type: 'link', to: '/attendance/config/leave-types',    label: 'Leave Types' },
+          { type: 'link', to: '/attendance/config/holidays',       label: 'Holidays' },
+          { type: 'link', to: '/attendance/config/leave-balances', label: 'Leave Balances' },
         ],
       },
     ],
@@ -173,6 +178,7 @@ const NAV: NavItem[] = [
   {
     type: 'group', icon: Receipt, label: 'Expenses',
     children: [
+      { type: 'link', to: '/expenses/claims', label: 'Expense Claims' },
       {
         type: 'subgroup', label: 'Configuration',
         children: [
@@ -204,7 +210,13 @@ const NAV: NavItem[] = [
       },
     ],
   },
-  { type: 'link', to: '/data-center', icon: Database,      label: 'Data Center' },
+  {
+    type: 'group', icon: Database, label: 'Data Center',
+    children: [
+      { type: 'link', to: '/data-center/import', label: 'Import Data' },
+      { type: 'link', to: '/data-center/export', label: 'Export Data' },
+    ],
+  },
   {
     type: 'group', icon: Settings, label: 'Administration',
     children: [
@@ -223,8 +235,8 @@ function SubLink({ to, label }: { to: string; label: string }) {
     <NavLink
       to={to}
       className={({ isActive }) => cn(
-        'block pl-4 pr-3 py-1.5 text-sm rounded-md transition-colors',
-        isActive ? 'text-white font-medium' : 'text-slate-400 hover:text-slate-200 hover:bg-navy-700/50'
+        'block pl-4 pr-3 py-2 text-sm rounded-lg transition-colors',
+        isActive ? 'bg-primary-soft text-primary font-semibold' : 'text-body hover:text-heading hover:bg-subtle'
       )}
     >
       {label}
@@ -244,13 +256,13 @@ function SubGroup({ item, sidebarOpen }: { item: NavSubGroup; sidebarOpen: boole
     <div>
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between pl-4 pr-3 py-1.5 text-sm text-slate-400 hover:text-slate-200 rounded-md transition-colors"
+        className="w-full flex items-center justify-between pl-4 pr-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted hover:text-heading rounded-lg transition-colors"
       >
         <span>{item.label}</span>
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
       </button>
       {open && (
-        <div className="ml-3 border-l border-navy-600 pl-2 space-y-0.5 mt-0.5">
+        <div className="ml-3 border-l border-line-strong pl-2 space-y-0.5 mt-0.5">
           {item.children.map(c => <SubLink key={c.to} {...c} />)}
         </div>
       )}
@@ -274,12 +286,12 @@ function NavGroup_({ item, sidebarOpen }: { item: NavGroup; sidebarOpen: boolean
       <button
         onClick={() => setOpen(v => !v)}
         className={cn(
-          'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-          isAnyActive ? 'text-white' : 'text-slate-400 hover:text-white hover:bg-navy-700'
+          'w-full flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium transition-colors',
+          isAnyActive ? 'text-heading' : 'text-body hover:text-heading hover:bg-subtle'
         )}
         title={!sidebarOpen ? item.label : undefined}
       >
-        <Icon size={16} className="shrink-0" />
+        <Icon size={19} className={cn('shrink-0', isAnyActive && 'text-primary')} />
         {sidebarOpen && (
           <>
             <span className="flex-1 text-left truncate">{item.label}</span>
@@ -289,7 +301,7 @@ function NavGroup_({ item, sidebarOpen }: { item: NavGroup; sidebarOpen: boolean
       </button>
 
       {sidebarOpen && open && (
-        <div className="ml-3 border-l border-navy-600 pl-2 space-y-0.5 mt-0.5 mb-1">
+        <div className="ml-3 border-l border-line-strong pl-2 space-y-0.5 mt-0.5 mb-1">
           {item.children.map((child, i) =>
             child.type === 'link'
               ? <SubLink key={child.to} {...child} />
@@ -306,6 +318,7 @@ export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const { user, clearAuth } = useAuthStore()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
   function handleLogout() {
@@ -314,47 +327,45 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex h-screen bg-navy-950 text-white overflow-hidden">
+    <div className="flex h-screen bg-page text-body overflow-hidden">
 
       {/* ── Sidebar ──────────────────────────────────────────── */}
       <aside className={cn(
-        'flex flex-col bg-navy-900 border-r border-navy-700 transition-all duration-300 shrink-0',
-        sidebarOpen ? 'w-60' : 'w-16'
+        'flex flex-col bg-sidebar border-r border-line transition-all duration-200 shrink-0',
+        sidebarOpen ? 'w-[268px]' : 'w-[76px]'
       )}>
         {/* Logo */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-navy-700 h-16">
-          <svg width="28" height="26" viewBox="0 0 56 52" fill="none" className="shrink-0">
-            <polygon points="28,2 4,48 18,48" fill="#5BA4D8"/>
-            <polygon points="28,2 52,48 38,48" fill="#2970B8"/>
-            <polygon points="28,2 18,48 28,32" fill="#82BEE8"/>
-            <polygon points="28,2 38,48 28,32" fill="#1A5499"/>
-            <polygon points="18,48 28,32 38,48" fill="#3D87CC"/>
-            <line x1="28" y1="2" x2="28" y2="32" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2"/>
-          </svg>
+        <div className="flex items-center gap-3 h-16 px-5 shrink-0">
+          <img
+            src={`/brand/logo-mark${theme === 'dark' ? '-white' : ''}.png`}
+            alt="Altus Vera"
+            className="h-[34px] w-auto shrink-0 select-none"
+            draggable={false}
+          />
           {sidebarOpen && (
-            <div className="min-w-0">
-              <p className="font-display font-bold text-sm tracking-widest text-white truncate">ALTUS VERA</p>
-              <p className="text-[9px] tracking-[0.2em] text-brand-blue-light uppercase truncate">HRIS Platform</p>
+            <div className="min-w-0 leading-tight">
+              <p className="font-extrabold text-[15px] tracking-[0.06em] text-primary truncate">ALTUS VERA</p>
+              <p className="text-[8.5px] font-semibold tracking-[0.1em] text-muted uppercase truncate">HRIS Platform</p>
             </div>
           )}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto px-3 pb-6 space-y-1">
           {NAV.map((item, i) =>
             item.type === 'link' ? (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) => cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                  'flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-brand-blue text-white'
-                    : 'text-slate-400 hover:text-white hover:bg-navy-700'
+                    ? 'bg-primary-soft text-primary'
+                    : 'text-body hover:text-heading hover:bg-subtle'
                 )}
                 title={!sidebarOpen ? item.label : undefined}
               >
-                <item.icon size={16} className="shrink-0" />
+                <item.icon size={19} className="shrink-0" />
                 {sidebarOpen && <span className="truncate">{item.label}</span>}
               </NavLink>
             ) : (
@@ -363,50 +374,56 @@ export function AppShell() {
           )}
         </nav>
 
-        {/* Sidebar toggle */}
-        <div className="p-2 border-t border-navy-700">
-          <button
-            onClick={() => setSidebarOpen(v => !v)}
-            className="w-full flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-700 transition-colors"
-            aria-label="Toggle sidebar"
-          >
-            {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
-          </button>
-        </div>
       </aside>
 
       {/* ── Main ─────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
 
         {/* Topbar */}
-        <header className="h-16 flex items-center justify-between px-6 bg-navy-900 border-b border-navy-700 shrink-0">
-          <div />
-          <div className="flex items-center gap-3">
-            <button className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-700 transition-colors">
-              <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-blue rounded-full" />
+        <header className="h-16 flex items-center gap-2 px-4 lg:px-6 border-b border-line shrink-0 backdrop-blur"
+          style={{ background: 'color-mix(in srgb, var(--color-bg-header) 85%, transparent)' }}
+        >
+          <button
+            onClick={() => setSidebarOpen(v => !v)}
+            className="icon-btn"
+            aria-label="Toggle sidebar"
+          >
+            <PanelLeft size={20} />
+          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <button className="icon-btn relative" aria-label="Notifications">
+              <Bell size={19} />
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-danger rounded-full" />
             </button>
-            <div className="relative">
+            <button
+              onClick={toggleTheme}
+              className="icon-btn"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+            <div className="relative ml-1">
               <button
                 onClick={() => setUserMenuOpen(v => !v)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg hover:bg-navy-700 transition-colors"
+                className="flex items-center gap-2.5 h-10 pl-1 pr-2 rounded-xl hover:bg-subtle transition-colors"
               >
-                <div className="w-7 h-7 rounded-full bg-brand-blue flex items-center justify-center text-xs font-bold text-white">
+                <span
+                  className="w-8 h-8 rounded-full grid place-items-center text-xs font-bold text-white"
+                  style={{ background: 'linear-gradient(135deg, #00B3A1, #0033A0)' }}
+                >
                   {user?.username?.[0]?.toUpperCase() ?? 'U'}
-                </div>
-                <span className="text-sm text-slate-200">{user?.username}</span>
-                <ChevronDown size={14} className="text-slate-400" />
+                </span>
+                <span className="hidden md:block text-left leading-tight">
+                  <span className="block text-sm font-semibold text-heading">{user?.username}</span>
+                  <span className="block text-[11px] text-muted">{user?.email}</span>
+                </span>
+                <ChevronDown size={15} className="text-muted hidden md:block" />
               </button>
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-1 w-44 bg-navy-800 border border-navy-600 rounded-lg shadow-xl z-50 overflow-hidden">
-                  <div className="px-3 py-2 border-b border-navy-600">
-                    <p className="text-xs text-slate-400">{user?.email}</p>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
-                  >
-                    <LogOut size={14} />
+                <div className="dropdown-menu right-0 top-12 w-[220px]">
+                  <button onClick={handleLogout} className="dropdown-item w-[calc(100%-12px)] !text-danger">
+                    <LogOut size={16} />
                     Sign out
                   </button>
                 </div>
@@ -416,8 +433,10 @@ export function AppShell() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto bg-navy-950 p-6">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto bg-page px-4 lg:px-8 py-6 lg:py-8">
+          <div className="mx-auto max-w-[1600px] animate-in">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

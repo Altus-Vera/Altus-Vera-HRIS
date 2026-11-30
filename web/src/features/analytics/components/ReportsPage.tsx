@@ -99,8 +99,8 @@ const FOLDERS: Array<{ label: string; reports: ReportDef[] }> = [
 ];
 
 /* ─── Styles ─────────────────────────────────────────────────────────────── */
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-500';
-const lbl = 'block text-xs font-medium text-slate-400 mb-1';
+const inp = 'form-control !h-8 !px-2.5 text-xs';
+const lbl = 'block text-xs font-medium text-muted mb-1';
 
 type ActionValue = 'Preview' | 'Raw' | 'Online' | 'Pivot';
 const ACTIONS: Array<{ label: string; value: ActionValue }> = [
@@ -176,14 +176,14 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
   return (
     <div className="space-y-6">
       {/* Report title */}
-      <div className="flex items-center gap-2 pb-2 border-b border-navy-700">
-        <FileBarChart size={18} className="text-blue-400 shrink-0" />
-        <h2 className="text-lg font-semibold text-white">{report.label}</h2>
+      <div className="flex items-center gap-2 pb-2 border-b border-line">
+        <FileBarChart size={18} className="text-primary shrink-0" />
+        <h2 className="text-lg font-semibold text-heading">{report.label}</h2>
       </div>
 
       {/* Filter fields */}
       {report.fields.length === 0 ? (
-        <p className="text-sm text-slate-400">No filter parameters required for this report.</p>
+        <p className="text-sm text-muted">No filter parameters required for this report.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
           {report.fields.map(renderField)}
@@ -197,7 +197,7 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
             key={value}
             type="button"
             onClick={() => handleAction(value)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-medium rounded transition-colors"
+            className="btn btn-primary active:bg-primary-hover"
           >
             {label}
           </button>
@@ -216,10 +216,10 @@ function FolderNode({ folder, reports, onSelect, selectedKey }: {
     <div>
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-slate-300 hover:bg-navy-700 hover:text-white rounded-md transition-colors"
+        className="btn btn-ghost btn-sm w-full"
       >
-        {open ? <ChevronDown size={13} className="shrink-0 text-slate-400" /> : <ChevronRight size={13} className="shrink-0 text-slate-400" />}
-        {open ? <FolderOpen size={15} className="shrink-0 text-amber-400" /> : <Folder size={15} className="shrink-0 text-amber-400" />}
+        {open ? <ChevronDown size={13} className="shrink-0 text-muted" /> : <ChevronRight size={13} className="shrink-0 text-muted" />}
+        {open ? <FolderOpen size={15} className="shrink-0 text-warning" /> : <Folder size={15} className="shrink-0 text-warning" />}
         <span className="truncate font-medium">{folder}</span>
       </button>
       {open && reports.map(r => (
@@ -228,7 +228,7 @@ function FolderNode({ folder, reports, onSelect, selectedKey }: {
           onClick={() => onSelect(r)}
           className={[
             'w-full flex items-center gap-2 pl-9 pr-3 py-1 text-sm rounded-md transition-colors text-left',
-            selectedKey === r.key ? 'bg-blue-600/20 text-blue-300' : 'text-slate-400 hover:bg-navy-700 hover:text-white',
+            selectedKey === r.key ? 'bg-primary-soft text-primary' : 'text-muted hover:bg-subtle hover:text-heading',
           ].join(' ')}
         >
           <FileText size={13} className="shrink-0" />
@@ -251,12 +251,12 @@ export function ReportsPage() {
   return (
     <div className="flex h-full">
       {/* Tree sidebar */}
-      <div className="w-64 shrink-0 bg-navy-900 border-r border-navy-700 flex flex-col">
-        <div className="p-3 border-b border-navy-700">
+      <div className="w-64 shrink-0 bg-surface border-r border-line flex flex-col">
+        <div className="p-3 border-b border-line">
           <div className="relative">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
             <input
-              className="w-full bg-navy-800 border border-navy-600 rounded pl-8 pr-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="form-control !h-9 pl-9"
               placeholder="Search reports…"
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -277,12 +277,12 @@ export function ReportsPage() {
       </div>
 
       {/* Criteria / action panel */}
-      <div className="flex-1 overflow-y-auto bg-navy-950 p-6">
+      <div className="flex-1 overflow-y-auto bg-page p-6">
         {selected ? (
           <ReportFilterForm key={selected.key} report={selected} />
         ) : (
-          <div className="h-full flex flex-col items-center justify-center gap-3 text-slate-500">
-            <FileBarChart size={40} className="text-navy-700" />
+          <div className="h-full flex flex-col items-center justify-center gap-3 text-muted">
+            <FileBarChart size={40} className="text-muted" />
             <p className="text-sm">Select a report from the list to view its parameters.</p>
           </div>
         )}

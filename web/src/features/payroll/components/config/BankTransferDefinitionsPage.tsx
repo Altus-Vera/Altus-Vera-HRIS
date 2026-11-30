@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -8,8 +8,8 @@ import {
   BankTransferDefinitionDto,
 } from '../../api/payrollApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 type FormState = { name: string; isActive: boolean; description: string; payrollItems: { name: string }[] };
 
@@ -44,15 +44,15 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
 
   return (
     <div className="p-6 space-y-6">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Bank Transfer Definitions</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Bank Transfer Definitions</button>
         <span>/</span>
-        <span className="text-white">{editing ? 'Edit' : 'New'}</span>
+        <span className="text-heading">{editing ? 'Edit' : 'New'}</span>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-6 space-y-5">
+      <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <label className={lbl}>Name <span className="text-danger">*</span></label>
             <input className={inp} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. BOC Transfer" />
           </div>
           <div>
@@ -63,29 +63,29 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
         <div className="flex items-center gap-2">
           <input type="checkbox" id="isActive" checked={form.isActive}
             onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))}
-            className="w-4 h-4 rounded border-navy-600 bg-navy-800 text-blue-600" />
-          <label htmlFor="isActive" className="text-sm text-slate-300">Active</label>
+            className="w-4 h-4 rounded border-line-strong bg-subtle text-primary" />
+          <label htmlFor="isActive" className="form-label">Active</label>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className={lbl + ' mb-0'}>Payroll Items</label>
           </div>
-          <div className="border border-navy-600 rounded-lg overflow-hidden">
+          <div className="border border-line-strong rounded-lg overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-navy-800">
+              <thead className="bg-subtle border-b border-line">
                 <tr>
-                  <th className="text-left px-3 py-2 text-slate-400 font-medium">Name</th>
+                  <th className="text-left px-3 py-2 text-muted font-medium">Name</th>
                   <th className="px-3 py-2 w-10">
                     <button onClick={addItem} disabled={!newItem.trim()}
-                      className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded disabled:opacity-50">
+                      className="btn btn-primary btn-sm">
                       + Add
                     </button>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t border-navy-700">
+                <tr className="border-t border-line">
                   <td className="px-3 py-2">
                     <input className={inp} value={newItem} onChange={e => setNewItem(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && addItem()} placeholder="Enter item name…" />
@@ -93,10 +93,10 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
                   <td />
                 </tr>
                 {form.payrollItems.map((item, i) => (
-                  <tr key={i} className="border-t border-navy-700">
-                    <td className="px-3 py-2 text-white">{item.name}</td>
+                  <tr key={i} className="border-t border-line">
+                    <td className="px-3 py-2 text-heading">{item.name}</td>
                     <td className="px-3 py-2">
-                      <button onClick={() => removeItem(i)} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                      <button onClick={() => removeItem(i)} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
                     </td>
                   </tr>
                 ))}
@@ -107,9 +107,9 @@ function BankTransferDefForm({ editing, onDone }: { editing?: BankTransferDefini
       </div>
 
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!form.name || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -133,24 +133,24 @@ export function BankTransferDefinitionsPage() {
 
   const columns = [
     { key: 'name' as const, label: 'Name' },
-    { key: 'isActive' as const, label: 'Active', render: (v: boolean) => <span className={`text-xs px-2 py-0.5 rounded font-medium ${v ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-500/20 text-slate-400'}`}>{v ? 'Active' : 'Inactive'}</span> },
+    { key: 'isActive' as const, label: 'Active', render: (v: boolean) => <span className={`text-xs px-2 py-0.5 rounded font-medium ${v ? 'bg-success-soft text-success' : 'bg-subtle text-muted'}`}>{v ? 'Active' : 'Inactive'}</span> },
     {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: BankTransferDefinitionDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this definition?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setView({ mode: 'form', editing: row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this definition?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
   ];
 
   return (
-    <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+    <div className='card p-6'>
       <div className='flex items-center justify-between mb-5'>
-        <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Bank Transfer Definitions</h2>
+        <h2 className='text-lg font-bold text-heading'>Bank Transfer Definitions</h2>
         <button onClick={() => setView({ mode: 'form' })}
-          className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'>
+          className='btn btn-primary btn-sm'>
           <Plus size={15} /> New
         </button>
       </div>

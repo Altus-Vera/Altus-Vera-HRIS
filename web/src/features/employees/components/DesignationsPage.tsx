@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import { employeeApi, DesignationDto, CreateDesignationRequest } from '../api/employeeApi'
@@ -93,31 +93,31 @@ export default function DesignationsPage() {
   const isBusy = createMut.isPending || updateMut.isPending
 
   const inputCls = (field?: string) =>
-    `w-full rounded-lg bg-navy-800 border ${errors[field ?? ''] ? 'border-red-500' : 'border-navy-700'} px-3 py-2 text-sm text-white placeholder:text-navy-500 focus:outline-none focus:ring-1 focus:ring-brand-600`
+    `form-control ${errors[field ?? ''] ? '!border-danger' : ''}`
 
   const columns = [
     {
       key: 'code',
       header: 'Code',
       render: (row: DesignationDto) => (
-        <span className="font-mono text-xs text-navy-300 bg-navy-800 rounded px-2 py-0.5">{row.code}</span>
+        <span className="badge font-mono text-body bg-subtle">{row.code}</span>
       ),
     },
     {
       key: 'title',
       header: 'Title',
-      render: (row: DesignationDto) => <span className="font-medium text-white">{row.title}</span>,
+      render: (row: DesignationDto) => <span className="font-medium text-heading">{row.title}</span>,
     },
     {
       key: 'orgUnitName',
       header: 'Department',
-      render: (row: DesignationDto) => <span className="text-navy-300">{row.orgUnitName ?? '—'}</span>,
+      render: (row: DesignationDto) => <span className="text-body">{row.orgUnitName ?? '—'}</span>,
     },
     {
       key: 'description',
       header: 'Description',
       render: (row: DesignationDto) => (
-        <span className="text-navy-400 text-xs line-clamp-1">{row.description ?? '—'}</span>
+        <span className="text-muted text-xs line-clamp-1">{row.description ?? '—'}</span>
       ),
     },
     {
@@ -127,13 +127,13 @@ export default function DesignationsPage() {
         <div className="flex items-center gap-1 justify-end">
           <button
             onClick={() => openEdit(row)}
-            className="p-1.5 rounded hover:bg-navy-700 text-navy-400 hover:text-white transition-colors"
+            className="icon-btn !w-8 !h-8"
           >
             <Pencil size={14} />
           </button>
           <button
             onClick={() => handleDelete(row)}
-            className="p-1.5 rounded hover:bg-red-500/20 text-navy-400 hover:text-red-400 transition-colors"
+            className="icon-btn !w-8 !h-8 hover:bg-danger-soft hover:text-danger"
           >
             <Trash2 size={14} />
           </button>
@@ -144,12 +144,12 @@ export default function DesignationsPage() {
 
   return (
     <>
-      <div className='bg-navy-900 rounded-xl border border-navy-700 p-5'>
+      <div className='card p-6'>
         <div className='flex items-center justify-between mb-5'>
-          <h2 className='text-sm font-semibold text-slate-200 uppercase tracking-wider'>Designations</h2>
+          <h2 className='text-lg font-bold text-heading'>Designations</h2>
           <button
             onClick={openNew}
-            className='flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition-colors'
+            className='btn btn-primary btn-sm'
           >
             <Plus size={15} />
             New Designation
@@ -167,24 +167,24 @@ export default function DesignationsPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="block text-xs text-navy-400 mb-1">Title <span className="text-red-400">*</span></label>
+              <label className="form-label">Title <span className="text-danger">*</span></label>
               <input value={form.title} onChange={set('title')} className={inputCls('title')} placeholder="e.g. Software Engineer" />
-              {errors.title && <p className="text-xs text-red-400 mt-1">{errors.title}</p>}
+              {errors.title && <p className="text-xs text-danger mt-1">{errors.title}</p>}
             </div>
             <div>
-              <label className="block text-xs text-navy-400 mb-1">Code <span className="text-red-400">*</span></label>
+              <label className="form-label">Code <span className="text-danger">*</span></label>
               <input value={form.code} onChange={set('code')} className={inputCls('code')} placeholder="e.g. SWE" />
-              {errors.code && <p className="text-xs text-red-400 mt-1">{errors.code}</p>}
+              {errors.code && <p className="text-xs text-danger mt-1">{errors.code}</p>}
             </div>
             <div>
-              <label className="block text-xs text-navy-400 mb-1">Department</label>
+              <label className="form-label">Department</label>
               <select value={form.orgUnitId} onChange={set('orgUnitId')} className={inputCls()}>
                 <option value="">None</option>
                 {orgUnits.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs text-navy-400 mb-1">Description</label>
+              <label className="form-label">Description</label>
               <textarea
                 value={form.description}
                 onChange={set('description')}
@@ -196,19 +196,19 @@ export default function DesignationsPage() {
           </div>
 
           {(createMut.isError || updateMut.isError) && (
-            <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2">
+            <p className="text-sm text-danger bg-danger-soft border border-danger/30 rounded-lg px-4 py-2">
               Failed to save. Please try again.
             </p>
           )}
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-navy-700">
-            <button type="button" onClick={closeModal} className="px-4 py-2 rounded-lg text-sm text-navy-300 hover:text-white hover:bg-navy-800 transition-colors">
+          <div className="flex justify-end gap-3 pt-2 border-t border-line">
+            <button type="button" onClick={closeModal} className="btn btn-ghost">
               Cancel
             </button>
             <button
               type="submit"
               disabled={isBusy}
-              className="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors disabled:opacity-50"
+              className="btn btn-primary"
             >
               {isBusy ? 'Saving...' : editing ? 'Update' : 'Create'}
             </button>

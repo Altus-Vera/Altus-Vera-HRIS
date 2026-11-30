@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -9,12 +9,12 @@ import {
 } from '../api/attendanceApi';
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
-const dateInp = 'bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500';
-const tdInp = 'bg-navy-800 border border-navy-600 rounded px-2 py-1 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-500 w-full';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
+const dateInp = 'form-control';
+const tdInp = 'form-control !h-8 !px-2.5 text-xs';
 
-// ── Single entry modal ─────────────────────────────────────────────────────────
+// â"€â"€ Single entry modal â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 function EntitlementModal({ open, onClose, editing }: { open: boolean; onClose: () => void; editing?: LeaveEntitlementDto }) {
   const qc = useQueryClient();
@@ -52,37 +52,37 @@ function EntitlementModal({ open, onClose, editing }: { open: boolean; onClose: 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className={lbl}>Employee <span className="text-red-400">*</span></label>
+            <label className={lbl}>Employee <span className="text-danger">*</span></label>
             <select className={inp} value={form.employeeId} onChange={set('employeeId')} disabled={!!editing}>
               <option value="">Select Employee</option>
               {employees.map((e: any) => <option key={e.id} value={e.id}>{e.fullName}</option>)}
             </select>
           </div>
           <div className="col-span-2">
-            <label className={lbl}>Leave Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Leave Type <span className="text-danger">*</span></label>
             <select className={inp} value={form.leaveTypeId} onChange={set('leaveTypeId')}>
               <option value="">Select Type</option>
               {leaveTypes.map(t => <option key={t.id} value={t.id}>{t.name} ({t.code})</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Start Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Start Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.startDate} onChange={set('startDate')} />
           </div>
           <div>
-            <label className={lbl}>End Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>End Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.endDate} onChange={set('endDate')} />
           </div>
           <div className="col-span-2">
-            <label className={lbl}>Days Entitled <span className="text-red-400">*</span></label>
+            <label className={lbl}>Days Entitled <span className="text-danger">*</span></label>
             <input className={inp} type="number" step="0.5" min="0" value={form.daysEntitled} onChange={set('daysEntitled')} placeholder="e.g. 14" />
           </div>
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()}
             disabled={!form.employeeId || !form.leaveTypeId || !form.startDate || !form.endDate || !form.daysEntitled || save.isPending}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             {save.isPending ? 'Saving…' : 'Submit'}
           </button>
         </div>
@@ -91,7 +91,7 @@ function EntitlementModal({ open, onClose, editing }: { open: boolean; onClose: 
   );
 }
 
-// ── Bulk Add page ─────────────────────────────────────────────────────────────
+// â"€â"€ Bulk Add page â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 interface BulkEntRow { id: number; employeeId: string; daysEntitled: string }
 let _eid = 1;
@@ -136,59 +136,59 @@ function BulkEntitlementPage({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="p-6 space-y-5">
-      <div className="text-sm text-slate-400 flex items-center gap-1">
-        <button onClick={onDone} className="hover:text-white">Leave Entitlements</button>
+      <div className="text-sm text-muted flex items-center gap-1">
+        <button onClick={onDone} className="hover:text-heading">Leave Entitlements</button>
         <span>/</span>
-        <span className="text-white">Bulk Add</span>
+        <span className="text-heading">Bulk Add</span>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg p-5 space-y-4">
+      <div className="card p-5 space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={lbl}>Start Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Start Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={startDate} onChange={e => setStartDate(e.target.value)} />
           </div>
           <div>
-            <label className={lbl}>End Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>End Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={endDate} onChange={e => setEndDate(e.target.value)} />
           </div>
           <div>
-            <label className={lbl}>Leave Type <span className="text-red-400">*</span></label>
+            <label className={lbl}>Leave Type <span className="text-danger">*</span></label>
             <select className={inp} value={leaveTypeId} onChange={e => setLeaveTypeId(e.target.value)}>
               <option value="">Select Leave Type</option>
               {leaveTypes.map(t => <option key={t.id} value={t.id}>{t.name} ({t.code})</option>)}
             </select>
           </div>
           <div>
-            <label className={lbl}>Days Entitled <span className="text-red-400">*</span></label>
+            <label className={lbl}>Days Entitled <span className="text-danger">*</span></label>
             <input className={inp} type="number" step="0.5" min="0" value={defaultDays}
               onChange={e => setDefaultDays(e.target.value)} placeholder="e.g. 14" />
           </div>
         </div>
         <button onClick={generate} disabled={!leaveTypeId || !startDate || !endDate}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           Generate Entries
         </button>
       </div>
 
       {generated && (
-        <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+        <div className="card p-5">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-navy-800 border-b border-navy-700">
+              <thead className="bg-subtle border-b border-line">
                 <tr>
-                  <th className="px-3 py-2 text-left text-slate-400 font-medium">Staff No</th>
-                  <th className="px-3 py-2 text-left text-slate-400 font-medium">Employee Name</th>
-                  <th className="px-3 py-2 text-left text-slate-400 font-medium w-32">Days Entitled</th>
+                  <th className="px-3 py-2 text-left text-muted font-medium">Staff No</th>
+                  <th className="px-3 py-2 text-left text-muted font-medium">Employee Name</th>
+                  <th className="px-3 py-2 text-left text-muted font-medium w-32">Days Entitled</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(row => {
                   const emp: any = empMap.get(row.employeeId);
                   return (
-                    <tr key={row.id} className="border-t border-navy-700">
-                      <td className="px-3 py-2 text-slate-300">{emp?.employeeNo ?? '—'}</td>
-                      <td className="px-3 py-2 text-slate-300">{emp?.fullName ?? '—'}</td>
+                    <tr key={row.id} className="border-t border-line">
+                      <td className="px-3 py-2 text-body">{emp?.employeeNo ?? '—'}</td>
+                      <td className="px-3 py-2 text-body">{emp?.fullName ?? '—'}</td>
                       <td className="px-3 py-2">
                         <input type="number" step="0.5" min="0" className={tdInp} value={row.daysEntitled}
                           onChange={e => setRows(prev => prev.map(r => r.id === row.id ? { ...r, daysEntitled: e.target.value } : r))} />
@@ -197,7 +197,7 @@ function BulkEntitlementPage({ onDone }: { onDone: () => void }) {
                   );
                 })}
                 {rows.length === 0 && (
-                  <tr><td colSpan={3} className="px-4 py-6 text-center text-slate-500">No items to display</td></tr>
+                  <tr><td colSpan={3} className="px-4 py-6 text-center text-muted">No items to display</td></tr>
                 )}
               </tbody>
             </table>
@@ -206,9 +206,9 @@ function BulkEntitlementPage({ onDone }: { onDone: () => void }) {
       )}
 
       <div className="flex justify-center gap-3">
-        <button onClick={onDone} className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">Cancel</button>
+        <button onClick={onDone} className="btn btn-danger">Cancel</button>
         <button onClick={() => save.mutate()} disabled={!generated || rows.length === 0 || save.isPending}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg disabled:opacity-50">
+          className="btn btn-primary">
           {save.isPending ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -216,7 +216,7 @@ function BulkEntitlementPage({ onDone }: { onDone: () => void }) {
   );
 }
 
-// ── Main list page ─────────────────────────────────────────────────────────────
+// â"€â"€ Main list page â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 type ViewState = { mode: 'list' } | { mode: 'bulk' };
 
@@ -258,9 +258,9 @@ export function LeaveEntitlementsPage() {
       render: (_: number, row: LeaveEntitlementDto) => (
         <div className="flex items-center gap-1">
           <button onClick={() => setModal({ open: true, editing: row })}
-            className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
+            className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
           <button onClick={() => { if (confirm('Delete this entitlement?')) del.mutate(row.id); }}
-            className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+            className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -269,33 +269,33 @@ export function LeaveEntitlementsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Leave Entitlements</h1>
+        <h1 className="text-xl font-semibold text-heading">Leave Entitlements</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setModal({ open: true })}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-primary">
             <Plus size={15} /> New
           </button>
           <button onClick={() => setView({ mode: 'bulk' })}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg">
+            className="btn btn-green">
             <Plus size={15} /> Bulk Add
           </button>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">Start Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">Start Date</label>
           <input className={dateInp} type="date" value={from} onChange={e => { setFrom(e.target.value); setSubmitted(false); }} />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">End Date</label>
+          <label className="form-label !mb-0 whitespace-nowrap">End Date</label>
           <input className={dateInp} type="date" value={to} onChange={e => { setTo(e.target.value); setSubmitted(false); }} />
         </div>
         <button onClick={() => setSubmitted(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           Submit
         </button>
       </div>
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={entitlements} columns={columns} searchKeys={['employeeName', 'employeeNo', 'leaveTypeName']} />
       </div>
       {modal.open && <EntitlementModal open editing={modal.editing} onClose={() => setModal({ open: false })} />}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -7,17 +7,18 @@ import {
   getAttendanceRecords, markAttendance, updateAttendance, deleteAttendance,
   getShifts, ATTENDANCE_STATUSES, AttendanceRecordDto,
 } from '../api/attendanceApi';
+import { employeeApi } from '@/features/employees/api/employeeApi';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 const statusColor: Record<string, string> = {
-  Present:  'bg-emerald-500/20 text-emerald-400',
-  Absent:   'bg-red-500/20 text-red-400',
-  HalfDay:  'bg-yellow-500/20 text-yellow-400',
-  OnLeave:  'bg-blue-500/20 text-blue-400',
-  Holiday:  'bg-purple-500/20 text-purple-400',
-  Weekend:  'bg-slate-500/20 text-slate-400',
+  Present:  'bg-success-soft text-success',
+  Absent:   'bg-danger-soft text-danger',
+  HalfDay:  'bg-warning-soft text-warning',
+  OnLeave:  'bg-primary-soft text-primary',
+  Holiday:  'bg-accent-soft text-accent',
+  Weekend:  'bg-subtle text-muted',
 };
 
 function RecordFormModal({ open, onClose, existing }: {
@@ -25,6 +26,7 @@ function RecordFormModal({ open, onClose, existing }: {
 }) {
   const qc = useQueryClient();
   const { data: shifts = [] } = useQuery({ queryKey: ['shifts'], queryFn: getShifts });
+  const { data: employees = [] } = useQuery({ queryKey: ['employees-simple'], queryFn: () => employeeApi.getAll() });
   const [form, setForm] = useState({
     employeeId: existing?.employeeId?.toString() ?? '',
     date: existing?.date ?? '',
@@ -57,16 +59,19 @@ function RecordFormModal({ open, onClose, existing }: {
         <div className="grid grid-cols-2 gap-4">
           {!existing && (
             <div>
-              <label className={lbl}>Employee ID <span className="text-red-400">*</span></label>
-              <input className={inp} type="number" value={form.employeeId} onChange={set('employeeId')} placeholder="Employee ID" />
+              <label className={lbl}>Employee <span className="text-danger">*</span></label>
+              <select className={inp} value={form.employeeId} onChange={set('employeeId')}>
+                <option value="">Select Employee</option>
+                {employees.map(e => <option key={e.id} value={e.id}>{e.fullName}</option>)}
+              </select>
             </div>
           )}
           <div>
-            <label className={lbl}>Date <span className="text-red-400">*</span></label>
+            <label className={lbl}>Date <span className="text-danger">*</span></label>
             <input className={inp} type="date" value={form.date} onChange={set('date')} disabled={!!existing} />
           </div>
           <div>
-            <label className={lbl}>Status <span className="text-red-400">*</span></label>
+            <label className={lbl}>Status <span className="text-danger">*</span></label>
             <select className={inp} value={form.status} onChange={set('status')}>
               {ATTENDANCE_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -94,9 +99,9 @@ function RecordFormModal({ open, onClose, existing }: {
           <textarea className={inp} rows={2} value={form.notes} onChange={set('notes')} placeholder="Optional notes…" />
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 border border-navy-600 rounded-lg hover:bg-navy-800">Cancel</button>
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()} disabled={!form.employeeId || !form.date || save.isPending}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+            className="btn btn-primary">
             {save.isPending ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -134,8 +139,8 @@ export function AttendanceRecordsPage() {
       key: 'id' as const, label: 'Actions',
       render: (_: number, row: AttendanceRecordDto) => (
         <div className="flex items-center gap-1">
-          <button onClick={() => setModal({ open: true, row })} className="p-1 text-slate-400 hover:text-blue-400"><Pencil size={14} /></button>
-          <button onClick={() => { if (confirm('Delete this record?')) del.mutate(row.id); }} className="p-1 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+          <button onClick={() => setModal({ open: true, row })} className="p-1 text-muted hover:text-primary"><Pencil size={14} /></button>
+          <button onClick={() => { if (confirm('Delete this record?')) del.mutate(row.id); }} className="p-1 text-muted hover:text-danger"><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -144,9 +149,9 @@ export function AttendanceRecordsPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Attendance Records</h1>
+        <h1 className="text-xl font-semibold text-heading">Attendance Records</h1>
         <button onClick={() => setModal({ open: true })}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          className="btn btn-primary">
           <Plus size={15} /> Mark Attendance
         </button>
       </div>
@@ -154,25 +159,25 @@ export function AttendanceRecordsPage() {
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">From</label>
+          <label className="form-label !mb-0 whitespace-nowrap">From</label>
           <input type="date" value={filters.dateFrom} onChange={e => setFilters(f => ({ ...f, dateFrom: e.target.value }))}
-            className="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="form-control !h-8 !px-2.5 text-xs" />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-slate-400">To</label>
+          <label className="form-label !mb-0 whitespace-nowrap">To</label>
           <input type="date" value={filters.dateTo} onChange={e => setFilters(f => ({ ...f, dateTo: e.target.value }))}
-            className="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="form-control !h-8 !px-2.5 text-xs" />
         </div>
         <select value={filters.status} onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
-          className="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          className="form-control !h-8 !px-2.5 text-xs">
           <option value="">All Statuses</option>
           {ATTENDANCE_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <button onClick={() => setFilters({ dateFrom: '', dateTo: '', status: '' })}
-          className="px-3 py-1.5 text-xs text-slate-400 border border-navy-600 rounded-lg hover:bg-navy-800">Clear</button>
+          className="btn btn-secondary btn-sm">Clear</button>
       </div>
 
-      <div className="bg-navy-900 border border-navy-700 rounded-lg overflow-hidden">
+      <div className="card p-5">
         <DataTable data={records} columns={columns} searchKeys={['employeeName', 'date']} />
       </div>
 

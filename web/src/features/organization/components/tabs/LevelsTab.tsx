@@ -46,8 +46,8 @@ export default function LevelsTab() {
       key: 'actions', header: '', sortable: false,
       render: r => (
         <div className="flex gap-2">
-          <button onClick={() => openEdit(r)} className="text-blue-400 hover:text-blue-300"><Pencil size={15} /></button>
-          <button onClick={() => setDeleteTarget(r)} className="text-red-400 hover:text-red-300"><Trash2 size={15} /></button>
+          <button onClick={() => openEdit(r)} className="text-primary hover:text-primary-hover"><Pencil size={15} /></button>
+          <button onClick={() => setDeleteTarget(r)} className="text-danger hover:text-danger"><Trash2 size={15} /></button>
         </div>
       ),
     },
@@ -55,10 +55,10 @@ export default function LevelsTab() {
 
   return (
     <>
-      <div className="bg-navy-900 rounded-xl border border-navy-700 p-5">
+      <div className="card p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-sm font-semibold text-slate-200 uppercase tracking-wider">Org Unit Level List</h2>
-          <button onClick={openNew} className="flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition">
+          <h2 className="text-lg font-bold text-heading">Org Unit Level List</h2>
+          <button onClick={openNew} className="btn btn-primary btn-sm">
             <Plus size={15} /> New
           </button>
         </div>
@@ -68,21 +68,21 @@ export default function LevelsTab() {
       <Modal title={modal.editing ? 'Edit Level' : 'New Level'} open={modal.open} onClose={() => setModal({ open: false })} size="sm">
         <div className="flex flex-col gap-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Name *</label>
+            <label className="form-label">Name *</label>
             <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-              className={`w-full px-3 py-2 bg-navy-800 border rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 ${errors.name ? 'border-red-500' : 'border-navy-700'}`} />
-            {errors.name && <p className="text-xs text-red-400 mt-0.5">{errors.name}</p>}
+              className={`form-control ${errors.name ? '!border-danger' : ''}`} />
+            {errors.name && <p className="text-xs text-danger mt-0.5">{errors.name}</p>}
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Level ID *</label>
+            <label className="form-label">Level ID *</label>
             <input type="number" value={form.levelId} onChange={e => setForm(f => ({ ...f, levelId: e.target.value }))}
-              className={`w-full px-3 py-2 bg-navy-800 border rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 ${errors.levelId ? 'border-red-500' : 'border-navy-700'}`} />
-            {errors.levelId && <p className="text-xs text-red-400 mt-0.5">{errors.levelId}</p>}
+              className={`form-control ${errors.levelId ? '!border-danger' : ''}`} />
+            {errors.levelId && <p className="text-xs text-danger mt-0.5">{errors.levelId}</p>}
           </div>
           <div className="flex justify-end gap-3">
-            <button onClick={() => setModal({ open: false })} className="px-4 py-2 border border-navy-600 text-slate-300 hover:bg-navy-800 rounded-lg text-sm transition">Cancel</button>
+            <button onClick={() => setModal({ open: false })} className="btn btn-secondary">Cancel</button>
             <button onClick={() => validate() && save.mutate()} disabled={save.isPending}
-              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm transition disabled:opacity-50">
+              className="btn btn-primary">
               {save.isPending ? 'Saving...' : 'Submit'}
             </button>
           </div>

@@ -3,8 +3,8 @@ import { occupationalGradeApi } from '../../api/lookupApi';
 import type { OccupationalGradeDto } from '../../api/lookupApi';
 import type { Column } from '@/components/ui/DataTable';
 
-const inp = 'w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const lbl = 'block text-sm font-medium text-slate-300 mb-1';
+const inp = 'form-control';
+const lbl = 'block text-sm font-medium text-body mb-1';
 
 const columns: Column<OccupationalGradeDto>[] = [
   { key: 'code', header: 'Code', render: r => <span className="font-mono text-sm">{r.code}</span> },
@@ -24,11 +24,11 @@ export default function OccupationalGradePage() {
       renderForm={(v, onChange) => (
         <div className="space-y-3">
           <div>
-            <label className={lbl}>Code <span className="text-red-400">*</span></label>
+            <label className={lbl}>Code <span className="text-danger">*</span></label>
             <input type="text" value={v.code ?? ''} onChange={e => onChange({ ...v, code: e.target.value })} className={inp} />
           </div>
           <div>
-            <label className={lbl}>Name <span className="text-red-400">*</span></label>
+            <label className={lbl}>Name <span className="text-danger">*</span></label>
             <input type="text" value={v.name ?? ''} onChange={e => onChange({ ...v, name: e.target.value })} className={inp} />
           </div>
         </div>

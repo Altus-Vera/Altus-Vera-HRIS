@@ -33,8 +33,8 @@ export default function CountriesTab() {
       key: 'actions', header: '', sortable: false,
       render: r => (
         <div className="flex gap-2">
-          <button onClick={() => openEdit(r)} className="text-blue-400 hover:text-blue-300"><Pencil size={15} /></button>
-          <button onClick={() => setDeleteTarget(r)} className="text-red-400 hover:text-red-300"><Trash2 size={15} /></button>
+          <button onClick={() => openEdit(r)} className="text-primary hover:text-primary-hover"><Pencil size={15} /></button>
+          <button onClick={() => setDeleteTarget(r)} className="text-danger hover:text-danger"><Trash2 size={15} /></button>
         </div>
       ),
     },
@@ -42,10 +42,10 @@ export default function CountriesTab() {
 
   return (
     <>
-      <div className="bg-navy-900 rounded-xl border border-navy-700 p-5">
+      <div className="card p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-sm font-semibold text-slate-200 uppercase tracking-wider">Country List</h2>
-          <button onClick={openNew} className="flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-lg transition">
+          <h2 className="text-lg font-bold text-heading">Country List</h2>
+          <button onClick={openNew} className="btn btn-primary btn-sm">
             <Plus size={15} /> New
           </button>
         </div>
@@ -55,15 +55,15 @@ export default function CountriesTab() {
       <Modal title={modal.editing ? 'Edit Country' : 'New Country'} open={modal.open} onClose={() => setModal({ open: false })} size="sm">
         <div className="flex flex-col gap-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Name *</label>
+            <label className="form-label">Name *</label>
             <input value={name} onChange={e => setName(e.target.value)}
-              className={`w-full px-3 py-2 bg-navy-800 border rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 ${error ? 'border-red-500' : 'border-navy-700'}`} />
-            {error && <p className="text-xs text-red-400 mt-0.5">{error}</p>}
+              className={`form-control ${error ? '!border-danger' : ''}`} />
+            {error && <p className="text-xs text-danger mt-0.5">{error}</p>}
           </div>
           <div className="flex justify-end gap-3">
-            <button onClick={() => setModal({ open: false })} className="px-4 py-2 border border-navy-600 text-slate-300 hover:bg-navy-800 rounded-lg text-sm transition">Cancel</button>
+            <button onClick={() => setModal({ open: false })} className="btn btn-secondary">Cancel</button>
             <button onClick={() => { if (!name.trim()) { setError('Name is required'); return } save.mutate() }}
-              disabled={save.isPending} className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm transition disabled:opacity-50">
+              disabled={save.isPending} className="btn btn-primary">
               {save.isPending ? 'Saving...' : 'Submit'}
             </button>
           </div>
