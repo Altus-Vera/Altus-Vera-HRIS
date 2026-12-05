@@ -99,31 +99,31 @@ export default function DesignationsPage() {
     {
       key: 'code',
       header: 'Code',
-      render: (row: DesignationDto) => (
+      render: (_: unknown, row: DesignationDto) => (
         <span className="badge font-mono text-body bg-subtle">{row.code}</span>
       ),
     },
     {
       key: 'title',
       header: 'Title',
-      render: (row: DesignationDto) => <span className="font-medium text-heading">{row.title}</span>,
+      render: (_: unknown, row: DesignationDto) => <span className="font-medium text-heading">{row.title}</span>,
     },
     {
       key: 'orgUnitName',
       header: 'Department',
-      render: (row: DesignationDto) => <span className="text-body">{row.orgUnitName ?? '—'}</span>,
+      render: (_: unknown, row: DesignationDto) => <span className="text-body">{row.orgUnitName ?? '—'}</span>,
     },
     {
       key: 'description',
       header: 'Description',
-      render: (row: DesignationDto) => (
+      render: (_: unknown, row: DesignationDto) => (
         <span className="text-muted text-xs line-clamp-1">{row.description ?? '—'}</span>
       ),
     },
     {
       key: 'actions',
       header: '',
-      render: (row: DesignationDto) => (
+      render: (_: unknown, row: DesignationDto) => (
         <div className="flex items-center gap-1 justify-end">
           <button
             onClick={() => openEdit(row)}
