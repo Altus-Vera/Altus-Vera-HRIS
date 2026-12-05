@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/AltuVera.HRIS.API/AltuVera.HRIS.API.csproj" />
-    <Project Path="src/AltuVera.HRIS.Application/AltuVera.HRIS.Application.csproj" />
-    <Project Path="src/AltuVera.HRIS.Domain/AltuVera.HRIS.Domain.csproj" />
-    <Project Path="src/AltuVera.HRIS.Infrastructure/AltuVera.HRIS.Infrastructure.csproj" />
-  </Folder>
-</Solution>

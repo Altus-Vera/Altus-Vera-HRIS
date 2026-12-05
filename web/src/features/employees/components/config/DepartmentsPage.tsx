@@ -18,7 +18,7 @@ const columns: Column<DepartmentDto>[] = [
 export default function DepartmentsPage() {
   const { data: orgUnits = [] } = useQuery<OrgUnitOption[]>({
     queryKey: ['org-units-simple'],
-    queryFn: () => apiClient.get<OrgUnitOption[]>('/orgunits').then(r => r.data),
+    queryFn: () => apiClient.get<OrgUnitOption[]>('/organization/org-units').then(r => r.data),
   });
 
   const { data: depts = [] } = useQuery<DepartmentDto[]>({

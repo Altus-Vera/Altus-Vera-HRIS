@@ -1185,7 +1185,8 @@ function AssetsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
 
 // Attachments
 
-const API_BASE = 'http://localhost:5000'
+// Files are served by the API under /uploads (proxied by Vite in development).
+const API_BASE = import.meta.env.VITE_API_ORIGIN ?? ''
 
 function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
   const [editingId, setEditingId] = useState<number | null>(null)
