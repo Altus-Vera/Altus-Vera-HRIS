@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  BloodGroup, CallingTitle, EmploymentBasis, EmploymentStatus, Gender, MaritalStatus, OTMethod, PaymentMethod,
+  ProbationStatus, PunchMode, SalaryMethod, ShiftType, StaffCategory,
+} from '../../lib/enums.js';
 import { zDate, zId, zName, zOptDate, zOptId, zOptStr } from '../../lib/http.js';
 
 const pastDate = (msg: string) =>
@@ -11,22 +15,31 @@ const todayUtc = () => {
 };
 
 const email = z.string().trim().min(1, 'must not be empty.').max(200).pipe(z.email('is not a valid email address.'));
-const enumInt = z.number().int();
-const optEnumInt = z.number().int().nullish();
+/** Accepts an option by name (as the web form sends it) or by its stored number. */
+const toEnumValue = (e: Record<string, number>) => (v: unknown) => {
+  if (typeof v !== 'string') return v;
+  const key = Object.keys(e).find((k) => k.toLowerCase() === v.trim().toLowerCase());
+  return key ? e[key] : /^\d+$/.test(v.trim()) ? Number(v) : v;
+};
+const inEnum = (e: Record<string, number>) => z.number().int().refine((n) => Object.values(e).includes(n), {
+  message: `must be one of ${Object.keys(e).join(', ')}.`,
+});
+const ev = (e: Record<string, number>) => z.preprocess(toEnumValue(e), inEnum(e));
+const optEv = (e: Record<string, number>) => z.preprocess((v) => (v === '' ? null : toEnumValue(e)(v)), inEnum(e).nullish());
 const optDecimal = z.number().finite().nullish();
 
 export const createEmployeeSchema = z.object({
   staffNo: z.number().int().positive('must be greater than 0.'),
   fullName: zName(200),
   nameWithInitials: zName(100),
-  callingTitle: enumInt,
+  callingTitle: ev(CallingTitle),
   callingName: zName(100),
   dateOfBirth: pastDate('must be in the past.'),
-  gender: enumInt,
+  gender: ev(Gender),
   workEmail: email,
   joinedDate: notFuture('must not be in the future.'),
   orgUnitId: zId,
-  basis: enumInt,
+  basis: ev(EmploymentBasis),
 });
 export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
 
@@ -36,19 +49,19 @@ export const updateEmployeeSchema = z.object({
   isActive: z.boolean(),
   fullName: zName(200),
   nameWithInitials: zName(100),
-  callingTitle: enumInt,
+  callingTitle: ev(CallingTitle),
   callingName: zName(100),
   maidenName: zOptStr(100),
   otherName: zOptStr(100),
   dateOfBirth: zDate,
-  gender: enumInt,
+  gender: ev(Gender),
   nicNo: zOptStr(20),
   nicIssuedDate: zOptDate,
-  bloodGroup: optEnumInt,
+  bloodGroup: optEv(BloodGroup),
   nationalityId: zOptId,
   race: zOptStr(100),
   religion: zOptStr(100),
-  maritalStatus: enumInt,
+  maritalStatus: ev(MaritalStatus),
   marriedDate: zOptDate,
   livingAddress: zOptStr(500),
   permanentAddress: zOptStr(500),
@@ -69,32 +82,32 @@ export const updateEmployeeSchema = z.object({
   joinedDate: zDate,
   gradeId: zOptId,
   designationId: zOptId,
-  basis: enumInt,
+  basis: ev(EmploymentBasis),
   permanentDate: zOptDate,
   contractExpDate: zOptDate,
-  probationStatus: enumInt,
+  probationStatus: ev(ProbationStatus),
   probationExpDate: zOptDate,
   probationConfirmedDate: zOptDate,
   orgUnitId: zId,
   category: zOptStr(100),
-  staffCategory: enumInt,
+  staffCategory: ev(StaffCategory),
   departmentId: zOptId,
   subDepartmentId: zOptId,
   supervisorId: zOptId,
   costCenterId: zOptId,
-  shiftType: enumInt,
+  shiftType: ev(ShiftType),
   shiftScheduleId: zOptId,
-  punchMode: enumInt,
+  punchMode: ev(PunchMode),
   isResigned: z.boolean(),
   resignedDate: zOptDate,
-  status: enumInt,
+  status: ev(EmploymentStatus),
   salaryGradeId: zOptId,
-  salaryMethod: enumInt,
-  paymentMethod: enumInt,
+  salaryMethod: ev(SalaryMethod),
+  paymentMethod: ev(PaymentMethod),
   payOT: z.boolean(),
   payEarlyOT: z.boolean(),
   holidayOT: z.boolean(),
-  otMethod: enumInt,
+  otMethod: ev(OTMethod),
   customOTRate: z.boolean(),
   otRate1: optDecimal,
   otRate2: optDecimal,

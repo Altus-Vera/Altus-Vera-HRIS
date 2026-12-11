@@ -12,6 +12,8 @@ import {
   utcNow,
 } from '../../lib/format.js';
 import { parse } from '../../lib/http.js';
+import { loadLabourContext } from '../../lib/labourAct.js';
+import { live } from '../../db/repository.js';
 import { attendanceRepository as repo, type DateRange } from './attendance.repository.js';
 import * as s from './attendance.schemas.js';
 
@@ -312,6 +314,54 @@ export const attendanceService = {
     return repo.insert('LeaveEntitlements', {
       EmployeeId: i.employeeId, LeaveTypeId: lt.Id, StartDate: start, EndDate: end, DaysEntitled: i.entitled,
     }, by);
+  },
+
+  /**
+   * Creates or updates each active employee's annual, casual and sick leave for a year from the rule
+   * profile of their company's Labour Act. Employees who joined during the year get a pro-rata share
+   * (by remaining months, rounded to half days) when the profile asks for it.
+   */
+  async generateEntitlements(body: unknown, by: string) {
+    const i = parse(s.generateEntitlementsSchema, body);
+    const [labour, types] = await Promise.all([
+      loadLabourContext(db),
+      live(db, 'LeaveTypes').whereIn('Code', ['AL', 'CL', 'SL']).select('Id', 'Code') as Promise<Array<{ Id: number; Code: string }>>,
+    ]);
+    const typeId = (code: string) => types.find((t) => t.Code === code)?.Id;
+    const q = live(db, 'Employees').where('IsActive', true).select('Id', 'OrgUnitId', 'JoinedDate');
+    if (i.employeeId) q.where('Id', i.employeeId);
+    if (i.orgUnitId) {
+      const units = (await live(db, 'OrgUnits').select('Id', 'ParentOrgUnitId')) as Array<{ Id: number; ParentOrgUnitId: number | null }>;
+      const tree = [i.orgUnitId];
+      for (let k = 0; k < tree.length; k++) for (const u of units) if (u.ParentOrgUnitId === tree[k]) tree.push(u.Id);
+      q.whereIn('OrgUnitId', tree);
+    }
+    const emps = (await q) as Array<{ Id: number; OrgUnitId: number | null; JoinedDate: Date | null }>;
+    const start = new Date(Date.UTC(i.year, 0, 1));
+    const end = new Date(Date.UTC(i.year, 11, 31));
+    let created = 0;
+    let updated = 0;
+    let skipped = 0;
+    for (const e of emps) {
+      const rule = labour.ruleOfUnit(e.OrgUnitId);
+      const joined = e.JoinedDate ? new Date(e.JoinedDate) : null;
+      if (!rule || (joined && joined > end)) { skipped++; continue; }
+      const share = rule.proRataFirstYear && joined && joined.getUTCFullYear() === i.year ? (12 - joined.getUTCMonth()) / 12 : 1;
+      const days = (n: number) => Math.round(n * share * 2) / 2;
+      for (const [code, entitled] of [['AL', rule.annualLeaveDays], ['CL', rule.casualLeaveDays], ['SL', rule.sickLeaveDays]] as const) {
+        const lt = typeId(code);
+        if (!lt || entitled <= 0) continue;
+        const existing = await repo.findEntitlement(e.Id, lt, start);
+        if (existing) {
+          await repo.update('LeaveEntitlements', 'LeaveEntitlement', existing.Id as number, { DaysEntitled: days(entitled), EndDate: end }, by);
+          updated++;
+        } else {
+          await repo.insert('LeaveEntitlements', { EmployeeId: e.Id, LeaveTypeId: lt, StartDate: start, EndDate: end, DaysEntitled: days(entitled) }, by);
+          created++;
+        }
+      }
+    }
+    return { employees: emps.length, created, updated, skipped };
   },
 
   // ── Leave applications ────────────────────────────────────────────────

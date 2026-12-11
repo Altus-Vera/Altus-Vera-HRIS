@@ -32,3 +32,20 @@ export const parseEnum = <T extends Record<string, number>>(e: T, name: string |
   const n = Number(name);
   return Number.isInteger(n) && Object.values(e).includes(n) ? n : fallback;
 };
+
+// Employee option sets (values match the database).
+export const MaritalStatus = { Single: 1, Married: 2, Divorced: 3, Widowed: 4 } as const;
+export const ProbationStatus = { Probation: 1, Confirmed: 2 } as const;
+export const StaffCategory = { OfficeStaff: 1, Labourer: 2, TemporaryLabourer: 3, Rep: 4 } as const;
+export const ShiftType = { Shift: 1, Roster: 2 } as const;
+export const PunchMode = { LastOut: 1, SpecificOut: 2 } as const;
+/** Labour law the employee is paid under: Shop and Office Employees Act or a Wages Board ordinance. */
+export const SalaryMethod = { ShopAndOffice: 1, WagesBoard: 2 } as const;
+export const OTMethod = { Auto: 1, Custom: 2 } as const;
+export const BloodGroup = { OPositive: 1, BPositive: 2, APositive: 3, ABPositive: 4, ONegative: 5, BNegative: 6, ANegative: 7, ABNegative: 8 } as const;
+
+/** Name of an enum value, or the number itself when it has no name (null stays null). */
+export const enumName = (e: Record<string, number>, v: unknown): string | null => {
+  if (v === null || v === undefined) return null;
+  return Object.keys(e).find((k) => e[k] === Number(v)) ?? String(v);
+};

@@ -3,6 +3,9 @@ import { PayrollStatus } from '../../lib/enums.js';
 import { BusinessRuleError, NotFoundError } from '../../lib/errors.js';
 import { fmtDateTime } from '../../lib/format.js';
 import { parse, strQuery } from '../../lib/http.js';
+import { db } from '../../db/knex.js';
+import { loadLabourContext } from '../../lib/labourAct.js';
+import { calculateEarnings } from './payCalculation.js';
 import { payrollRepository as repo } from './payroll.repository.js';
 import { bankTransferFileSchema, processBatchSchema } from './payroll.schemas.js';
 
@@ -15,7 +18,6 @@ const EPF_EMPLOYER = 0.12;
 const ETF_RATE = 0.03;
 const PAYE_THRESHOLD = 100_000;
 const PAYE_RATE = 0.06;
-const WORKING_DAYS = 30;
 
 const periodKey = (v?: string) => (v && /^\d{4}-\d{2}/.test(v) ? Number(v.slice(0, 4)) * 100 + Number(v.slice(5, 7)) : undefined);
 
@@ -60,16 +62,21 @@ export const payrollService = {
       companyId = pg.CompanyId as number;
     }
     const scope = companyId ? await repo.orgUnitSubtree(companyId) : undefined;
-    const [emps, allowances, deductions, noPay, loans] = await Promise.all([
-      repo.activeEmployees(scope),
+    const periodStart = new Date(Date.UTC(i.year, i.month - 1, 1));
+    const periodLast = new Date(Date.UTC(i.year, i.month, 0));
+    const [emps, allowances, deductions, noPay, loans, epfAllowances, approvedOT, holidays, labour] = await Promise.all([
+      repo.activeEmployees(scope, i.payGroupId ?? undefined),
       repo.sumByEmployee('VariableAllowanceEntries', i.year, i.month),
       repo.sumByEmployee('VariableDeductionEntries', i.year, i.month),
       repo.noPayDays(i.year, i.month),
       repo.activeLoans(),
+      repo.epfAllowances(i.year, i.month),
+      repo.approvedOT(periodStart, periodLast),
+      repo.holidayDates(periodStart, periodLast),
+      loadLabourContext(db),
     ]);
     if (!emps.length) throw new BusinessRuleError('There are no active employees in the selected scope.');
-    const periodEnd = new Date(Date.UTC(i.year, i.month, 0));
-    const advances = await repo.openAdvances(periodEnd);
+    const advances = await repo.openAdvances(periodLast);
 
     return repo.transaction(async (trx) => {
       const entries = [];
@@ -78,13 +85,22 @@ export const payrollService = {
       let totalNet = 0;
       for (const e of emps) {
         const id = e.Id as number;
-        const basic = Number(e.BasicSalary ?? 0);
+        const rule = labour.ruleOfUnit(e.OrgUnitId as number | null);
+        if (!rule) throw new BusinessRuleError('No Labour Act rule profile is configured. Add one under Organization → Labour Act Rules.');
+        const pay = calculateEarnings({
+          basicSalary: Number(e.BasicSalary ?? 0), payAsDailyWage: !!e.PayAsDailyWage, dailyWage: e.DailyWage === null ? null : Number(e.DailyWage),
+          payOT: !!e.PayOT, holidayOT: !!e.HolidayOT, customOTRate: !!e.CustomOTRate,
+          otRate1: e.OTRate1 === null ? null : Number(e.OTRate1), otRate2: e.OTRate2 === null ? null : Number(e.OTRate2),
+        }, rule, noPay.get(id) ?? 0, approvedOT.get(id) ?? [], holidays);
+        const basic = pay.basicEarnings;
         const allowance = allowances.get(id) ?? 0;
-        const gross = round2(basic + allowance);
-        const noPayDeduction = round2((basic / WORKING_DAYS) * (noPay.get(id) ?? 0));
-        const epfEmployee = e.EPF ? round2(basic * EPF_EMPLOYEE) : 0;
-        const epfEmployer = e.EPF ? round2(basic * EPF_EMPLOYER) : 0;
-        const etf = e.ETF ? round2(basic * ETF_RATE) : 0;
+        const gross = round2(basic + allowance + pay.overtimePay);
+        const noPayDeduction = pay.noPayDeduction;
+        // EPF/ETF on earnings liable for EPF (basic less no-pay, plus EPF-liable allowances); OT is excluded.
+        const epfBase = Math.max(0, basic - noPayDeduction + (epfAllowances.get(id) ?? 0));
+        const epfEmployee = e.EPF ? round2(epfBase * EPF_EMPLOYEE) : 0;
+        const epfEmployer = e.EPF ? round2(epfBase * EPF_EMPLOYER) : 0;
+        const etf = e.ETF ? round2(epfBase * ETF_RATE) : 0;
         const tax = e.Payee && gross > PAYE_THRESHOLD ? round2((gross - PAYE_THRESHOLD) * PAYE_RATE) : 0;
         const loanDeduction = round2(loans.filter((l) => l.EmployeeId === id).reduce((sum, l) => sum + loanInstalment(l as never, i.year, i.month), 0));
         let advanceDeduction = 0;
@@ -102,7 +118,7 @@ export const payrollService = {
         totalNet += net;
         entries.push({
           EmployeeId: id, BasicSalary: basic, TotalAllowances: allowance, GrossSalary: gross, TotalDeductions: totalDed, NetSalary: net,
-          EPFEmployee: epfEmployee, EPFEmployer: epfEmployer, ETF: etf, IncomeTax: tax, OvertimePay: 0, NoPayDeduction: noPayDeduction,
+          EPFEmployee: epfEmployee, EPFEmployer: epfEmployer, ETF: etf, IncomeTax: tax, OvertimePay: pay.overtimePay, NoPayDeduction: noPayDeduction,
           LoanDeduction: loanDeduction, AdvanceDeduction: advanceDeduction,
         });
       }

@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2, CheckCircle, XCircle } from 'lucide-react'
-import { orgUnitApi, levelApi, locationApi, type OrgUnit } from '@/services/api/organizationApi'
+import { orgUnitApi, levelApi, locationApi, labourActRuleApi, LABOUR_ACTS, type OrgUnit } from '@/services/api/organizationApi'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 const EMPTY: Omit<OrgUnit, 'id' | 'levelName' | 'locationName' | 'parentName' | 'path'> = {
   name: '', abbreviation: '', orgUnitLevelId: undefined, locationId: undefined,
   parentOrgUnitId: undefined, address: '', phoneNo: '', faxNo: '', email: '',
-  isActive: true, isCompany: false,
+  isActive: true, isCompany: false, labourAct: 'ShopAndOffice', labourActRuleId: null,
 }
 
 export default function OrgUnitsTab() {
@@ -22,12 +22,13 @@ export default function OrgUnitsTab() {
   const { data = [], isLoading } = useQuery({ queryKey: ['org-units'], queryFn: orgUnitApi.getAll })
   const { data: levels = [] } = useQuery({ queryKey: ['org-unit-levels'], queryFn: levelApi.getAll })
   const { data: locations = [] } = useQuery({ queryKey: ['locations'], queryFn: locationApi.getAll })
+  const { data: rules = [] } = useQuery({ queryKey: ['labour-act-rules'], queryFn: labourActRuleApi.getAll })
 
   const save = useMutation({
     mutationFn: () => (modal.editing
       ? orgUnitApi.update(modal.editing.id, form)
       : orgUnitApi.create(form)).then(() => {}),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['org-units'] }); closeModal() },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['org-units'] }); qc.invalidateQueries({ queryKey: ['employees'] }); closeModal() },
   })
 
   const del = useMutation({
@@ -40,7 +41,7 @@ export default function OrgUnitsTab() {
     setForm({ name: row.name, abbreviation: row.abbreviation, orgUnitLevelId: row.orgUnitLevelId,
       locationId: row.locationId, parentOrgUnitId: row.parentOrgUnitId, address: row.address ?? '',
       phoneNo: row.phoneNo ?? '', faxNo: row.faxNo ?? '', email: row.email ?? '',
-      isActive: row.isActive, isCompany: row.isCompany })
+      isActive: row.isActive, isCompany: row.isCompany, labourAct: row.labourAct ?? 'ShopAndOffice', labourActRuleId: row.labourActRuleId ?? null })
     setErrors({})
     setModal({ open: true, editing: row })
   }
@@ -63,6 +64,10 @@ export default function OrgUnitsTab() {
     { key: 'abbreviation', header: 'Abbreviation' },
     { key: 'levelName', header: 'Level', render: (v) => v ?? '-' },
     { key: 'locationName', header: 'Location', render: (v) => v ?? '-' },
+    {
+      key: 'labourAct', header: 'Labour Act',
+      render: (v, row) => (row as OrgUnit).isCompany ? (LABOUR_ACTS.find(a => a.value === v)?.label ?? '-') : <span className='text-xs text-muted'>From company</span>,
+    },
     { key: 'path', header: 'Path', render: (v) => <span className='text-xs text-muted'>{v}</span> },
     {
       key: 'isActive', header: 'Active', sortable: false,
@@ -143,6 +148,28 @@ export default function OrgUnitsTab() {
               Company
             </label>
           </div>
+          {form.isCompany && (
+            <>
+              <div>
+                <label className='form-label'>Labour Act *</label>
+                <select value={form.labourAct} className='form-control'
+                  onChange={e => setForm(f => ({ ...f, labourAct: e.target.value as OrgUnit['labourAct'], labourActRuleId: null }))}>
+                  {LABOUR_ACTS.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className='form-label'>Rule Profile</label>
+                <select value={String(form.labourActRuleId ?? '')} className='form-control'
+                  onChange={e => set('labourActRuleId', e.target.value ? Number(e.target.value) : null)}>
+                  <option value=''>Default for the Act</option>
+                  {rules.filter(r => r.labourAct === form.labourAct).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </select>
+              </div>
+              <p className='col-span-2 text-xs text-muted'>
+                Every employee in this company, and in the units under it, follows this Act for working hours, overtime, payroll and leave.
+              </p>
+            </>
+          )}
         </div>
         <div className='flex justify-end gap-3 mt-5'>
           <button onClick={closeModal} className='btn btn-secondary'>Cancel</button>

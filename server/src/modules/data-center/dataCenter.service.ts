@@ -1,3 +1,5 @@
+import { db } from '../../db/knex.js';
+import { syncEmployeeActs } from '../../lib/labourAct.js';
 import path from 'node:path';
 import { BadRequestMessage, NotFoundError } from '../../lib/errors.js';
 import { buildWorkbook, fileStamp, readCsvRows, readSheetRows } from '../../lib/excel.js';
@@ -28,7 +30,10 @@ export const dataCenterService = {
     } catch {
       throw new BadRequestMessage('The file could not be read. Save it as .xlsx or .csv and try again.');
     }
-    return runImport(def, rows, by);
+    const result = await runImport(def, rows, by);
+    // Imported employees take their company's Labour Act.
+    if (entity === 'employees') await syncEmployeeActs(db);
+    return result;
   },
 
   async export(entity: string, query: (name: string) => string | undefined): Promise<FileOut> {

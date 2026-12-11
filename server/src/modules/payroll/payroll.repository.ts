@@ -15,10 +15,12 @@ export const payrollRepository = {
   setStatus: (id: number, status: number, by: string) =>
     db('PayrollBatches').where({ Id: id }).update({ Status: status, UpdatedAt: new Date(), UpdatedBy: by }),
 
-  activeEmployees: (orgUnitIds?: number[]) => {
+  activeEmployees: (orgUnitIds?: number[], payGroupId?: number) => {
     const q = live(db, 'Employees').where('IsActive', true);
     if (orgUnitIds) q.whereIn('OrgUnitId', orgUnitIds);
-    return q.select('Id', 'BasicSalary', 'EPF', 'ETF', 'Payee') as Promise<Row[]>;
+    if (payGroupId) q.where('PayGroupId', payGroupId);
+    return q.select('Id', 'OrgUnitId', 'BasicSalary', 'EPF', 'ETF', 'Payee', 'PayAsDailyWage', 'DailyWage', 'PayOT', 'HolidayOT',
+      'CustomOTRate', 'OTRate1', 'OTRate2') as Promise<Row[]>;
   },
   /** Ids of an org unit and all units below it. */
   async orgUnitSubtree(rootId: number): Promise<number[]> {
@@ -36,6 +38,29 @@ export const payrollRepository = {
   noPayDays: async (year: number, month: number): Promise<Map<number, number>> => {
     const rows = (await live(db, 'NoPayAdjustments').where({ Year: year, Month: month }).groupBy('EmployeeId').select('EmployeeId').sum({ Total: 'NumberOfDays' })) as Row[];
     return new Map(rows.map((r) => [r.EmployeeId as number, Number(r.Total)]));
+  },
+  /** EPF-liable part of each employee's variable allowances (allowances marked ConsiderForEPF). */
+  epfAllowances: async (year: number, month: number): Promise<Map<number, number>> => {
+    const rows = (await live(db, 'VariableAllowanceEntries', 'v')
+      .join('Allowances as a', 'a.Id', 'v.AllowanceId')
+      .where({ 'v.Year': year, 'v.Month': month, 'a.ConsiderForEPF': true })
+      .groupBy('v.EmployeeId').select('v.EmployeeId').sum({ Total: 'v.Amount' })) as Row[];
+    return new Map(rows.map((r) => [r.EmployeeId as number, Number(r.Total)]));
+  },
+  /** Approved OT hours per employee and day in the month. */
+  approvedOT: async (from: Date, to: Date): Promise<Map<number, Array<{ date: string; hours: number }>>> => {
+    const rows = (await live(db, 'ApprovedOTHours').whereBetween('Date', [from, to]).select('EmployeeId', 'Date', 'MaxOTHours')) as Row[];
+    const out = new Map<number, Array<{ date: string; hours: number }>>();
+    for (const r of rows) {
+      const list = out.get(r.EmployeeId as number) ?? [];
+      list.push({ date: new Date(r.Date as Date).toISOString().slice(0, 10), hours: Number(r.MaxOTHours) });
+      out.set(r.EmployeeId as number, list);
+    }
+    return out;
+  },
+  holidayDates: async (from: Date, to: Date): Promise<Set<string>> => {
+    const rows = (await live(db, 'CompanyHolidays').whereBetween('Date', [from, to]).select('Date')) as Row[];
+    return new Set(rows.map((r) => new Date(r.Date as Date).toISOString().slice(0, 10)));
   },
   /** Advances given up to the end of the period that are not yet fully recovered. */
   openAdvances: (periodEnd: Date) =>

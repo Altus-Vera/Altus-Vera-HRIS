@@ -63,6 +63,7 @@ export const attendanceController = {
   updateLeaveType: async (req: Request, res: Response) => { await svc.saveLeaveType(intParam(req), req.body, by(req)); noContent(res); },
   removeLeaveType: async (req: Request, res: Response) => { await svc.removeLeaveType(intParam(req), by(req)); noContent(res); },
 
+  generateEntitlements: async (req: Request, res: Response) => { res.json(await svc.generateEntitlements(req.body, by(req))); },
   listEntitlements: async (req: Request, res: Response) => { res.json(await svc.listEntitlements(intQuery(req, 'employeeId'), intQuery(req, 'year'))); },
   createEntitlement: async (req: Request, res: Response) => { res.json({ id: await svc.createEntitlement(req.body, by(req)) }); },
   updateEntitlement: async (req: Request, res: Response) => { await svc.updateEntitlement(intParam(req), req.body, by(req)); noContent(res); },

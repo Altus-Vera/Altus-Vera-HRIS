@@ -55,6 +55,7 @@ export const attendanceRoutes = Router()
   .delete('/leave-types/:id', c.removeLeaveType)
 
   .get('/leave-entitlements', c.listEntitlements)
+  .post('/leave-entitlements/generate', c.generateEntitlements)
   .post('/leave-entitlements', c.createEntitlement)
   .put('/leave-entitlements/:id', c.updateEntitlement)
   .delete('/leave-entitlements/:id', c.removeEntitlement)

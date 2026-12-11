@@ -17,17 +17,16 @@ interface SimpleOption { id: number; name: string }
 
 const CALLING_TITLES    = ['Mr', 'Mrs', 'Miss', 'Dr', 'Rev', 'Prof']
 const GENDERS           = ['Male', 'Female']
-const MARITAL_STATUSES  = ['Single', 'Married', 'Divorced', 'Widowed', 'Separated']
+const MARITAL_STATUSES  = ['Single', 'Married', 'Divorced', 'Widowed']
 const BLOOD_GROUPS      = ['OPositive', 'BPositive', 'APositive', 'ABPositive', 'ONegative', 'BNegative', 'ANegative', 'ABNegative']
 const EMP_BASES         = ['Permanent', 'Contract', 'Casual']
 const PROBATION_STATI   = ['Probation', 'Confirmed']
 const STAFF_CATEGORIES  = ['OfficeStaff', 'Labourer', 'TemporaryLabourer', 'Rep']
 const SHIFT_TYPES       = ['Shift', 'Roster']
 const PUNCH_MODES       = ['LastOut', 'SpecificOut']
-const SALARY_METHODS    = ['ShopAndOffice', 'WagesBoard']
 const PAYMENT_METHODS   = ['BankTransfer', 'Cash', 'Cheque']
 const OT_METHODS        = ['Auto', 'Custom']
-const EMP_STATUSES      = ['Probation', 'Confirmed', 'Resigned', 'Terminated', 'Retired']
+const EMP_STATUSES      = ['Active', 'Probation', 'Suspended', 'Resigned', 'Terminated', 'Retired']
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
@@ -652,8 +651,9 @@ export default function EmployeeFormModal({ employeeId, onClose, onSaved }: Prop
             {/* 13. Remuneration */}
             <Section title="Remuneration">
               <Row>
-                <Field label="Salary Method">
-                  <Select value={form.salaryMethod} onChange={v => set('salaryMethod', v)} options={SALARY_METHODS} />
+                <Field label="Labour Act (from company)">
+                  <input className={inputCls} readOnly disabled
+                    value={isEdit ? (form.salaryMethod === 'WagesBoard' ? 'Wages Board Ordinance' : 'Shop and Office Employees Act') : 'Set by the selected company'} />
                 </Field>
                 <Field label="Payment Method">
                   <Select value={form.paymentMethod} onChange={v => set('paymentMethod', v)} options={PAYMENT_METHODS} />

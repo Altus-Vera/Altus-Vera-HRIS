@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { resourceRouter } from '../../lib/crud.js';
 import { orgUnitController as c } from './organization.controller.js';
-import { costCenters, countries, levels, locations } from './organization.resources.js';
+import { costCenters, countries, labourActRules, levels, locations } from './organization.resources.js';
 
 export const organizationRoutes = Router()
   .get('/org-units', c.list)
@@ -12,4 +12,5 @@ export const organizationRoutes = Router()
   .use('/cost-centers', resourceRouter(costCenters))
   .use('/countries', resourceRouter(countries))
   .use('/locations', resourceRouter(locations))
-  .use('/levels', resourceRouter(levels));
+  .use('/levels', resourceRouter(levels))
+  .use('/labour-act-rules', resourceRouter(labourActRules));

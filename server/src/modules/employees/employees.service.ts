@@ -2,10 +2,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../../config/env.js';
 import type { Row } from '../../db/repository.js';
-import { EmploymentStatus, PaymentMethod } from '../../lib/enums.js';
+import {
+  BloodGroup, CallingTitle, EmploymentBasis, EmploymentStatus, enumName, Gender, MaritalStatus, OTMethod, PaymentMethod,
+  ProbationStatus, PunchMode, SalaryMethod, ShiftType, StaffCategory,
+} from '../../lib/enums.js';
 import { NotFoundError, ValidationError } from '../../lib/errors.js';
 import { fmtDate, parseDateOnly } from '../../lib/format.js';
+import { db } from '../../db/knex.js';
 import { parse } from '../../lib/http.js';
+import { syncEmployeeActs } from '../../lib/labourAct.js';
 import { designationRepository, employeeRepository as repo, type EmployeeFilter } from './employees.repository.js';
 import {
   createEmployeeSchema,
@@ -98,11 +103,11 @@ export function employeeUpdateRow(i: Omit<UpdateEmployeeInput, 'id'>): Row {
 
 const toDetailDto = (e: Row) => ({
   id: e.Id, staffNo: e.StaffNo, epfNo: e.EPFNo, isActive: e.IsActive,
-  fullName: e.FullName, nameWithInitials: e.NameWithInitials, callingTitle: e.CallingTitle, callingName: e.CallingName,
+  fullName: e.FullName, nameWithInitials: e.NameWithInitials, callingTitle: enumName(CallingTitle, e.CallingTitle), callingName: e.CallingName,
   maidenName: e.MaidenName, otherName: e.OtherName, profilePhotoPath: e.ProfilePhotoPath,
-  dateOfBirth: fmtDate(e.DateOfBirth as Date), gender: e.Gender, nicNo: e.NICNo, nicIssuedDate: fmtDate(e.NICIssuedDate as Date),
-  bloodGroup: e.BloodGroup, nationalityId: e.NationalityId, nationalityName: e.NationalityName ?? null,
-  race: e.Race, religion: e.Religion, maritalStatus: e.MaritalStatus, marriedDate: fmtDate(e.MarriedDate as Date),
+  dateOfBirth: fmtDate(e.DateOfBirth as Date), gender: enumName(Gender, e.Gender), nicNo: e.NICNo, nicIssuedDate: fmtDate(e.NICIssuedDate as Date),
+  bloodGroup: enumName(BloodGroup, e.BloodGroup), nationalityId: e.NationalityId, nationalityName: e.NationalityName ?? null,
+  race: e.Race, religion: e.Religion, maritalStatus: enumName(MaritalStatus, e.MaritalStatus), marriedDate: fmtDate(e.MarriedDate as Date),
   livingAddress: e.LivingAddress, permanentAddress: e.PermanentAddress,
   mobilePhone: e.MobilePhone, homePhone: e.HomePhone, officePhone: e.OfficePhone, officeExtNo: e.OfficeExtNo,
   workEmail: e.WorkEmail, personalEmail: e.PersonalEmail,
@@ -112,16 +117,16 @@ const toDetailDto = (e: Row) => ({
   tinNo: e.TINNo, tinIssuedDate: fmtDate(e.TINIssuedDate as Date),
   joinedDate: fmtDate(e.JoinedDate as Date), gradeId: e.GradeId, gradeCode: e.GradeCode ?? null,
   designationId: e.DesignationId, designationTitle: e.DesignationTitle ?? null,
-  basis: e.Basis, permanentDate: fmtDate(e.PermanentDate as Date), contractExpDate: fmtDate(e.ContractExpDate as Date),
-  probationStatus: e.ProbationStatus, probationExpDate: fmtDate(e.ProbationExpDate as Date),
+  basis: enumName(EmploymentBasis, e.Basis), permanentDate: fmtDate(e.PermanentDate as Date), contractExpDate: fmtDate(e.ContractExpDate as Date),
+  probationStatus: enumName(ProbationStatus, e.ProbationStatus), probationExpDate: fmtDate(e.ProbationExpDate as Date),
   probationConfirmedDate: fmtDate(e.ProbationConfirmedDate as Date),
-  orgUnitId: e.OrgUnitId, orgUnitName: e.OrgUnitName ?? null, category: e.Category, staffCategory: e.StaffCategory,
+  orgUnitId: e.OrgUnitId, orgUnitName: e.OrgUnitName ?? null, category: e.Category, staffCategory: enumName(StaffCategory, e.StaffCategory),
   departmentId: e.DepartmentId, departmentName: e.DepartmentName ?? null, subDepartmentId: e.SubDepartmentId,
   supervisorId: e.SupervisorId, supervisorName: e.SupervisorName ?? null, costCenterId: e.CostCenterId, costCenterName: e.CostCenterName ?? null,
-  shiftType: e.ShiftType, shiftScheduleId: e.ShiftScheduleId, punchMode: e.PunchMode,
-  isResigned: e.IsResigned, resignedDate: fmtDate(e.ResignedDate as Date), status: e.Status,
-  salaryGradeId: e.SalaryGradeId, salaryMethod: e.SalaryMethod, paymentMethod: e.PaymentMethod,
-  payOT: e.PayOT, payEarlyOT: e.PayEarlyOT, holidayOT: e.HolidayOT, otMethod: e.OTMethod,
+  shiftType: enumName(ShiftType, e.ShiftType), shiftScheduleId: e.ShiftScheduleId, punchMode: enumName(PunchMode, e.PunchMode),
+  isResigned: e.IsResigned, resignedDate: fmtDate(e.ResignedDate as Date), status: enumName(EmploymentStatus, e.Status),
+  salaryGradeId: e.SalaryGradeId, salaryMethod: enumName(SalaryMethod, e.SalaryMethod), paymentMethod: enumName(PaymentMethod, e.PaymentMethod),
+  payOT: e.PayOT, payEarlyOT: e.PayEarlyOT, holidayOT: e.HolidayOT, otMethod: enumName(OTMethod, e.OTMethod),
   customOTRate: e.CustomOTRate, otRate1: e.OTRate1, otRate2: e.OTRate2, otRate3: e.OTRate3,
   deductLate: e.DeductLate, deductNoPay: e.DeductNoPay, flexiHours: e.FlexiHours, payAsDailyWage: e.PayAsDailyWage,
   dailyWage: e.DailyWage, payGroupId: e.PayGroupId, basicSalary: e.BasicSalary,
@@ -156,12 +161,18 @@ export const employeeService = {
     return toDetailDto(e);
   },
 
-  create: (body: unknown, by: string) => repo.create(newEmployeeRow(parse(createEmployeeSchema, body)), by),
+  /** The employee's Labour Act always follows their company; any value sent is overridden. */
+  async create(body: unknown, by: string) {
+    const id = await repo.create(newEmployeeRow(parse(createEmployeeSchema, body)), by);
+    await syncEmployeeActs(db, [id as number]);
+    return id;
+  },
 
   async update(id: number, body: unknown, by: string) {
     const i = parse(updateEmployeeSchema, body);
     if (i.id !== id) throw bodyMismatch();
     await repo.update(id, employeeUpdateRow(i), by);
+    await syncEmployeeActs(db, [id]);
   },
 
   remove: (id: number, by: string) => repo.remove(id, by),

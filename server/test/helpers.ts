@@ -48,7 +48,7 @@ const CLEANUP_TABLES = [
   'EmployeeDependents', 'EmployeeEmergencyContacts', 'EmployeeBankAccounts', 'EmployeeQualifications', 'EmployeeMiscActivities',
   'LifecycleApplicationChanges', 'LifecycleApplications', 'LifecycleApplicationTypeReasons', 'LifecycleApplicationTypeFields',
   'LifecycleApplicationTypes', 'LifecycleReasons', 'Employees', 'Designations', 'Departments', 'CostCenters', 'Locations', 'Countries',
-  'Currencies', 'Races', 'OrgUnits',
+  'Currencies', 'Races', 'OrgUnits', 'LabourActRules',
 ];
 
 export function useCleanup(): void {

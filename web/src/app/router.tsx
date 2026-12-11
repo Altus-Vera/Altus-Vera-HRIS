@@ -102,6 +102,7 @@ const CostCentersTab = lazy(() => import('@/features/organization/components/tab
 const CountriesTab   = lazy(() => import('@/features/organization/components/tabs/CountriesTab'))
 const LocationsTab   = lazy(() => import('@/features/organization/components/tabs/LocationsTab'))
 const LevelsTab      = lazy(() => import('@/features/organization/components/tabs/LevelsTab'))
+const LabourActRulesTab = lazy(() => import('@/features/organization/components/tabs/LabourActRulesTab'))
 
 const EmployeeLayout              = lazy(() => import('@/features/employees/components/EmployeeLayout'))
 const EmployeeListPage            = lazy(() => import('@/features/employees/components/EmployeeListPage'))
@@ -332,6 +333,7 @@ export const router = createBrowserRouter([
           { path: 'countries',    element: <S><CountriesTab /></S> },
           { path: 'locations',    element: <S><LocationsTab /></S> },
           { path: 'levels',       element: <S><LevelsTab /></S> },
+          { path: 'labour-act-rules', element: <S><LabourActRulesTab /></S> },
         ],
       },
       {

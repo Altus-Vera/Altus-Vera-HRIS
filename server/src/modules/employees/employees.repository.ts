@@ -12,7 +12,7 @@ export interface EmployeeFilter {
 }
 
 export const employeeRepository = {
-  list(f: EmployeeFilter): Promise<Row[]> {
+  async list(f: EmployeeFilter): Promise<Row[]> {
     let q = live(db, 'Employees', 'e');
     q = leftJoinLive(q, 'Designations', 'd', 'e.DesignationId');
     q = leftJoinLive(q, 'OrgUnits', 'o', 'e.OrgUnitId');
@@ -30,7 +30,13 @@ export const employeeRepository = {
     }
     if (f.departmentId !== undefined) q.where('e.DepartmentId', f.departmentId);
     if (f.subDepartmentId !== undefined) q.where('e.SubDepartmentId', f.subDepartmentId);
-    if (f.orgUnitId !== undefined) q.where('e.OrgUnitId', f.orgUnitId);
+    if (f.orgUnitId !== undefined) {
+      // A company or branch includes the employees of every unit below it.
+      const units = (await live(db, 'OrgUnits').select('Id', 'ParentOrgUnitId')) as Array<{ Id: number; ParentOrgUnitId: number | null }>;
+      const tree = [f.orgUnitId];
+      for (let i = 0; i < tree.length; i++) for (const u of units) if (u.ParentOrgUnitId === tree[i]) tree.push(u.Id);
+      q.whereIn('e.OrgUnitId', tree);
+    }
     if (f.designationId !== undefined) q.where('e.DesignationId', f.designationId);
     if (f.isActive !== undefined) q.where('e.IsActive', f.isActive);
     return q

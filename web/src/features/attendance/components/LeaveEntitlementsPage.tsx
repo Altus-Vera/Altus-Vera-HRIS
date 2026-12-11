@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import {
   getLeaveEntitlements, createLeaveEntitlement, updateLeaveEntitlement, deleteLeaveEntitlement,
   getLeaveTypes, LeaveEntitlementDto,
+  generateLeaveEntitlements,
 } from '../api/attendanceApi';
 import { employeeApi } from '@/features/employees/api/employeeApi';
 
@@ -242,6 +243,16 @@ export function LeaveEntitlementsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['leave-entitlements'] }),
   });
 
+  const [genResult, setGenResult] = useState('');
+  const generate = useMutation({
+    mutationFn: () => generateLeaveEntitlements({ year: Number(from.slice(0, 4)) }),
+    onSuccess: (r) => {
+      setGenResult(`Labour Act entitlements for ${from.slice(0, 4)}: ${r.created} created, ${r.updated} updated, ${r.skipped} employees skipped.`);
+      qc.invalidateQueries({ queryKey: ['leave-entitlements'] });
+    },
+    onError: () => setGenResult('Could not generate entitlements.'),
+  });
+
   if (view.mode === 'bulk') {
     return <BulkEntitlementPage onDone={() => setView({ mode: 'list' })} />;
   }
@@ -279,6 +290,10 @@ export function LeaveEntitlementsPage() {
             className="btn btn-green">
             <Plus size={15} /> Bulk Add
           </button>
+          <button onClick={() => { if (confirm(`Create or update annual, casual and sick leave for ${from.slice(0, 4)} from each employee's Labour Act rules?`)) generate.mutate(); }}
+            disabled={generate.isPending} className="btn btn-secondary">
+            {generate.isPending ? 'Generating...' : 'Generate from Labour Act'}
+          </button>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -295,6 +310,7 @@ export function LeaveEntitlementsPage() {
           Submit
         </button>
       </div>
+      {genResult && <p className="text-sm text-muted">{genResult}</p>}
       <div className="card p-5">
         <DataTable data={entitlements} columns={columns} searchKeys={['employeeName', 'employeeNo', 'leaveTypeName']} />
       </div>

@@ -171,6 +171,9 @@ export const deleteLeaveType = (id: number) =>
 // ── Leave Entitlements ────────────────────────────────────────────────────────
 export const getLeaveEntitlements = (params?: { employeeId?: number; year?: number }) =>
   apiClient.get<LeaveEntitlementDto[]>('/attendance/leave-entitlements', { params }).then(r => r.data);
+/** Creates or updates annual, casual and sick leave for a year from each employee's Labour Act rules. */
+export const generateLeaveEntitlements = (data: { year: number; orgUnitId?: number | null; employeeId?: number | null }) =>
+  apiClient.post<{ employees: number; created: number; updated: number; skipped: number }>('/attendance/leave-entitlements/generate', data).then(r => r.data);
 export const createLeaveEntitlement = (data: object) =>
   apiClient.post<{ id: number }>('/attendance/leave-entitlements', data).then(r => r.data.id);
 export const updateLeaveEntitlement = (id: number, data: object) =>

@@ -1,5 +1,9 @@
 import type { Row } from '../../db/repository.js';
+import { db } from '../../db/knex.js';
+import { enumName, SalaryMethod } from '../../lib/enums.js';
+import { BusinessRuleError } from '../../lib/errors.js';
 import { parse } from '../../lib/http.js';
+import { syncEmployeeActs } from '../../lib/labourAct.js';
 import { orgUnitRepository as repo } from './organization.repository.js';
 import { orgUnitSchema, type OrgUnitInput } from './organization.schemas.js';
 
@@ -24,7 +28,16 @@ const toRow = (i: OrgUnitInput): Row => ({
   Email: i.email || null,
   IsActive: i.isActive,
   IsCompany: i.isCompany,
+  LabourAct: i.labourAct,
+  LabourActRuleId: i.labourActRuleId ?? null,
 });
+
+async function checkRule(i: OrgUnitInput) {
+  if (!i.labourActRuleId) return;
+  const r = await db('LabourActRules').where({ Id: i.labourActRuleId, IsDeleted: false }).first('LabourAct');
+  if (!r) throw new BusinessRuleError('The selected Labour Act rule profile does not exist.');
+  if (r.LabourAct !== i.labourAct) throw new BusinessRuleError('The rule profile belongs to a different Labour Act.');
+}
 
 export const orgUnitService = {
   async list() {
@@ -57,6 +70,8 @@ export const orgUnitService = {
       email: o.Email,
       isActive: o.IsActive,
       isCompany: o.IsCompany,
+      labourAct: enumName(SalaryMethod, o.LabourAct),
+      labourActRuleId: o.LabourActRuleId ?? null,
       path: pathOf(o),
     }));
   },
@@ -79,7 +94,22 @@ export const orgUnitService = {
     return build(null, 0);
   },
 
-  create: (body: unknown, by: string) => repo.create(toRow(parse(orgUnitSchema, body)), by),
-  update: (id: number, body: unknown, by: string) => repo.update(id, toRow(parse(orgUnitSchema, body)), by),
-  remove: (id: number, by: string) => repo.remove(id, by),
+  async create(body: unknown, by: string) {
+    const i = parse(orgUnitSchema, body);
+    await checkRule(i);
+    const id = await repo.create(toRow(i), by);
+    await syncEmployeeActs(db);
+    return id;
+  },
+  /** Saving a unit re-applies the Act of every company to its employees. */
+  async update(id: number, body: unknown, by: string) {
+    const i = parse(orgUnitSchema, body);
+    await checkRule(i);
+    await repo.update(id, toRow(i), by);
+    await syncEmployeeActs(db);
+  },
+  async remove(id: number, by: string) {
+    await repo.remove(id, by);
+    await syncEmployeeActs(db);
+  },
 };

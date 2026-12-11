@@ -97,3 +97,9 @@ export const applyLeaveSchema = z.object({
   reason: zOptStr(1000),
 });
 export const rejectLeaveSchema = z.object({ reason: z.string().max(1000).default('') });
+
+export const generateEntitlementsSchema = z.object({
+  year: z.number().int().min(2000).max(2100),
+  employeeId: zOptId,
+  orgUnitId: zOptId,
+});

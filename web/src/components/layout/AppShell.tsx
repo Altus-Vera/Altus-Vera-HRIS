@@ -30,6 +30,7 @@ const NAV: NavItem[] = [
           { type: 'link', to: '/organization/countries', label: 'Countries' },
           { type: 'link', to: '/organization/locations', label: 'Locations' },
           { type: 'link', to: '/organization/levels',    label: 'Levels' },
+          { type: 'link', to: '/organization/labour-act-rules', label: 'Labour Act Rules' },
         ],
       },
     ],
