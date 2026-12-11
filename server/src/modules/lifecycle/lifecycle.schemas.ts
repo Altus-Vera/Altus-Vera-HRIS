@@ -11,6 +11,8 @@ export const applicationSchema = z.object({
   date: zDate,
   effectiveDate: zDate,
   notes: zOptStr(2000),
+  /** Proposed employee changes, e.g. { fieldName: 'designationId', newValue: '5' }. */
+  changes: z.array(z.object({ fieldName: z.string().max(50), newValue: z.union([z.string().max(100), z.number()]).transform(String) })).max(20).optional(),
 });
 export const updateApplicationSchema = applicationSchema.omit({ employeeId: true });
 export const approveSchema = z.object({ approvedBy: z.string().max(256).nullish() });

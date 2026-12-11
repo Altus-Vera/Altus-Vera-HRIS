@@ -10,6 +10,7 @@ import {
   updateLifecycleApplicationType,
   deleteLifecycleApplicationType,
   addLifecycleTypeField,
+  getLifecycleChangeFields,
   updateLifecycleTypeField,
   deleteLifecycleTypeField,
   addLifecycleTypeReason,
@@ -63,6 +64,7 @@ function TypeDetailPanel({ typeId, onClose }: { typeId: number; onClose: () => v
   const qc = useQueryClient();
   const { data: detail } = useQuery({ queryKey: ['lifecycle-app-type', typeId], queryFn: () => getLifecycleApplicationTypeById(typeId) });
   const { data: allReasons = [] } = useQuery({ queryKey: ['lifecycle-reasons'], queryFn: getLifecycleReasons });
+  const { data: changeFields = [] } = useQuery({ queryKey: ['lifecycle-change-fields'], queryFn: getLifecycleChangeFields });
 
   // Field form state
   const [fieldForm, setFieldForm] = useState<{ id?: number; fieldName: string; isMandatory: boolean } | null>(null);
@@ -114,9 +116,11 @@ function TypeDetailPanel({ typeId, onClose }: { typeId: number; onClose: () => v
               <div className="bg-subtle border border-line-strong rounded-lg p-3 mb-3 space-y-3">
                 <div>
                   <label className={lbl}>Field Name <span className="text-danger">*</span></label>
-                  <input className={inp} value={fieldForm.fieldName}
-                    onChange={e => setFieldForm(f => f ? { ...f, fieldName: e.target.value } : f)}
-                    placeholder="e.g. Resignation Date" />
+                  <select className={inp} value={fieldForm.fieldName}
+                    onChange={e => setFieldForm(f => f ? { ...f, fieldName: e.target.value } : f)}>
+                    <option value="">Select field…</option>
+                    {changeFields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+                  </select>
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="checkbox" id="mandatory" checked={fieldForm.isMandatory}
@@ -138,7 +142,7 @@ function TypeDetailPanel({ typeId, onClose }: { typeId: number; onClose: () => v
               {(detail?.fields ?? []).map(f => (
                 <div key={f.id} className="flex items-center justify-between px-3 py-2 bg-subtle border border-line rounded-lg">
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-heading">{f.fieldName}</span>
+                    <span className="text-sm text-heading">{changeFields.find(c => c.key === f.fieldName)?.label ?? f.fieldName}</span>
                     {f.isMandatory && <span className="badge bg-primary-soft text-primary">Required</span>}
                   </div>
                   <div className="flex items-center gap-1">

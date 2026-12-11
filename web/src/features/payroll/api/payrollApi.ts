@@ -88,6 +88,22 @@ export const deleteAdvancePayment = (id: number) =>
 // ── Approved OT Hours ─────────────────────────────────────────────────────────
 export const getApprovedOTHours = (p?: { from?: string; to?: string }) =>
   apiClient.get<ApprovedOTHourDto[]>(`${P}/approved-ot-hours`, { params: p }).then(r => r.data)
+export interface GratuityDto {
+  employeeId: number; employeeNo: string; employeeName: string; company: string; joinedDate: string; endDate: string
+  completedYears: number; monthlySalary: number; dailyWage: number | null; eligible: boolean; reason: string | null; amount: number
+}
+export const getGratuity = (asOf: string, employeeId?: number) =>
+  apiClient.get<GratuityDto[]>(`${P}/gratuity`, { params: { asOf, employeeId } }).then(r => r.data)
+
+export interface OTProposalDto {
+  employeeId: number; employeeNo: string; employeeName: string; date: string; inTime: string; outTime: string
+  workedHours: number; otHours: number; dayType: string; alreadyApproved: boolean
+}
+/** OT calculated from time logs with each employee's Labour Act rules (not yet approved). */
+export const getOTProposals = (p: { year: number; month: number; orgUnitId?: number }) =>
+  apiClient.get<OTProposalDto[]>(`${P}/approved-ot-hours/proposals`, { params: p }).then(r => r.data)
+export const approveOTProposals = (items: { employeeId: number; date: string; otHours: number }[]) =>
+  apiClient.post<{ created: number }>(`${P}/approved-ot-hours/approve-proposals`, { items }).then(r => r.data)
 export const createApprovedOTHour = (d: { employeeId: number; date: string; maxOTHours: number }) =>
   apiClient.post<number>(`${P}/approved-ot-hours`, d).then(r => r.data)
 export const updateApprovedOTHour = (id: number, d: { employeeId: number; date: string; maxOTHours: number }) =>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { db } from '../src/db/knex.js';
 import type { LabourRule } from '../src/lib/labourAct.js';
-import { calculateEarnings } from '../src/modules/payroll/payCalculation.js';
+import { calculateEarnings, monthlyAPIT } from '../src/modules/payroll/payCalculation.js';
 import { api, useCleanup } from './helpers.js';
 
 useCleanup();
@@ -39,6 +39,17 @@ describe('pay calculation by Labour Act', () => {
   });
 });
 
+describe('APIT (from 1 April 2025)', () => {
+  it('applies the monthly relief and progressive slabs', () => {
+    expect(monthlyAPIT(150_000)).toBe(0);
+    expect(monthlyAPIT(200_000)).toBe(3000); // 50,000 × 6 %
+    expect(monthlyAPIT(233_333.33)).toBe(5000); // full 6 % slab
+    expect(monthlyAPIT(275_000)).toBe(round(5000 + 41_666.67 * 0.18));
+    expect(monthlyAPIT(500_000)).toBe(round(5000 + 41_666.67 * (0.18 + 0.24 + 0.30) + (500_000 - 358_333.33) * 0.36));
+  });
+});
+const round = (n: number) => Math.round(n * 100) / 100;
+
 describe('Labour Act flow', () => {
   it('company Act drives employees, leave entitlements and payroll', async () => {
     // Rule profile for a wages board trade.
@@ -70,13 +81,17 @@ describe('Labour Act flow', () => {
     expect((await api.put(`/employees/${empId}`, { ...emp, salaryMethod: 'ShopAndOffice', basicSalary: 40_000, payOT: true, epf: true, etf: true })).status).toBe(204);
     expect((await api.get(`/employees/${empId}`)).body.salaryMethod).toBe('WagesBoard');
 
-    // Leave: joined in July 2025 → half of 10 / 5 / 3 days (pro-rata, half-day rounding).
+    // Leave (Shop and Office rules): joined 1 July 2025 → no annual leave that year, casual 1 day per 2 months
+    // (scaled to the profile's 5 days), sick pro-rata; the next year annual leave is the Jul–Sep share (7 of 14).
     const gen = (await api.post('/attendance/leave-entitlements/generate', { year: 2025, employeeId: empId })).body;
-    expect(gen).toMatchObject({ employees: 1, created: 3 });
-    const ents = (await api.get(`/attendance/leave-entitlements?employeeId=${empId}&year=2025`)).body as Array<{ leaveTypeName: string; daysEntitled: number }>;
-    const days = Object.fromEntries(ents.map((x) => [x.leaveTypeName, Number(x.daysEntitled)]));
-    expect(days).toMatchObject({ 'Annual Leave': 5, 'Casual Leave': 2.5, 'Sick Leave': 1.5 });
-    expect((await api.post('/attendance/leave-entitlements/generate', { year: 2025, employeeId: empId })).body).toMatchObject({ created: 0, updated: 3 });
+    expect(gen).toMatchObject({ employees: 1, created: 2 });
+    const daysFor = async (y: number) => Object.fromEntries(
+      ((await api.get(`/attendance/leave-entitlements?employeeId=${empId}&year=${y}`)).body as Array<{ leaveTypeName: string; daysEntitled: number }>)
+        .map((x) => [x.leaveTypeName, Number(x.daysEntitled)]));
+    expect(await daysFor(2025)).toEqual({ 'Casual Leave': 2, 'Sick Leave': 1.5 });
+    expect((await api.post('/attendance/leave-entitlements/generate', { year: 2025, employeeId: empId })).body).toMatchObject({ created: 0, updated: 2 });
+    await api.post('/attendance/leave-entitlements/generate', { year: 2026, employeeId: empId });
+    expect(await daysFor(2026)).toEqual({ 'Annual Leave': 5, 'Casual Leave': 5, 'Sick Leave': 3 });
 
     // Payroll for the company's pay group uses the profile: OT 4 h × (40000 / 200) × 2.
     const payGroupId = (await api.post('/payroll/pay-groups', { name: 'Vitest PG', companyId: company })).body;

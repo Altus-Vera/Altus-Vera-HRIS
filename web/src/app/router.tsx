@@ -12,6 +12,7 @@ const ApprovedNoPayPage          = lazy(() => import('@/features/payroll/compone
 const NoPayAdjustmentsPage       = lazy(() => import('@/features/payroll/components/NoPayAdjustmentsPage').then(m => ({ default: m.NoPayAdjustmentsPage })))
 const LoanPage                   = lazy(() => import('@/features/payroll/components/LoanPage').then(m => ({ default: m.LoanPage })))
 const SalariesPage               = lazy(() => import('@/features/payroll/components/SalariesPage').then(m => ({ default: m.SalariesPage })))
+const GratuityPage               = lazy(() => import('@/features/payroll/components/GratuityPage').then(m => ({ default: m.GratuityPage })))
 const BankTransferFilePage       = lazy(() => import('@/features/payroll/components/BankTransferFilePage').then(m => ({ default: m.BankTransferFilePage })))
 const VariableAllowancesPage     = lazy(() => import('@/features/payroll/components/VariableAllowancesPage').then(m => ({ default: m.VariableAllowancesPage })))
 const VariableDeductionsPage     = lazy(() => import('@/features/payroll/components/VariableDeductionsPage').then(m => ({ default: m.VariableDeductionsPage })))
@@ -241,6 +242,7 @@ export const router = createBrowserRouter([
           { path: 'no-pay-adjustments',  element: <S><NoPayAdjustmentsPage /></S> },
           { path: 'loans',               element: <S><LoanPage /></S> },
           { path: 'salaries',            element: <S><SalariesPage /></S> },
+          { path: 'gratuity',            element: <S><GratuityPage /></S> },
           { path: 'bank-transfer-file',  element: <S><BankTransferFilePage /></S> },
           { path: 'variable-allowances', element: <S><VariableAllowancesPage /></S> },
           { path: 'variable-deductions', element: <S><VariableDeductionsPage /></S> },

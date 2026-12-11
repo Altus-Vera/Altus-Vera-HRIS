@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { lifecycleService as svc } from './lifecycle.service.js';
 import { lifecycleController as c } from './lifecycle.controller.js';
 
 export const lifecycleRoutes = Router()
@@ -19,6 +20,7 @@ export const lifecycleRoutes = Router()
   .delete('/application-types/:typeId/reasons/:id', c.removeTypeReason)
 
   .get('/applications', c.listApplications)
+  .get('/change-fields', (_req, res) => { res.json(svc.changeFields()); })
   .get('/applications/:id', c.getApplication)
   .post('/applications', c.createApplication)
   .put('/applications/:id', c.updateApplication)

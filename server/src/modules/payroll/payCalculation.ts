@@ -80,3 +80,30 @@ export function calculateEarnings(e: PayEmployee, rule: LabourRule, noPayDays: n
 
   return { basicEarnings, noPayDeduction, normalOTHours, holidayOTHours, overtimePay, hourlyRate: round2(hourlyRate) };
 }
+
+/**
+ * Monthly APIT (Advance Personal Income Tax) on employment income, Sri Lanka, effective 1 April 2025:
+ * Rs. 150,000 tax-free per month, then 6 % on the next 83,333.33, 18 %, 24 % and 30 % on the next
+ * 41,666.67 each, and 36 % on the balance (annual: 1.8 M relief; 1 M at 6 %; 500 k each at 18/24/30 %).
+ * Update APIT_SLABS when the Inland Revenue Department changes the rates.
+ */
+export const APIT_MONTHLY_RELIEF = 150_000;
+export const APIT_SLABS: Array<[width: number, rate: number]> = [
+  [1_000_000 / 12, 0.06],
+  [500_000 / 12, 0.18],
+  [500_000 / 12, 0.24],
+  [500_000 / 12, 0.30],
+  [Infinity, 0.36],
+];
+
+export function monthlyAPIT(taxableMonthly: number): number {
+  let rest = Math.max(0, taxableMonthly - APIT_MONTHLY_RELIEF);
+  let tax = 0;
+  for (const [width, rate] of APIT_SLABS) {
+    const part = Math.min(rest, width);
+    tax += part * rate;
+    rest -= part;
+    if (rest <= 0) break;
+  }
+  return round2(tax);
+}

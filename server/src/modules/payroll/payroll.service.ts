@@ -5,7 +5,8 @@ import { fmtDateTime } from '../../lib/format.js';
 import { parse, strQuery } from '../../lib/http.js';
 import { db } from '../../db/knex.js';
 import { loadLabourContext } from '../../lib/labourAct.js';
-import { calculateEarnings } from './payCalculation.js';
+import { deactivateResigned } from '../lifecycle/lifecycleChanges.js';
+import { calculateEarnings, monthlyAPIT } from './payCalculation.js';
 import { payrollRepository as repo } from './payroll.repository.js';
 import { bankTransferFileSchema, processBatchSchema } from './payroll.schemas.js';
 
@@ -16,8 +17,6 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const EPF_EMPLOYEE = 0.08;
 const EPF_EMPLOYER = 0.12;
 const ETF_RATE = 0.03;
-const PAYE_THRESHOLD = 100_000;
-const PAYE_RATE = 0.06;
 
 const periodKey = (v?: string) => (v && /^\d{4}-\d{2}/.test(v) ? Number(v.slice(0, 4)) * 100 + Number(v.slice(5, 7)) : undefined);
 
@@ -52,6 +51,8 @@ export const payrollService = {
   /** Calculates pay for every active employee in scope and stores a processed batch. */
   async processBatch(body: unknown, by: string): Promise<number> {
     const i = parse(processBatchSchema, body);
+    // Resignations whose effective date has passed leave the payroll.
+    await deactivateResigned(db);
     if (await repo.openBatchFor(i.year, i.month)) {
       throw new BusinessRuleError(`A salary batch for ${i.year}-${String(i.month).padStart(2, '0')} already exists.`);
     }
@@ -101,7 +102,8 @@ export const payrollService = {
         const epfEmployee = e.EPF ? round2(epfBase * EPF_EMPLOYEE) : 0;
         const epfEmployer = e.EPF ? round2(epfBase * EPF_EMPLOYER) : 0;
         const etf = e.ETF ? round2(epfBase * ETF_RATE) : 0;
-        const tax = e.Payee && gross > PAYE_THRESHOLD ? round2((gross - PAYE_THRESHOLD) * PAYE_RATE) : 0;
+        // APIT on taxable employment income for the month (gross less no-pay) for employees liable to it.
+        const tax = e.Payee ? monthlyAPIT(gross - noPayDeduction) : 0;
         const loanDeduction = round2(loans.filter((l) => l.EmployeeId === id).reduce((sum, l) => sum + loanInstalment(l as never, i.year, i.month), 0));
         let advanceDeduction = 0;
         for (const a of advances.filter((x) => x.EmployeeId === id)) {

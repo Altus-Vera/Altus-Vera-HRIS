@@ -13,6 +13,7 @@ import {
 } from '../../lib/format.js';
 import { parse } from '../../lib/http.js';
 import { loadLabourContext } from '../../lib/labourAct.js';
+import { checkLeave, earnedLeave } from './leaveRules.js';
 import { live } from '../../db/repository.js';
 import { attendanceRepository as repo, type DateRange } from './attendance.repository.js';
 import * as s from './attendance.schemas.js';
@@ -346,17 +347,16 @@ export const attendanceService = {
       const rule = labour.ruleOfUnit(e.OrgUnitId);
       const joined = e.JoinedDate ? new Date(e.JoinedDate) : null;
       if (!rule || (joined && joined > end)) { skipped++; continue; }
-      const share = rule.proRataFirstYear && joined && joined.getUTCFullYear() === i.year ? (12 - joined.getUTCMonth()) / 12 : 1;
-      const days = (n: number) => Math.round(n * share * 2) / 2;
-      for (const [code, entitled] of [['AL', rule.annualLeaveDays], ['CL', rule.casualLeaveDays], ['SL', rule.sickLeaveDays]] as const) {
+      const earned = earnedLeave({ annual: rule.annualLeaveDays, casual: rule.casualLeaveDays, sick: rule.sickLeaveDays }, joined, i.year, rule.proRataFirstYear);
+      for (const [code, entitled] of [['AL', earned.annual], ['CL', earned.casual], ['SL', earned.sick]] as const) {
         const lt = typeId(code);
         if (!lt || entitled <= 0) continue;
         const existing = await repo.findEntitlement(e.Id, lt, start);
         if (existing) {
-          await repo.update('LeaveEntitlements', 'LeaveEntitlement', existing.Id as number, { DaysEntitled: days(entitled), EndDate: end }, by);
+          await repo.update('LeaveEntitlements', 'LeaveEntitlement', existing.Id as number, { DaysEntitled: entitled, EndDate: end }, by);
           updated++;
         } else {
-          await repo.insert('LeaveEntitlements', { EmployeeId: e.Id, LeaveTypeId: lt, StartDate: start, EndDate: end, DaysEntitled: days(entitled) }, by);
+          await repo.insert('LeaveEntitlements', { EmployeeId: e.Id, LeaveTypeId: lt, StartDate: start, EndDate: end, DaysEntitled: entitled }, by);
           created++;
         }
       }
@@ -376,8 +376,9 @@ export const attendanceService = {
       approvedAt: fmtDate(l.ApprovedAt as Date),
     }));
   },
-  applyLeave(body: unknown, by: string) {
+  async applyLeave(body: unknown, by: string) {
     const i = parse(s.applyLeaveSchema, body);
+    await checkLeave(db, { employeeId: i.employeeId, leaveTypeId: i.leaveTypeId, date: d(i.date) as Date, leaveDays: i.leaveDays });
     return repo.insert('Leaves', {
       EmployeeId: i.employeeId, LeaveTypeId: i.leaveTypeId, Date: d(i.date), LeaveDays: i.leaveDays,
       CoverPersonId: i.coverPersonId ?? null, Reason: i.reason ?? null, Status: LeaveStatus.Pending,
@@ -387,6 +388,8 @@ export const attendanceService = {
     const i = parse(s.applyLeaveSchema.partial({ employeeId: true }), body);
     const leave = await this.getLeave(id);
     if (leave.Status !== LeaveStatus.Pending) throw new BusinessRuleError('Only pending leave applications can be edited.');
+    await checkLeave(db, { employeeId: leave.EmployeeId as number, leaveTypeId: i.leaveTypeId ?? (leave.LeaveTypeId as number),
+      date: i.date ? (d(i.date) as Date) : new Date(leave.Date as Date), leaveDays: i.leaveDays ?? Number(leave.LeaveDays), excludeId: id });
     await repo.update('Leaves', 'Leave', id, {
       LeaveTypeId: i.leaveTypeId, Date: d(i.date), LeaveDays: i.leaveDays, CoverPersonId: i.coverPersonId ?? null, Reason: i.reason ?? null,
     }, by);
@@ -394,6 +397,9 @@ export const attendanceService = {
   async approveLeave(id: number, userId: string, by: string) {
     const leave = await this.getLeave(id);
     if (leave.Status !== LeaveStatus.Pending) throw new BusinessRuleError('Only pending leave applications can be approved.');
+    // Re-check at approval: balance or holidays may have changed since the application.
+    await checkLeave(db, { employeeId: leave.EmployeeId as number, leaveTypeId: leave.LeaveTypeId as number,
+      date: new Date(leave.Date as Date), leaveDays: Number(leave.LeaveDays), excludeId: id });
     await repo.update('Leaves', 'Leave', id, { Status: LeaveStatus.Approved, ApprovedByUserId: userId, ApprovedAt: utcNow() }, by);
   },
   async rejectLeave(id: number, userId: string, body: unknown, by: string) {

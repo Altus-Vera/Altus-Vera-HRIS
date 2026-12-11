@@ -83,7 +83,8 @@ describe('write endpoints of the converted modules', () => {
 
   it('leave apply → approve flow', async () => {
     const [emp] = (await api.get('/employees')).body;
-    const [type] = (await api.get('/attendance/leave-types')).body;
+    // Duty leave is not counted against a yearly balance.
+    const type = (await api.get('/attendance/leave-types')).body.find((t: { code: string }) => t.code === 'DL');
     const created = await api.post('/attendance/leaves', { employeeId: emp.id, leaveTypeId: type.id, date: '2099-01-05', leaveDays: 1, reason: 'Vitest' });
     expect(created.status).toBe(200);
     const id = created.body.id ?? created.body;

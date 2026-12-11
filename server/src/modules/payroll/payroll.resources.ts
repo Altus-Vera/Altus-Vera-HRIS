@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import { leftJoinLive, type Row } from '../../db/repository.js';
 import type { ResourceDef } from '../../lib/crud.js';
 import { kids } from '../../lib/crud.js';
-import { ValidationError } from '../../lib/errors.js';
+import { BusinessRuleError, ValidationError } from '../../lib/errors.js';
 import { fmtDate, parseDateOnly } from '../../lib/format.js';
 import { strQuery } from '../../lib/http.js';
 import { employeeDto, nameOnly, withEmployee } from '../../lib/joins.js';
@@ -35,6 +35,13 @@ const employeeSelect = (q: Knex.QueryBuilder, a: string) => withEmployee(q, a).s
 export const loanTypes: ResourceDef<z.infer<typeof s.nameSchema>> = nameOnly('LoanType', 'LoanTypes', s.nameSchema);
 export const salaryGrades: ResourceDef<z.infer<typeof s.nameSchema>> = nameOnly('SalaryGrade', 'SalaryGrades', s.nameSchema);
 
+/** Pay inputs cannot change once the month's salary batch is approved or frozen. */
+async function assertMonthOpen(db: Knex, year: number, month: number): Promise<void> {
+  const locked = await db('PayrollBatches').where({ Year: year, Month: month, IsDeleted: false }).whereIn('Status', [4, 5]).first('BatchNumber');
+  if (locked) throw new BusinessRuleError(`Payroll for ${year}-${String(month).padStart(2, '0')} is approved (${locked.BatchNumber}); its inputs can no longer change.`);
+}
+const monthOf = (date: string) => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) });
+
 export const advancePayments: ResourceDef<z.infer<typeof s.advancePaymentSchema>> = {
   entity: 'AdvancePayment',
   table: 'AdvancePayments',
@@ -53,6 +60,7 @@ export const approvedOTHours: ResourceDef<z.infer<typeof s.approvedOTHourSchema>
   select: employeeSelect,
   filter: dateRange('Date'),
   orderBy: [['t.Date', 'desc']],
+  beforeWrite: async (i, { db }) => { const m = monthOf(i.date); await assertMonthOpen(db, m.year, m.month); },
   toRow: (i) => ({ EmployeeId: i.employeeId, Date: d(i.date), MaxOTHours: i.maxOTHours }),
   toDto: (r: Row) => ({ id: r.Id, ...employeeDto(r), date: fmtDate(r.Date as Date), maxOTHours: num(r.MaxOTHours) }),
 };
@@ -64,6 +72,7 @@ export const noPayAdjustments: ResourceDef<z.infer<typeof s.noPayAdjustmentSchem
   select: employeeSelect,
   filter: periodRange,
   orderBy: [['t.Year', 'desc'], ['t.Month', 'desc']],
+  beforeWrite: async (i, { db }) => { await assertMonthOpen(db, i.year, i.month); },
   toRow: (i) => ({ EmployeeId: i.employeeId, Year: i.year, Month: i.month, NumberOfDays: i.numberOfDays, Remarks: i.remarks ?? null }),
   toDto: (r: Row) => ({
     id: r.Id, ...employeeDto(r), year: r.Year, month: r.Month, numberOfDays: num(r.NumberOfDays), remarks: r.Remarks,
@@ -127,8 +136,9 @@ const variableEntry = <T extends { employeeId?: number; year: number; month: num
   select: (q, a) => leftJoinLive(employeeSelect(q, a), itemTable, 'it', `${a}.${itemCol}`).select('it.Name as ItemName'),
   filter: periodRange,
   orderBy: [['t.Year', 'desc'], ['t.Month', 'desc'], ['emp.StaffNo', 'asc']],
-  beforeWrite: (i, ctx) => {
+  beforeWrite: async (i, ctx) => {
     if (!ctx.id && !i.employeeId) throw new ValidationError(['employeeId is required.']);
+    await assertMonthOpen(ctx.db, i.year, i.month);
   },
   toRow: (i) => ({
     ...(i.employeeId ? { EmployeeId: i.employeeId } : {}),

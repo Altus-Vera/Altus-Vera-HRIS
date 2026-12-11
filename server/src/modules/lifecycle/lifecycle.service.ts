@@ -1,5 +1,8 @@
 import { LifecycleStatus, lifecycleStatusName } from '../../lib/enums.js';
-import { NotFoundError } from '../../lib/errors.js';
+import { db } from '../../db/knex.js';
+import { BusinessRuleError, NotFoundError, ValidationError } from '../../lib/errors.js';
+import { syncEmployeeActs } from '../../lib/labourAct.js';
+import { applyApproved, CHANGE_FIELDS, prepareChanges } from './lifecycleChanges.js';
 import { fmtDate, fmtDateTime, parseDateOnly, utcNow } from '../../lib/format.js';
 import { parse } from '../../lib/http.js';
 import { lifecycleRepository as repo } from './lifecycle.repository.js';
@@ -45,11 +48,15 @@ export const lifecycleService = {
 
   async addTypeField(typeId: number, body: unknown, by: string) {
     const i = parse(s.typeFieldSchema, body);
+    if (!CHANGE_FIELDS[i.fieldName]) {
+      throw new ValidationError([`'FieldName' must be one of: ${Object.keys(CHANGE_FIELDS).join(', ')}.`]);
+    }
     if (!(await repo.find('LifecycleApplicationTypes', typeId))) throw new NotFoundError('LifecycleApplicationType', typeId);
     return repo.insert('LifecycleApplicationTypeFields', { TypeId: typeId, FieldName: i.fieldName, IsMandatory: i.isMandatory }, by);
   },
   updateTypeField(id: number, body: unknown, by: string) {
     const i = parse(s.typeFieldSchema, body);
+    if (!CHANGE_FIELDS[i.fieldName]) throw new ValidationError([`'FieldName' must be one of: ${Object.keys(CHANGE_FIELDS).join(', ')}.`]);
     return repo.update('LifecycleApplicationTypeFields', 'LifecycleApplicationTypeField', id, { FieldName: i.fieldName, IsMandatory: i.isMandatory }, by);
   },
   removeTypeField: (id: number, by: string) => repo.remove('LifecycleApplicationTypeFields', 'LifecycleApplicationTypeField', id, by),
@@ -79,37 +86,76 @@ export const lifecycleService = {
       changes: changes.map((c) => ({ id: c.Id, fieldName: c.FieldName, oldValue: c.OldValue, newValue: c.NewValue })),
     };
   },
-  createApplication(body: unknown, by: string) {
+  /** Fields an application can change, for the application form. */
+  changeFields: () => Object.entries(CHANGE_FIELDS).map(([key, f]) => ({ key, label: f.label })),
+
+  async createApplication(body: unknown, by: string) {
     const i = parse(s.applicationSchema, body);
-    return repo.insert('LifecycleApplications', {
+    if (i.effectiveDate < i.date) throw new ValidationError(["'EffectiveDate' must be on or after the application date."]);
+    const changes = await prepareChanges(db, i.employeeId, i.changes ?? []);
+    const pending = await db('LifecycleApplications').where({ EmployeeId: i.employeeId, TypeId: i.typeId, Status: LifecycleStatus.Pending, IsDeleted: false }).first('Id');
+    if (pending) throw new BusinessRuleError('This employee already has a pending application of this type.');
+    const id = await repo.insert('LifecycleApplications', {
       EmployeeId: i.employeeId, TypeId: i.typeId, ReasonId: i.reasonId, Date: parseDateOnly(i.date),
       EffectiveDate: parseDateOnly(i.effectiveDate), Notes: i.notes ?? null, Status: LifecycleStatus.Pending,
     }, by);
+    for (const c of changes) await repo.insert('LifecycleApplicationChanges', { ApplicationId: id, ...c }, by);
+    return id;
   },
-  updateApplication(id: number, body: unknown, by: string) {
+  async updateApplication(id: number, body: unknown, by: string) {
     const i = parse(s.updateApplicationSchema, body);
-    return repo.update('LifecycleApplications', 'LifecycleApplication', id, {
+    const app = await this.pendingApplication(id, 'edited');
+    if (i.effectiveDate < i.date) throw new ValidationError(["'EffectiveDate' must be on or after the application date."]);
+    await repo.update('LifecycleApplications', 'LifecycleApplication', id, {
       TypeId: i.typeId, ReasonId: i.reasonId, Date: parseDateOnly(i.date), EffectiveDate: parseDateOnly(i.effectiveDate), Notes: i.notes ?? null,
     }, by);
+    if (i.changes) {
+      const rows = await prepareChanges(db, app.EmployeeId as number, i.changes);
+      await db('LifecycleApplicationChanges').where({ ApplicationId: id }).update({ IsDeleted: true, UpdatedAt: new Date(), UpdatedBy: by });
+      for (const c of rows) await repo.insert('LifecycleApplicationChanges', { ApplicationId: id, ...c }, by);
+    }
   },
-  removeApplication: (id: number, by: string) => repo.remove('LifecycleApplications', 'LifecycleApplication', id, by),
-  approveApplication(id: number, body: unknown, by: string) {
+  async removeApplication(id: number, by: string) {
+    await this.pendingApplication(id, 'deleted');
+    await repo.remove('LifecycleApplications', 'LifecycleApplication', id, by);
+  },
+  async pendingApplication(id: number, action: string) {
+    const app = await repo.find('LifecycleApplications', id);
+    if (!app) throw new NotFoundError('LifecycleApplication', id);
+    if (app.Status !== LifecycleStatus.Pending) throw new BusinessRuleError(`Only pending applications can be ${action}.`);
+    return app;
+  },
+  /** Approval applies the application to the employee (see lifecycleChanges.applyApproved). */
+  async approveApplication(id: number, body: unknown, by: string) {
     const i = parse(s.approveSchema, body);
-    return repo.update('LifecycleApplications', 'LifecycleApplication', id, {
-      Status: LifecycleStatus.Approved, ApprovedBy: i.approvedBy || by, ApprovedAt: utcNow(),
-    }, by);
+    const app = await this.pendingApplication(id, 'approved');
+    const [type, changes, fields] = await Promise.all([
+      repo.find('LifecycleApplicationTypes', app.TypeId as number),
+      repo.changes(id),
+      repo.typeFields(app.TypeId as number),
+    ]);
+    await db.transaction(async (trx) => {
+      await applyApproved(trx, { EmployeeId: app.EmployeeId as number, EffectiveDate: app.EffectiveDate as Date }, String(type?.Name ?? ''),
+        changes.map((c) => ({ FieldName: c.FieldName as string, NewValue: c.NewValue as string | null })),
+        fields.filter((f) => f.IsMandatory).map((f) => f.FieldName as string), by);
+      await trx('LifecycleApplications').where({ Id: id }).update({
+        Status: LifecycleStatus.Approved, ApprovedBy: i.approvedBy || by, ApprovedAt: utcNow(), UpdatedAt: new Date(), UpdatedBy: by,
+      });
+    });
+    await syncEmployeeActs(db, [app.EmployeeId as number]);
   },
-  rejectApplication(id: number, body: unknown, by: string) {
+  async rejectApplication(id: number, body: unknown, by: string) {
     const i = parse(s.rejectSchema, body);
-    return repo.update('LifecycleApplications', 'LifecycleApplication', id, { Status: LifecycleStatus.Rejected, RejectionReason: i.rejectionReason }, by);
+    await this.pendingApplication(id, 'rejected');
+    await repo.update('LifecycleApplications', 'LifecycleApplication', id, { Status: LifecycleStatus.Rejected, RejectionReason: i.rejectionReason }, by);
   },
 
   // Changes
-  addChange(applicationId: number, body: unknown, by: string) {
+  async addChange(applicationId: number, body: unknown, by: string) {
     const i = parse(s.changeSchema, body);
-    return repo.insert('LifecycleApplicationChanges', {
-      ApplicationId: applicationId, FieldName: i.fieldName, OldValue: i.oldValue ?? null, NewValue: i.newValue ?? null,
-    }, by);
+    const app = await this.pendingApplication(applicationId, 'changed');
+    const [row] = await prepareChanges(db, app.EmployeeId as number, [{ fieldName: i.fieldName, newValue: i.newValue ?? '' }]);
+    return repo.insert('LifecycleApplicationChanges', { ApplicationId: applicationId, ...row }, by);
   },
   updateChange(id: number, body: unknown, by: string) {
     const i = parse(s.changeSchema, body);

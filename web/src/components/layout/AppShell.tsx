@@ -120,6 +120,7 @@ const NAV: NavItem[] = [
       { type: 'link', to: '/payroll/no-pay-adjustments', label: 'No Pay Adjustments' },
       { type: 'link', to: '/payroll/loans',              label: 'Loan' },
       { type: 'link', to: '/payroll/salaries',           label: 'Salaries' },
+      { type: 'link', to: '/payroll/gratuity',           label: 'Gratuity' },
       { type: 'link', to: '/payroll/bank-transfer-file', label: 'Bank Transfer File' },
       {
         type: 'subgroup', label: 'Configuration',
