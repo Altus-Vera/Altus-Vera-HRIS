@@ -64,7 +64,8 @@ describe('payroll', () => {
     expect((await api.post(`/payroll/salary-batches/${id}/approve`)).status).toBe(204);
     expect((await api.post(`/payroll/salary-batches/${id}/freeze`)).status).toBe(204);
     const batch = (await api.get('/payroll/salary-batches?from=2099-03-01&to=2099-03-31')).body[0];
-    expect(batch).toMatchObject({ id, batchNo: 'PB-2099-03', status: 'Frozen' });
+    expect(batch).toMatchObject({ id, company: 'All', status: 'Frozen' });
+    expect(batch.batchNo).toMatch(/^PB-2099-03-/);
     const file = await api.post('/payroll/bank-transfer/generate', { year: 2099, month: 3, transferType: 'SLIPS', batchIds: [id] });
     expect(file.status).toBe(200);
     expect(file.text.split('\r\n')[0]).toBe('Staff No,Name,Bank,Branch,Account No,Amount');

@@ -4,6 +4,7 @@ import { db } from '../../db/knex.js';
 import { BusinessRuleError, ValidationError } from '../../lib/errors.js';
 import { gratuityReport } from './gratuity.js';
 import { proposeOT } from './otCalculation.js';
+import { assertMonthOpen } from './payroll.resources.js';
 
 const approveOTSchema = z.object({
   items: z.array(z.object({
@@ -47,8 +48,7 @@ export const payrollRoutes = Router()
     let created = 0;
     for (const it of items) {
       const m = { year: Number(it.date.slice(0, 4)), month: Number(it.date.slice(5, 7)) };
-      const locked = await db('PayrollBatches').where({ Year: m.year, Month: m.month, IsDeleted: false }).whereIn('Status', [4, 5]).first('Id');
-      if (locked) throw new BusinessRuleError(`Payroll for ${it.date.slice(0, 7)} is already approved.`);
+      await assertMonthOpen(db, it.employeeId, m.year, m.month);
       const exists = await db('ApprovedOTHours').where({ EmployeeId: it.employeeId, Date: it.date, IsDeleted: false }).first('Id');
       if (exists) continue;
       await db('ApprovedOTHours').insert({ EmployeeId: it.employeeId, Date: it.date, MaxOTHours: it.otHours, CreatedAt: new Date(), CreatedBy: by, IsDeleted: false });

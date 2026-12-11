@@ -1,17 +1,27 @@
 import type { Knex } from 'knex';
 import { db, type Db } from '../../db/knex.js';
-import { insertRow, insertRows, live, type Row } from '../../db/repository.js';
+import { insertRow, insertRows, leftJoinLive, live, type Row } from '../../db/repository.js';
 
 export const payrollRepository = {
-  batches(f: { fromKey?: number; toKey?: number }): Promise<Row[]> {
-    const q = live(db, 'PayrollBatches', 'pb');
+  batches(f: { fromKey?: number; toKey?: number; companyId?: number; payGroupId?: number }): Promise<Row[]> {
+    const q = leftJoinLive(leftJoinLive(live(db, 'PayrollBatches', 'pb'), 'OrgUnits', 'c', 'pb.CompanyId'), 'PayGroups', 'g', 'pb.PayGroupId');
+    if (f.companyId) q.where('pb.CompanyId', f.companyId);
+    if (f.payGroupId) q.where('pb.PayGroupId', f.payGroupId);
     if (f.fromKey) q.whereRaw('(pb.[Year] * 100 + pb.[Month]) >= ?', [f.fromKey]);
     if (f.toKey) q.whereRaw('(pb.[Year] * 100 + pb.[Month]) <= ?', [f.toKey]);
-    return q.select('pb.*').orderBy([{ column: 'pb.Year', order: 'desc' }, { column: 'pb.Month', order: 'desc' }, { column: 'pb.Id', order: 'desc' }]);
+    return q.select('pb.*', 'c.Name as CompanyName', 'g.Name as PayGroupName').orderBy([{ column: 'pb.Year', order: 'desc' }, { column: 'pb.Month', order: 'desc' }, { column: 'pb.Id', order: 'desc' }]);
   },
   batch: (id: number) => live(db, 'PayrollBatches').where('Id', id).first() as Promise<Row | undefined>,
-  openBatchFor: (year: number, month: number) =>
-    live(db, 'PayrollBatches').where({ Year: year, Month: month }).whereNot('Status', 6).first() as Promise<Row | undefined>,
+  /** Employees (of those given) already paid in a non-cancelled batch for the month. */
+  paidInMonth: async (year: number, month: number, employeeIds: number[]): Promise<Array<{ EmployeeId: number; BatchNumber: string }>> => {
+    const out: Array<{ EmployeeId: number; BatchNumber: string }> = [];
+    for (let k = 0; k < employeeIds.length; k += 1000) {
+      out.push(...(await live(db, 'PayrollEntries', 'pe').join('PayrollBatches as pb', 'pb.Id', 'pe.PayrollBatchId')
+        .where({ 'pb.Year': year, 'pb.Month': month, 'pb.IsDeleted': false }).whereNot('pb.Status', 6)
+        .whereIn('pe.EmployeeId', employeeIds.slice(k, k + 1000)).select('pe.EmployeeId', 'pb.BatchNumber')));
+    }
+    return out;
+  },
   setStatus: (id: number, status: number, by: string) =>
     db('PayrollBatches').where({ Id: id }).update({ Status: status, UpdatedAt: new Date(), UpdatedBy: by }),
 
@@ -29,6 +39,7 @@ export const payrollRepository = {
     for (let i = 0; i < out.length; i++) for (const u of units) if (u.ParentOrgUnitId === out[i]) out.push(u.Id);
     return out;
   },
+  orgUnit: (id: number) => live(db, 'OrgUnits').where('Id', id).first() as Promise<Row | undefined>,
   payGroup: (id: number) => live(db, 'PayGroups').where('Id', id).first() as Promise<Row | undefined>,
 
   sumByEmployee: async (table: string, year: number, month: number): Promise<Map<number, number>> => {

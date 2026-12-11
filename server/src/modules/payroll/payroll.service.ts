@@ -40,10 +40,13 @@ export function loanInstalment(
 
 export const payrollService = {
   async listBatches(req: Request) {
-    const rows = await repo.batches({ fromKey: periodKey(strQuery(req, 'from')), toKey: periodKey(strQuery(req, 'to')) });
+    const num = (k: string) => { const v = Number(strQuery(req, k)); return Number.isInteger(v) && v > 0 ? v : undefined; };
+    const rows = await repo.batches({
+      fromKey: periodKey(strQuery(req, 'from')), toKey: periodKey(strQuery(req, 'to')), companyId: num('companyId'), payGroupId: num('payGroupId'),
+    });
     return rows.map((r) => ({
       id: r.Id, batchNo: r.BatchNumber, processedDate: fmtDateTime((r.ProcessedAt ?? r.CreatedAt) as Date), processedBy: r.ProcessedByUserId ?? r.CreatedBy,
-      year: r.Year, month: r.Month, company: 'All', department: null, subDepartment: null, payGroup: null, employee: null,
+      year: r.Year, month: r.Month, company: r.CompanyName ?? 'All', department: null, subDepartment: null, payGroup: r.PayGroupName ?? null, employee: null,
       status: STATUS_NAMES[r.Status as number] ?? String(r.Status),
     }));
   },
@@ -53,13 +56,15 @@ export const payrollService = {
     const i = parse(processBatchSchema, body);
     // Resignations whose effective date has passed leave the payroll.
     await deactivateResigned(db);
-    if (await repo.openBatchFor(i.year, i.month)) {
-      throw new BusinessRuleError(`A salary batch for ${i.year}-${String(i.month).padStart(2, '0')} already exists.`);
-    }
     let companyId = i.companyId ?? undefined;
+    if (companyId) {
+      const unit = await repo.orgUnit(companyId);
+      if (!unit?.IsCompany) throw new BusinessRuleError('The selected org unit is not a company.');
+    }
     if (i.payGroupId) {
       const pg = await repo.payGroup(i.payGroupId);
       if (!pg) throw new NotFoundError('PayGroup', i.payGroupId);
+      if (companyId && pg.CompanyId !== companyId) throw new BusinessRuleError('The pay group belongs to another company.');
       companyId = pg.CompanyId as number;
     }
     const scope = companyId ? await repo.orgUnitSubtree(companyId) : undefined;
@@ -77,6 +82,13 @@ export const payrollService = {
       loadLabourContext(db),
     ]);
     if (!emps.length) throw new BusinessRuleError('There are no active employees in the selected scope.');
+    // Batches may be run per company or pay group, but an employee is paid only once a month.
+    const period = `${i.year}-${String(i.month).padStart(2, '0')}`;
+    const paid = await repo.paidInMonth(i.year, i.month, emps.map((e) => e.Id as number));
+    if (paid.length) {
+      const batches = [...new Set(paid.map((p) => p.BatchNumber))].join(', ');
+      throw new BusinessRuleError(`${paid.length} employee(s) in this scope are already in the ${period} payroll (${batches}). Cancel that batch or choose another company or pay group.`);
+    }
     const advances = await repo.openAdvances(periodLast);
 
     return repo.transaction(async (trx) => {
@@ -125,7 +137,8 @@ export const payrollService = {
         });
       }
       const batchId = await repo.createBatch(trx, {
-        BatchNumber: `PB-${i.year}-${String(i.month).padStart(2, '0')}`, Year: i.year, Month: i.month, Status: PayrollStatus.Processed,
+        BatchNumber: `PB-${period}${companyId ? `-C${companyId}` : ''}${i.payGroupId ? `-G${i.payGroupId}` : ''}-${Date.now().toString(36).toUpperCase()}`,
+        CompanyId: companyId ?? null, PayGroupId: i.payGroupId ?? null, Year: i.year, Month: i.month, Status: PayrollStatus.Processed,
         ProcessedAt: new Date(), ProcessedByUserId: by, TotalGross: round2(totalGross), TotalDeductions: round2(totalDeductions), TotalNet: round2(totalNet),
       }, by);
       await repo.insertEntries(trx, entries.map((x) => ({ ...x, PayrollBatchId: batchId })), by);

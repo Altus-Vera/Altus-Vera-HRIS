@@ -54,10 +54,50 @@ describe('OT from attendance and payroll month lock', () => {
     const [batchId] = await db('PayrollBatches').insert({
       BatchNumber: 'PB-2097-03-T', Year: 2097, Month: 3, Status: 4, TotalGross: 0, TotalDeductions: 0, TotalNet: 0, CreatedAt: now, CreatedBy: 'vitest', IsDeleted: false,
     }).returning('Id');
+    const bid = (batchId as { Id: number }).Id ?? (batchId as unknown as number);
+    // The lock is per employee: it applies once the employee is in an approved batch.
+    await db('PayrollEntries').insert({
+      PayrollBatchId: bid, EmployeeId: empId, BasicSalary: 0, TotalAllowances: 0, GrossSalary: 0, TotalDeductions: 0, NetSalary: 0,
+      EPFEmployee: 0, EPFEmployer: 0, ETF: 0, IncomeTax: 0, OvertimePay: 0, NoPayDeduction: 0, LoanDeduction: 0, AdvanceDeduction: 0,
+      CreatedAt: now, CreatedBy: 'vitest', IsDeleted: false,
+    });
     const res = await api.post('/payroll/no-pay-adjustments', { employeeId: empId, year: 2097, month: 3, numberOfDays: 1 });
     expect(res.status).toBe(422);
     expect(res.body.errors.join(' ')).toMatch(/approved/);
-    await db('PayrollBatches').where({ Id: (batchId as { Id: number }).Id ?? batchId }).delete();
+    await db('PayrollEntries').where({ PayrollBatchId: bid }).delete();
+    await db('PayrollBatches').where({ Id: bid }).delete();
     await db('ApprovedOTHours').where({ EmployeeId: empId }).delete();
+  });
+});
+
+describe('payroll per company', () => {
+  it('processes companies separately and never pays an employee twice in a month', async () => {
+    const company = (await api.post('/organization/org-units', { name: 'Vitest Pay Co', abbreviation: 'VPC', isCompany: true, labourAct: 'ShopAndOffice' })).body as number;
+    const empId = (await api.post('/employees', {
+      staffNo: 40000 + Math.floor(Math.random() * 9000), fullName: 'Vitest Pay', nameWithInitials: 'V. Pay', callingTitle: 'Mr',
+      callingName: 'Pay', dateOfBirth: '1990-01-01', gender: 'Male', workEmail: 'pay@example.com', joinedDate: '2020-01-01', orgUnitId: company, basis: 'Permanent',
+    })).body as number;
+
+    const res = await api.post('/payroll/salary-batches/process', { year: 2096, month: 5, companyId: company });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const id = res.body as number;
+    const entries = await db('PayrollEntries').where({ PayrollBatchId: id }).select('EmployeeId');
+    expect(entries.map((e: { EmployeeId: number }) => e.EmployeeId)).toEqual([empId]);
+
+    // Same company again, or every company, overlaps the batch just made.
+    expect((await api.post('/payroll/salary-batches/process', { year: 2096, month: 5, companyId: company })).status).toBe(422);
+    const all = await api.post('/payroll/salary-batches/process', { year: 2096, month: 5 });
+    expect(all.status).toBe(422);
+    expect(all.body.errors.join(' ')).toMatch(/already in the 2096-05 payroll/);
+
+    const listed = (await api.get(`/payroll/salary-batches?from=2096-05-01&to=2096-05-31&companyId=${company}`)).body;
+    expect(listed).toEqual([expect.objectContaining({ id, company: 'Vitest Pay Co' })]);
+
+    // A unit that is not a company is refused.
+    const dept = (await api.post('/organization/org-units', { name: 'Vitest Pay Dept', abbreviation: 'VPD', parentOrgUnitId: company })).body as number;
+    expect((await api.post('/payroll/salary-batches/process', { year: 2096, month: 6, companyId: dept })).status).toBe(422);
+
+    await db('PayrollEntries').where({ PayrollBatchId: id }).delete();
+    await db('PayrollBatches').where({ Id: id }).delete();
   });
 });
