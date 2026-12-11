@@ -2,35 +2,24 @@ import { useState, useEffect } from 'react'
 
 type Theme = 'dark' | 'light'
 
+/** Light unless this browser has an explicit dark choice. Older visits stored dark automatically. */
+function storedTheme(): Theme {
+  try {
+    if (localStorage.getItem('theme-explicit') === '1' && localStorage.getItem('theme') === 'dark') return 'dark'
+  } catch { /* ignore */ }
+  return 'light'
+}
+
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [theme, setThemeState] = useState<Theme>(storedTheme)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
     try {
-      return (localStorage.getItem('theme') as Theme) ?? 'dark'
-    } catch {
-      return 'dark'
-    }
-  })
-
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
-    try { localStorage.setItem('theme', theme) } catch { /* ignore */ }
+      localStorage.setItem('theme', theme)
+      localStorage.setItem('theme-explicit', '1')
+    } catch { /* ignore */ }
   }, [theme])
-
-  // Apply saved theme on first mount before paint
-  useEffect(() => {
-    const saved = (() => { try { return localStorage.getItem('theme') } catch { return null } })()
-    if (saved === 'light') {
-      document.documentElement.classList.remove('dark')
-      setThemeState('light')
-    } else {
-      document.documentElement.classList.add('dark')
-    }
-  }, [])
 
   const toggleTheme = () => setThemeState(t => (t === 'dark' ? 'light' : 'dark'))
 
