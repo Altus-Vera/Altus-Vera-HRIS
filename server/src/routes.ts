@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from './middleware/auth.js';
+import { authenticate, requireRoles, staffPolicy } from './middleware/auth.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
 import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { attendanceRoutes } from './modules/attendance/attendance.routes.js';
@@ -15,10 +15,16 @@ import { payrollRoutes } from './modules/payroll/payroll.routes.js';
 import { performanceRoutes } from './modules/performance/performance.routes.js';
 import { trainingRoutes } from './modules/training/training.routes.js';
 
-/** Routes under /api/v1. Everything except sign-in requires a valid bearer token. */
+const hrOnly = requireRoles('Admin', 'HR');
+
+/**
+ * Routes under /api/v1. Everything except sign-in requires a valid bearer token and passes the
+ * staff policy; salary data and bulk import/export are limited to Admin and HR.
+ */
 export const apiRouter = Router()
   .use('/auth', authRoutes)
   .use(authenticate)
+  .use(staffPolicy)
   .use('/employees', employeesRoutes)
   .use('/lookups', lookupsRoutes)
   .use('/organization', organizationRoutes)
@@ -26,8 +32,8 @@ export const apiRouter = Router()
   .use('/lifecycle', lifecycleRoutes)
   .use('/dashboard', dashboardRoutes)
   .use('/analytics', analyticsRoutes)
-  .use('/data-center', dataCenterRoutes)
-  .use('/payroll', payrollRoutes)
+  .use('/data-center', hrOnly, dataCenterRoutes)
+  .use('/payroll', hrOnly, payrollRoutes)
   .use('/performance', performanceRoutes)
   .use('/training', trainingRoutes)
   .use('/expenses', expensesRoutes)

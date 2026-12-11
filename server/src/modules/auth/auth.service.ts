@@ -1,12 +1,13 @@
 import { UnauthorizedError } from '../../lib/errors.js';
 import { signToken } from '../../lib/jwt.js';
 import { logger } from '../../lib/logger.js';
-import { hashPassword, isLegacyHash, verifyPassword } from '../../lib/password.js';
+import { hashPassword, isLegacyHash, stampDigest, verifyPassword } from '../../lib/password.js';
 import { authRepository } from './auth.repository.js';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
 const INVALID = 'Invalid username or password.';
+const dummyHash = hashPassword('timing-equaliser-not-a-real-password');
 
 export interface AuthResult {
   token: string;
@@ -18,7 +19,11 @@ export interface AuthResult {
 export const authService = {
   async login(username: string, password: string): Promise<AuthResult> {
     const user = await authRepository.findByUsername(username);
-    if (!user) throw new UnauthorizedError(INVALID);
+    if (!user) {
+      // Spend the same time as a real check so response timing does not reveal valid usernames.
+      await verifyPassword(await dummyHash, password);
+      throw new UnauthorizedError(INVALID);
+    }
 
     if (user.LockoutEnd && new Date(user.LockoutEnd) > new Date()) {
       logger.warn({ userId: user.Id }, 'Login attempt on locked-out account');
@@ -50,7 +55,7 @@ export const authService = {
 
     const roles = await authRepository.rolesOf(user.Id);
     const email = user.Email ?? '';
-    const token = signToken({ id: user.Id, username: user.UserName, email, roles });
+    const token = signToken({ id: user.Id, username: user.UserName, email, roles, stamp: stampDigest(user.SecurityStamp) });
     return { token, username: user.UserName, email, roles };
   },
 };

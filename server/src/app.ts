@@ -1,10 +1,12 @@
 import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
+import { authenticate, staffPolicy } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { apiRouter } from './routes.js';
 
@@ -37,9 +39,24 @@ export function createApp(): Express {
     res.json({ status: 'ok' });
   });
 
-  // Employee attachments. Served as downloads so uploaded HTML/SVG can never run in the app's origin.
+  // Per-IP ceiling for the whole API, on top of the stricter sign-in limit.
+  app.use(
+    ['/api', '/uploads'],
+    rateLimit({
+      windowMs: 60_000,
+      limit: env.API_RATE_LIMIT,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      message: { title: 'Too many requests', status: 429, errors: ['Too many requests. Try again shortly.'] },
+    }),
+  );
+
+  // Employee attachments: signed-in staff only, always served as downloads so uploaded
+  // HTML/SVG can never run in the app's origin.
   app.use(
     '/uploads',
+    authenticate,
+    staffPolicy,
     express.static(path.resolve(env.UPLOAD_DIR), {
       dotfiles: 'deny',
       index: false,

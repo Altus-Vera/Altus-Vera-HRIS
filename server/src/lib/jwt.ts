@@ -7,6 +7,8 @@ export interface AuthUser {
   username: string;
   email: string;
   roles: string[];
+  /** Hash of the account's security stamp; a changed stamp invalidates issued tokens. */
+  stamp?: string;
 }
 
 interface Claims {
@@ -14,10 +16,11 @@ interface Claims {
   unique_name: string;
   email: string;
   role: string[];
+  sst?: string;
 }
 
 export function signToken(user: AuthUser): string {
-  const claims: Claims = { sub: user.id, unique_name: user.username, email: user.email, role: user.roles };
+  const claims: Claims = { sub: user.id, unique_name: user.username, email: user.email, role: user.roles, sst: user.stamp };
   return jwt.sign(claims, env.JWT_SECRET, {
     algorithm: 'HS256',
     issuer: env.JWT_ISSUER,
@@ -35,5 +38,5 @@ export function verifyToken(token: string): AuthUser {
   }) as Partial<Claims>;
   if (!payload.sub) throw new Error('Token has no subject');
   const roles = Array.isArray(payload.role) ? payload.role : payload.role ? [payload.role] : [];
-  return { id: payload.sub, username: payload.unique_name ?? '', email: payload.email ?? '', roles };
+  return { id: payload.sub, username: payload.unique_name ?? '', email: payload.email ?? '', roles, stamp: payload.sst };
 }

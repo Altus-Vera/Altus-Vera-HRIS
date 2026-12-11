@@ -1185,8 +1185,7 @@ function AssetsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
 
 // Attachments
 
-// Files are served by the API under /uploads (proxied by Vite in development).
-const API_BASE = import.meta.env.VITE_API_ORIGIN ?? ''
+// Files are served by the API under /uploads (signed-in only; proxied by Vite in development).
 
 function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) {
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -1228,9 +1227,10 @@ function AttachmentsSection({ employeeId, qc }: { employeeId: number; qc: QC }) 
               <SubCell label="Name" value={r.name} />
               <SubCell label="Description" value={r.description} />
               <SubCell label="File" value={
-                <a href={`${API_BASE}${r.filePath}`} target="_blank" rel="noreferrer" className="text-primary underline text-xs truncate block">
+                <button type="button" onClick={() => employeeApi.downloadAttachment(r.filePath, r.filePath.split('/').pop() ?? r.name)}
+                  className="text-primary underline text-xs truncate block">
                   Download
-                </a>
+                </button>
               } />
             </SubTableRow>
           )

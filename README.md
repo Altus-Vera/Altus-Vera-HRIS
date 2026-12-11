@@ -54,7 +54,14 @@ Never commit `server/.env`. In production set `NODE_ENV=production`, a long rand
 - Passwords are hashed with Argon2id. Hashes created by the previous ASP.NET Identity backend still
   verify and are upgraded to Argon2id at the next successful sign-in.
 - JWT bearer authentication; accounts lock for 15 minutes after 5 failed sign-ins and sign-in is rate-limited per IP.
-- Helmet security headers, a CORS allow-list, request validation with zod and parameterised SQL only.
+  Unknown usernames take as long to reject as wrong passwords, so timing does not reveal accounts.
+- Every request re-checks the account (cached for 30 seconds): deactivating, locking or deleting a user, or changing
+  their password or role, invalidates tokens already issued. Roles are read from the database, not the token.
+- Role policy: Admin and HR manage data; Managers can read and approve/reject; other roles (e.g. Employee) get 403.
+  Payroll and data import/export are limited to Admin and HR, administration to Admin.
+- Employee attachments under `/uploads` require sign-in and are always served as downloads.
+- Helmet security headers, a CORS allow-list, a per-IP API rate limit (`API_RATE_LIMIT`), request validation with zod
+  and parameterised SQL only.
 - Structured JSON logs (pino); passwords and tokens are never logged.
 
 ## Deploying on Linux
@@ -137,6 +144,12 @@ server {
     location /        { try_files $uri /index.html; }
 
     client_max_body_size 25m;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 }
 ```
 

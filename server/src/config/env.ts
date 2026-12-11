@@ -28,6 +28,7 @@ const schema = z.object({
   JWT_AUDIENCE: z.string().default('AltuVera.HRIS.Client'),
   JWT_EXPIRY_MINUTES: z.coerce.number().int().positive().default(480),
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  API_RATE_LIMIT: z.coerce.number().int().positive().default(600),
 
   UPLOAD_DIR: z.string().default('./uploads'),
   /** Initial administrator created by `npm run seed` when no admin account exists. */

@@ -1,4 +1,4 @@
-import { pbkdf2Sync, timingSafeEqual } from 'node:crypto';
+import { createHash, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 
 /**
@@ -46,3 +46,7 @@ function verifyAspNetIdentityV3(stored: string, password: string): boolean {
   const actual = pbkdf2Sync(password, salt, iterations, expected.length, digest);
   return timingSafeEqual(actual, expected);
 }
+
+/** Short digest of an account's security stamp, carried in tokens instead of the stamp itself. */
+export const stampDigest = (stamp: string | null | undefined): string =>
+  createHash('sha256').update(stamp ?? '').digest('base64url').slice(0, 16);

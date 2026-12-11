@@ -1,10 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import { insertRow, updateRow } from '../../db/repository.js';
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import { fmtDateTime } from '../../lib/format.js';
 import { parse } from '../../lib/http.js';
+import { forgetSessions } from '../../middleware/auth.js';
 import { hashPassword } from '../../lib/password.js';
 import { ADMIN_LOCK_UNTIL, adminRepository as repo } from './admin.repository.js';
 import { reprocessSchema, roleSchema, userSchema, type UserInput } from './admin.schemas.js';
+
+const newStamp = (): string => randomUUID().replace(/-/g, '').toUpperCase();
 
 const isLocked = (lockoutEnd: unknown) => !!lockoutEnd && new Date(lockoutEnd as Date) > new Date();
 
@@ -59,11 +63,14 @@ export const adminService = {
       await repo.updateUser(trx, userId, {
         UserName: i.username, NormalizedUserName: i.username.toUpperCase(), Email: i.email ?? null, NormalizedEmail: i.email?.toUpperCase() ?? null,
         PhoneNumber: i.mobileNo ?? null, LockoutEnd: i.isLocked ? ADMIN_LOCK_UNTIL : null, AccessFailedCount: 0,
+        // New stamp signs the user out everywhere after any account change.
+        SecurityStamp: newStamp(),
         ...(hash ? { PasswordHash: hash } : {}),
       });
       await repo.setUserRole(trx, userId, aspNetRoleId);
       await repo.updateProfile(trx, id, profileRow(i), by);
     });
+    forgetSessions();
   },
 
   /** Removes the profile and locks the sign-in; the identity row is kept for audit history. */
@@ -75,9 +82,10 @@ export const adminService = {
       throw new BusinessRuleError('You cannot delete your own account.');
     }
     await repo.transaction(async (trx) => {
-      await repo.updateUser(trx, profile.AspNetUserId as string, { LockoutEnd: ADMIN_LOCK_UNTIL });
+      await repo.updateUser(trx, profile.AspNetUserId as string, { LockoutEnd: ADMIN_LOCK_UNTIL, SecurityStamp: newStamp() });
       await repo.updateProfile(trx, id, { IsDeleted: true, IsActive: false }, by);
     });
+    forgetSessions();
   },
 
   async listRoles() {
