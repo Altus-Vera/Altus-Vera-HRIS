@@ -26,7 +26,7 @@ export const leftJoinLive = (
   right = `${alias}.Id`,
 ): Knex.QueryBuilder =>
   q.leftJoin(`${table} as ${alias}`, function () {
-    this.on(left, '=', right).andOn(`${alias}.IsDeleted`, '=', 0 as never);
+    this.on(left, '=', right).andOnVal(`${alias}.IsDeleted`, '=', false);
   });
 
 export async function insertRow(db: Db, table: string, data: Row, by: string): Promise<number> {
@@ -40,7 +40,7 @@ export async function insertRows(db: Db, table: string, rows: Row[], by: string,
   if (!rows.length) return;
   const now = utcNow();
   const stamped = rows.map((r) => ({ ...r, CreatedAt: now, CreatedBy: by, IsDeleted: false }));
-  // SQL Server allows at most 2100 parameters per statement.
+  // Keeps each statement well under the driver's parameter limit.
   const cols = Object.keys(stamped[0]).length;
   const size = Math.max(1, Math.min(chunk, Math.floor(2000 / cols)));
   for (let i = 0; i < stamped.length; i += size) await db(table).insert(stamped.slice(i, i + size));

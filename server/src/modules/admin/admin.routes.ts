@@ -1,13 +1,12 @@
 import { Router } from 'express';
 import { resourceRouter } from '../../lib/crud.js';
 import { intParam, strQuery } from '../../lib/http.js';
-import { actor, requireRoles } from '../../middleware/auth.js';
+import { actor } from '../../middleware/auth.js';
 import * as r from './admin.resources.js';
 import { adminService as svc } from './admin.service.js';
 
 /** Administration is restricted to the Admin role. */
 export const adminRoutes = Router()
-  .use(requireRoles('Admin'))
   .get('/users', async (_req, res) => {
     res.json(await svc.listUsers());
   })

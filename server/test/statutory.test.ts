@@ -101,3 +101,76 @@ describe('payroll per company', () => {
     await db('PayrollBatches').where({ Id: id }).delete();
   });
 });
+
+describe('statutory returns from approved payroll', () => {
+  it('EPF, ETF, R4, APIT T-10 and the compliance calendar', async () => {
+    const company = (await api.post('/organization/org-units', { name: 'Vitest Stat Co', abbreviation: 'VSC', isCompany: true, labourAct: 'ShopAndOffice' })).body as number;
+    const empId = (await api.post('/employees', {
+      staffNo: 30000 + Math.floor(Math.random() * 9000), fullName: 'Vitest Stat', nameWithInitials: 'V. Stat', callingTitle: 'Mr',
+      callingName: 'Stat', dateOfBirth: '1990-01-01', gender: 'Male', workEmail: 'stat@example.com', joinedDate: '2020-01-01', orgUnitId: company, basis: 'Permanent',
+    })).body as number;
+    const emp = (await api.get(`/employees/${empId}`)).body;
+    await api.put(`/employees/${empId}`, { ...emp, basicSalary: 250000, epf: true, etf: true, payee: true, nicNo: '199012345678' });
+
+    const id = (await api.post('/payroll/salary-batches/process', { year: 2094, month: 5, companyId: company })).body as number;
+    const q = `year=2094&month=5&companyId=${company}`;
+    expect((await api.get(`/payroll/statutory/epf?${q}`)).body.lines).toEqual([]); // not approved yet
+    await api.post(`/payroll/salary-batches/${id}/approve`);
+
+    const epf = (await api.get(`/payroll/statutory/epf?${q}`)).body;
+    expect(epf.lines).toEqual([expect.objectContaining({
+      employeeId: empId, nic: '199012345678', totalEarnings: 250000, employeeContribution: 20000, employerContribution: 30000, totalContribution: 50000, missing: ['EPF member no'],
+    })]);
+    expect(epf.totals.totalContribution).toBe(50000);
+    expect((await api.get(`/payroll/statutory/etf?${q}`)).body.lines[0]).toMatchObject({ totalEarnings: 250000, contribution: 7500 });
+    expect((await api.get(`/payroll/statutory/etf-r4?year=2094&half=1&companyId=${company}`)).body.lines[0]).toMatchObject({ months: 1, contribution: 7500 });
+    const apit = (await api.get(`/payroll/statutory/apit?year=2094&companyId=${company}`)).body;
+    expect(apit.yearOfAssessment).toBe('2094/95');
+    expect(apit.lines[0]).toMatchObject({ employmentIncome: 250000, months: 1 });
+    expect(apit.lines[0].taxDeducted).toBeGreaterThan(0);
+
+    const csv = await api.get(`/payroll/statutory/epf?${q}&format=csv`);
+    expect(csv.headers['content-type']).toMatch(/text\/csv/);
+    expect(csv.text.split('\r\n')[0]).toBe('Staff No,Name,NIC,EPF Member No,Total Earnings,Employee 8%,Employer 12%,Total');
+
+    const cal = (await api.get('/payroll/statutory/calendar?year=2094&month=6')).body as Array<{ key: string; due: string }>;
+    expect(cal.map((c) => c.key)).toEqual(['payroll', 'apit', 'epf', 'etf', 'etf-r4']);
+    expect(cal.find((c) => c.key === 'apit')!.due).toBe('2094-07-15');
+    expect(cal.find((c) => c.key === 'epf')!.due).toBe('2094-07-31');
+
+    await db('PayrollEntries').where({ PayrollBatchId: id }).delete();
+    await db('PayrollBatches').where({ Id: id }).delete();
+  });
+});
+
+describe('payroll anomaly check before approval', () => {
+  it('flags minimum wage and net pay jumps, and needs acknowledgement for critical issues', async () => {
+    const company = (await api.post('/organization/org-units', { name: 'Vitest Anom Co', abbreviation: 'VAC', isCompany: true, labourAct: 'ShopAndOffice' })).body as number;
+    const empId = (await api.post('/employees', {
+      staffNo: 20000 + Math.floor(Math.random() * 9000), fullName: 'Vitest Anom', nameWithInitials: 'V. Anom', callingTitle: 'Mr',
+      callingName: 'Anom', dateOfBirth: '1990-01-01', gender: 'Male', workEmail: 'anom@example.com', joinedDate: '2020-01-01', orgUnitId: company, basis: 'Permanent',
+    })).body as number;
+    const emp = (await api.get(`/employees/${empId}`)).body;
+    await api.put(`/employees/${empId}`, { ...emp, basicSalary: 15000 });
+
+    const m1 = (await api.post('/payroll/salary-batches/process', { year: 2093, month: 1, companyId: company })).body as number;
+    const a1 = (await api.get(`/payroll/salary-batches/${m1}/anomalies`)).body;
+    expect(a1.anomalies.map((a: { code: string }) => a.code)).toEqual(['min-wage', 'new']);
+    expect(a1.counts).toEqual({ critical: 1, warning: 0, info: 1 });
+    expect((await api.post(`/payroll/salary-batches/${m1}/approve`, {})).status).toBe(422);
+    expect((await api.post(`/payroll/salary-batches/${m1}/approve`, { acknowledgeCritical: true })).status).toBe(204);
+
+    await api.put(`/employees/${empId}`, { ...emp, basicSalary: 60000 });
+    const m2 = (await api.post('/payroll/salary-batches/process', { year: 2093, month: 2, companyId: company })).body as number;
+    const a2 = (await api.get(`/payroll/salary-batches/${m2}/anomalies`)).body;
+    expect(a2.counts.critical).toBe(0);
+    const change = a2.anomalies.find((a: { code: string }) => a.code === 'net-change');
+    expect(change.message).toMatch(/Net pay rose .*basic pay \+Rs 45,000\.00/);
+    expect((await api.post(`/payroll/salary-batches/${m2}/approve`, {})).status).toBe(204);
+
+    for (const id of [m1, m2]) {
+      await db('PayrollEntries').where({ PayrollBatchId: id }).delete();
+      await db('PayrollBatches').where({ Id: id }).delete();
+    }
+  });
+});

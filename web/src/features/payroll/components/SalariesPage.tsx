@@ -5,7 +5,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { orgUnitApi } from '@/services/api/organizationApi';
 import {
   getSalaryBatches, approveSalaryBatch, freezeSalaryBatch, processSalaryBatch,
-  getPayGroups, SalaryBatchDto, MONTHS, YEARS,
+  getPayGroups, SalaryBatchDto, MONTHS, YEARS, getBatchAnomalies,
 } from '../api/payrollApi';
 import { Modal } from '@/components/ui/Modal';
 
@@ -88,6 +88,63 @@ function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
+const SEVERITY_STYLE = { critical: 'bg-danger-soft text-danger', warning: 'bg-warning-soft text-warning', info: 'bg-primary-soft text-primary' };
+
+/** Payroll checks shown before a batch is approved; critical issues need an explicit acknowledgement. */
+function ReviewModal({ batch, onClose }: { batch: SalaryBatchDto; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [ack, setAck] = useState(false);
+  const [error, setError] = useState('');
+  const { data, isLoading } = useQuery({ queryKey: ['payroll-anomalies', batch.id], queryFn: () => getBatchAnomalies(batch.id) });
+  const approve = useMutation({
+    mutationFn: () => approveSalaryBatch(batch.id, ack).then(() => {}),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['payroll-salary-batches'] }); onClose(); },
+    onError: (e: { response?: { data?: { errors?: string[]; detail?: string } } }) => setError(e.response?.data?.errors?.join(' ') ?? e.response?.data?.detail ?? 'Approval failed.'),
+  });
+  const critical = data?.counts.critical ?? 0;
+  return (
+    <Modal open onClose={onClose} title={`Review ${batch.batchNo} before approval`}>
+      <div className="space-y-4">
+        {isLoading ? <p className="text-sm text-muted">Checking payroll…</p> : (
+          <>
+            <div className="flex gap-2 text-xs">
+              {(['critical', 'warning', 'info'] as const).map(s => (
+                <span key={s} className={`px-2 py-1 rounded-full ${SEVERITY_STYLE[s]}`}>{data?.counts[s] ?? 0} {s}</span>
+              ))}
+            </div>
+            {!data?.anomalies.length ? <p className="text-sm text-success">No issues found. This payroll is ready to approve.</p> : (
+              <div className="max-h-80 overflow-y-auto space-y-2">
+                {data.anomalies.map((a, i) => (
+                  <div key={i} className="rounded-lg border border-line px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[11px] px-1.5 py-0.5 rounded ${SEVERITY_STYLE[a.severity]}`}>{a.severity}</span>
+                      <span className="text-sm font-medium text-heading">{a.staffNo} · {a.name}</span>
+                    </div>
+                    <p className="text-sm text-muted mt-1">{a.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {critical > 0 && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" checked={ack} onChange={e => setAck(e.target.checked)} className="mt-1" />
+                I have reviewed the {critical} critical issue(s) and approve this payroll anyway.
+              </label>
+            )}
+          </>
+        )}
+        {error && <p className="text-danger text-sm">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <button onClick={onClose} className="btn btn-secondary">Cancel</button>
+          <button onClick={() => approve.mutate()} disabled={isLoading || (critical > 0 && !ack) || approve.isPending} className="btn btn-primary">
+            {approve.isPending ? 'Approving...' : 'Approve'}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 export function SalariesPage() {
   const qc = useQueryClient();
   const today = new Date().toISOString().slice(0, 10);
@@ -103,6 +160,7 @@ export function SalariesPage() {
   const [submitted, setSubmitted] = useState(true);
   const [processOpen, setProcessOpen] = useState(false);
   const [selected] = useState<number[]>([]);
+  const [reviewing, setReviewing] = useState<SalaryBatchDto | null>(null);
 
   const { data: batches = [] } = useQuery({
     queryKey: ['payroll-salary-batches', from, to, companyId, payGroupId],
@@ -138,7 +196,7 @@ export function SalariesPage() {
       render: (_: number, row: SalaryBatchDto) => (
         <div className="flex items-center gap-1">
           {row.status === 'Processed' && (
-            <button onClick={() => approve.mutate(row.id)} title="Approve" className="p-1 text-muted hover:text-success"><Check size={14} /></button>
+            <button onClick={() => setReviewing(row)} title="Review and approve" className="p-1 text-muted hover:text-success"><Check size={14} /></button>
           )}
           {row.status === 'Approved' && (
             <button onClick={() => { if (confirm('Freeze this batch?')) freeze.mutate(row.id); }} title="Freeze" className="p-1 text-muted hover:text-accent"><Lock size={14} /></button>
@@ -196,6 +254,7 @@ export function SalariesPage() {
         <DataTable data={batches} columns={columns} searchKeys={['batchNo', 'processedBy', 'company']} />
       </div>
       {processOpen && <ProcessModal open onClose={() => setProcessOpen(false)} />}
+      {reviewing && <ReviewModal batch={reviewing} onClose={() => setReviewing(null)} />}
     </div>
   );
 }

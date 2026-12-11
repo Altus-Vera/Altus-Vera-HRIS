@@ -4,9 +4,9 @@ import { leftJoinLive, type Row } from '../db/repository.js';
 /** Joins the owning employee and selects `EmployeeNo` (staff number as text) and `EmployeeName`. */
 export const withEmployee = (q: Knex.QueryBuilder, a: string, col = 'EmployeeId', alias = 'emp'): Knex.QueryBuilder =>
   leftJoinLive(q, 'Employees', alias, `${a}.${col}`).select(
-    q.client.raw(`ISNULL(CAST(${alias}.StaffNo AS nvarchar(20)), '') as EmployeeNo`),
-    q.client.raw(`ISNULL(${alias}.NameWithInitials, '') as EmployeeName`),
-    q.client.raw(`ISNULL(${alias}.FullName, '') as EmployeeFullName`),
+    q.client.raw(`COALESCE(CAST(${alias}."StaffNo" AS varchar(20)), '') as "EmployeeNo"`),
+    q.client.raw(`COALESCE(${alias}."NameWithInitials", '') as "EmployeeName"`),
+    q.client.raw(`COALESCE(${alias}."FullName", '') as "EmployeeFullName"`),
   );
 
 /** Employee fields shared by every employee-owned DTO. */

@@ -74,8 +74,8 @@ export const adminRepository = {
 
   failedTimeLogs(from?: string, to?: string): Promise<Row[]> {
     const q = live(db, 'FailedTimeLogs').where('IsReprocessed', false);
-    if (from) q.whereRaw('CAST([DateTime] AS date) >= ?', [from]);
-    if (to) q.whereRaw('CAST([DateTime] AS date) <= ?', [to]);
+    if (from) q.whereRaw('CAST("DateTime" AS date) >= ?', [from]);
+    if (to) q.whereRaw('CAST("DateTime" AS date) <= ?', [to]);
     return q.select('*').orderBy('DateTime', 'desc');
   },
   pendingFailedLogs(ids?: number[] | null): Promise<Row[]> {

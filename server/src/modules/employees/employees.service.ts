@@ -1,3 +1,4 @@
+import { assertInScope, assertSubRecordVisible, filterInScope, redactEmployee, stripHiddenColumns } from '../../lib/access.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../../config/env.js';
@@ -148,7 +149,7 @@ function subDef(kind: string) {
 
 export const employeeService = {
   async list(f: EmployeeFilter) {
-    return (await repo.list(f)).map((e) => ({
+    return (await filterInScope(await repo.list(f), (e) => e.Id as number)).map((e) => ({
       id: e.Id, staffNo: e.StaffNo, epfNo: e.EPFNo, nameWithInitials: e.NameWithInitials, fullName: e.FullName,
       designationTitle: e.DesignationTitle ?? null, orgUnitName: e.OrgUnitName ?? null, departmentName: e.DepartmentName ?? null,
       isActive: e.IsActive,
@@ -158,7 +159,8 @@ export const employeeService = {
   async get(id: number) {
     const e = await repo.getDetailed(id);
     if (!e) throw new NotFoundError('Employee', id);
-    return toDetailDto(e);
+    await assertInScope(id);
+    return redactEmployee(toDetailDto(e), id);
   },
 
   /** The employee's Labour Act always follows their company; any value sent is overridden. */
@@ -171,20 +173,29 @@ export const employeeService = {
   async update(id: number, body: unknown, by: string) {
     const i = parse(updateEmployeeSchema, body);
     if (i.id !== id) throw bodyMismatch();
-    await repo.update(id, employeeUpdateRow(i), by);
+    await assertInScope(id);
+    // Fields the user cannot see are left as they are.
+    await repo.update(id, stripHiddenColumns(employeeUpdateRow(i), id), by);
     await syncEmployeeActs(db, [id]);
   },
 
-  remove: (id: number, by: string) => repo.remove(id, by),
+  async remove(id: number, by: string) {
+    await assertInScope(id);
+    return repo.remove(id, by);
+  },
 
   // ── Sub-records ─────────────────────────────────────────────────────────
   async listChildren(kind: string, employeeId: number) {
     const def = subDef(kind);
+    await assertInScope(employeeId);
+    assertSubRecordVisible(kind, employeeId);
     return (await repo.listChildren(def.table, employeeId, def.orderBy)).map(def.toDto);
   },
 
   async addChild(kind: string, employeeId: number, body: unknown, by: string) {
     const def = subDef(kind);
+    await assertInScope(employeeId);
+    assertSubRecordVisible(kind, employeeId);
     const b = (body ?? {}) as { employeeId?: unknown };
     if (b.employeeId !== undefined && Number(b.employeeId) !== employeeId) throw bodyMismatch();
     const i = parse(def.schema, body);
@@ -194,6 +205,8 @@ export const employeeService = {
 
   async updateChild(kind: string, employeeId: number, id: number, body: unknown, by: string) {
     const def = subDef(kind);
+    await assertInScope(employeeId);
+    assertSubRecordVisible(kind, employeeId);
     const b = (body ?? {}) as { employeeId?: unknown; id?: unknown };
     if ((b.employeeId !== undefined && Number(b.employeeId) !== employeeId) || (b.id !== undefined && Number(b.id) !== id)) {
       throw bodyMismatch();
@@ -204,11 +217,15 @@ export const employeeService = {
 
   async removeChild(kind: string, employeeId: number, id: number, by: string) {
     const def = subDef(kind);
+    await assertInScope(employeeId);
+    assertSubRecordVisible(kind, employeeId);
     await repo.removeChild(def.table, def.entity, employeeId, id, by);
   },
 
   // ── Attachments (file upload) ───────────────────────────────────────────
   async addAttachment(employeeId: number, file: Express.Multer.File, description: string | undefined, by: string) {
+    await assertInScope(employeeId);
+    assertSubRecordVisible('attachments', employeeId);
     if (!(await repo.exists(employeeId))) {
       await fs.rm(file.path, { force: true });
       throw new NotFoundError('Employee', employeeId);
@@ -222,6 +239,8 @@ export const employeeService = {
   },
 
   async removeAttachment(employeeId: number, id: number, by: string) {
+    await assertInScope(employeeId);
+    assertSubRecordVisible('attachments', employeeId);
     const rec = await repo.findChild('EmployeeAttachments', employeeId, id);
     if (rec?.FilePath) {
       const root = path.resolve(env.UPLOAD_DIR);

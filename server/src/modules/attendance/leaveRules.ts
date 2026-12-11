@@ -83,7 +83,7 @@ export async function checkLeave(db: Knex, r: LeaveRequest): Promise<void> {
     const entitled = Number(ent?.Days ?? 0);
     const year = r.date.getUTCFullYear();
     const used = live(db, 'Leaves').where({ EmployeeId: r.employeeId, LeaveTypeId: r.leaveTypeId })
-      .whereRaw('YEAR([Date]) = ?', [year]).whereIn('Status', [LeaveStatus.Pending, LeaveStatus.Approved]);
+      .whereRaw('EXTRACT(YEAR FROM "Date")::int = ?', [year]).whereIn('Status', [LeaveStatus.Pending, LeaveStatus.Approved]);
     if (r.excludeId) used.whereNot('Id', r.excludeId);
     const usedDays = Number((await used.sum({ Days: 'LeaveDays' }).first())?.Days ?? 0);
     if (usedDays + r.leaveDays > entitled) {

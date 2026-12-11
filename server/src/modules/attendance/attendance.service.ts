@@ -1,3 +1,4 @@
+import { assertInScope, filterInScope, isOwnRecord } from '../../lib/access.js';
 import { db } from '../../db/knex.js';
 import type { Row } from '../../db/repository.js';
 import { LeaveStatus, leaveStatusName, parseEnum } from '../../lib/enums.js';
@@ -143,7 +144,7 @@ export const attendanceService = {
 
   // ── Employee shift entries ────────────────────────────────────────────
   async listShiftEntries(r: DateRange, employeeId?: number) {
-    return (await repo.listEmployeeShiftEntries(r, employeeId)).map((e) => ({
+    return (await filterInScope(await repo.listEmployeeShiftEntries(r, employeeId), (x) => x.EmployeeId as number)).map((e) => ({
       id: e.Id, employeeId: e.EmployeeId, employeeName: e.FullName, employeeNo: e.EmployeeNumber,
       workingDate: fmtDate(e.WorkingDate as Date), onTime: fmtTime(e.OnTime as Date), offTime: fmtTime(e.OffTime as Date),
       durationHours: e.DurationHours,
@@ -166,7 +167,7 @@ export const attendanceService = {
 
   // ── Time logs ─────────────────────────────────────────────────────────
   async listTimeLogs(r: DateRange, employeeId?: number) {
-    return (await repo.listTimeLogs(r, employeeId)).map((l) => ({
+    return (await filterInScope(await repo.listTimeLogs(r, employeeId), (x) => x.EmployeeId as number)).map((l) => ({
       id: l.Id, logDateTime: fmtDateTimeSpace(l.LogDateTime as Date), direction: l.Direction,
       machineNumber: l.MachineNumber, enrollNumber: l.EnrollNumber, employeeId: l.EmployeeId,
       employeeName: l.EmployeeId ? (l.FullName ?? null) : null, isIgnored: l.IsIgnored,
@@ -265,7 +266,7 @@ export const attendanceService = {
 
   // ── Leave entitlements & balances ─────────────────────────────────────
   async listEntitlements(employeeId?: number, year?: number) {
-    return (await repo.listLeaveEntitlements(employeeId, year)).map((e) => ({
+    return (await filterInScope(await repo.listLeaveEntitlements(employeeId, year), (x) => x.EmployeeId as number)).map((e) => ({
       id: e.Id, employeeId: e.EmployeeId, employeeName: e.FullName ?? '', employeeNo: e.EmployeeNumber ?? '',
       leaveTypeId: e.LeaveTypeId, leaveTypeName: e.LeaveTypeName ?? '',
       startDate: fmtDate(e.StartDate as Date), endDate: fmtDate(e.EndDate as Date), daysEntitled: e.DaysEntitled,
@@ -367,7 +368,7 @@ export const attendanceService = {
   // ── Leave applications ────────────────────────────────────────────────
   async listLeaves(status: string | undefined, employeeId: number | undefined, r: DateRange) {
     const st = status ? parseEnum(LeaveStatus, status, 0) || undefined : undefined;
-    return (await repo.listLeaves({ status: st, employeeId, ...r })).map((l) => ({
+    return (await filterInScope(await repo.listLeaves({ status: st, employeeId, ...r }), (x) => x.EmployeeId as number)).map((l) => ({
       id: l.Id, employeeId: l.EmployeeId, employeeName: l.FullName ?? '', employeeNo: l.EmployeeNumber ?? '',
       orgUnitName: l.OrgUnitName ?? null, leaveTypeId: l.LeaveTypeId, leaveTypeName: l.LeaveTypeName ?? '',
       date: fmtDate(l.Date as Date), leaveDays: l.LeaveDays, coverPersonId: l.CoverPersonId,
@@ -378,6 +379,7 @@ export const attendanceService = {
   },
   async applyLeave(body: unknown, by: string) {
     const i = parse(s.applyLeaveSchema, body);
+    await assertInScope(i.employeeId);
     await checkLeave(db, { employeeId: i.employeeId, leaveTypeId: i.leaveTypeId, date: d(i.date) as Date, leaveDays: i.leaveDays });
     return repo.insert('Leaves', {
       EmployeeId: i.employeeId, LeaveTypeId: i.leaveTypeId, Date: d(i.date), LeaveDays: i.leaveDays,
@@ -397,6 +399,8 @@ export const attendanceService = {
   async approveLeave(id: number, userId: string, by: string) {
     const leave = await this.getLeave(id);
     if (leave.Status !== LeaveStatus.Pending) throw new BusinessRuleError('Only pending leave applications can be approved.');
+    // Segregation of duties: nobody approves their own leave.
+    if (isOwnRecord(leave.EmployeeId as number)) throw new BusinessRuleError('You cannot approve your own leave.');
     // Re-check at approval: balance or holidays may have changed since the application.
     await checkLeave(db, { employeeId: leave.EmployeeId as number, leaveTypeId: leave.LeaveTypeId as number,
       date: new Date(leave.Date as Date), leaveDays: Number(leave.LeaveDays), excludeId: id });
@@ -418,6 +422,7 @@ export const attendanceService = {
   async getLeave(id: number) {
     const leave = await repo.find('Leaves', id);
     if (!leave) throw new NotFoundError('Leave', id);
+    await assertInScope(leave.EmployeeId as number);
     return leave;
   },
 };

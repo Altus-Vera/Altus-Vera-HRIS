@@ -65,7 +65,7 @@ describe('payroll', () => {
     expect((await api.post(`/payroll/salary-batches/${id}/freeze`)).status).toBe(204);
     const batch = (await api.get('/payroll/salary-batches?from=2099-03-01&to=2099-03-31')).body[0];
     expect(batch).toMatchObject({ id, company: 'All', status: 'Frozen' });
-    expect(batch.batchNo).toMatch(/^PB-2099-03-/);
+    expect(batch.batchNo).toMatch(/^PB-209903-ALL-\d+$/);
     const file = await api.post('/payroll/bank-transfer/generate', { year: 2099, month: 3, transferType: 'SLIPS', batchIds: [id] });
     expect(file.status).toBe(200);
     expect(file.text.split('\r\n')[0]).toBe('Staff No,Name,Bank,Branch,Account No,Amount');
@@ -198,14 +198,14 @@ describe('administration', () => {
   it('roles with privileges', async () => {
     const id = (await api.post('/admin/user-roles', { name: 'Vitest Role', isSuperUser: false, systemPrivileges: [{ module: 'Payroll', canView: true, canAdd: false, canEdit: false, canDelete: false }] })).body;
     const role = (await api.get('/admin/user-roles')).body.find((r: { id: number }) => r.id === id);
-    expect(role.systemPrivileges).toEqual([{ module: 'Payroll', canView: true, canAdd: false, canEdit: false, canDelete: false }]);
+    expect(role.systemPrivileges).toEqual([{ module: 'Payroll', canView: true, canAdd: false, canEdit: false, canDelete: false, canApprove: false }]);
     expect((await api.put(`/admin/user-roles/${id}`, { name: 'Vitest Role 2', isSuperUser: true, systemPrivileges: [] })).status).toBe(204);
     expect((await api.post('/admin/user-roles', { name: 'Admin', isSuperUser: false })).status).toBe(422);
     expect((await api.delete(`/admin/user-roles/${id}`)).status).toBe(204);
   });
 
   it('users: create, sign in, deactivate, delete', async () => {
-    const roleId = (await api.get('/admin/user-roles')).body.find((r: { name: string }) => r.name === 'Employee').id;
+    const roleId = (await api.get('/admin/user-roles')).body.find((r: { name: string }) => r.name === 'Auditor').id;
     const user = {
       username: 'vitest.user', name: 'Vitest User', mobileNo: null, email: 'vitest@example.com', roleId, isActive: true, isLocked: false,
       restrictLoginTimes: false, loginTimePolicyId: null, machineToken: null, setPassword: true, newPassword: 'Vitest#Pass1',
@@ -213,11 +213,11 @@ describe('administration', () => {
     };
     expect((await api.post('/admin/users', { ...user, newPassword: 'short' })).status).toBe(400);
     const id = (await api.post('/admin/users', user)).body;
-    expect((await api.get('/admin/users')).body.find((u: { id: number }) => u.id === id)).toMatchObject({ username: 'vitest.user', roleName: 'Employee', isLocked: false });
+    expect((await api.get('/admin/users')).body.find((u: { id: number }) => u.id === id)).toMatchObject({ username: 'vitest.user', roleName: 'Auditor', isLocked: false });
     const { default: request } = await import('supertest');
     const { app, BASE } = await import('./helpers.js');
     const signIn = () => request(app).post(`${BASE}/auth/login`).send({ username: 'vitest.user', password: 'Vitest#Pass1' });
-    expect((await signIn()).body.roles).toEqual(['Employee']);
+    expect((await signIn()).body.roles).toEqual(['Auditor']);
     expect((await api.post('/admin/users', user)).status).toBe(422);
     expect((await api.put(`/admin/users/${id}`, { ...user, isActive: false, setPassword: false, newPassword: null })).status).toBe(204);
     expect((await signIn()).status).toBe(401);

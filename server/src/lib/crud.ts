@@ -4,6 +4,7 @@ import type { ZodType } from 'zod';
 import { db } from '../db/knex.js';
 import { insertRow, insertRows, live, softDelete, updateRow, type Row } from '../db/repository.js';
 import { actor } from '../middleware/auth.js';
+import { assertInScope, filterInScope } from './access.js';
 import { NotFoundError } from './errors.js';
 import { intParam, parse } from './http.js';
 
@@ -112,25 +113,35 @@ export function resourceRepository<TIn>(def: ResourceDef<TIn>) {
 export function resourceService<TIn>(def: ResourceDef<TIn>) {
   const repo = resourceRepository(def);
   return {
+    // Rows that belong to an employee are limited to the caller's data scope (lib/access.ts).
     async list(req?: Request) {
-      return (await repo.list(req)).map(def.toDto);
+      const rows = await repo.list(req);
+      return (rows.length && 'EmployeeId' in rows[0] ? await filterInScope(rows, (r) => r.EmployeeId as number) : rows).map(def.toDto);
     },
     async get(id: number) {
       const row = await repo.get(id);
       if (!row) throw new NotFoundError(def.entity, id);
+      if ('EmployeeId' in row) await assertInScope(row.EmployeeId as number);
       return def.toDto(row);
     },
     async create(body: unknown, by: string) {
       const input = parse(def.schema, body);
+      await assertInScope((input as { employeeId?: number }).employeeId);
       await def.beforeWrite?.(input, { db });
       return repo.create(def.toRow(input), input, by);
     },
     async update(id: number, body: unknown, by: string) {
       const input = parse(def.schema, body);
+      const existing = await repo.get(id);
+      if (existing && 'EmployeeId' in existing) await assertInScope(existing.EmployeeId as number);
       await def.beforeWrite?.(input, { id, db });
       await repo.update(id, def.toRow(input), input, by);
     },
-    remove: (id: number, by: string) => repo.remove(id, by),
+    async remove(id: number, by: string) {
+      const existing = await repo.get(id);
+      if (existing && 'EmployeeId' in existing) await assertInScope(existing.EmployeeId as number);
+      return repo.remove(id, by);
+    },
   };
 }
 

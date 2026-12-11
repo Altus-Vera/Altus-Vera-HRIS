@@ -140,8 +140,11 @@ export const getSalaryBatches = (p?: { from?: string; to?: string; companyId?: n
   apiClient.get<SalaryBatchDto[]>(`${P}/salary-batches`, { params: p }).then(r => r.data)
 export const processSalaryBatch = (d: { year: number; month: number; companyId?: number; payGroupId?: number }) =>
   apiClient.post<number>(`${P}/salary-batches/process`, d).then(r => r.data)
-export const approveSalaryBatch = (id: number) =>
-  apiClient.post(`${P}/salary-batches/${id}/approve`)
+export const approveSalaryBatch = (id: number, acknowledgeCritical = false) =>
+  apiClient.post(`${P}/salary-batches/${id}/approve`, { acknowledgeCritical })
+export interface PayrollAnomaly { employeeId: number; staffNo: string; name: string; severity: 'critical' | 'warning' | 'info'; code: string; message: string }
+export const getBatchAnomalies = (id: number) =>
+  apiClient.get<{ batchId: number; anomalies: PayrollAnomaly[]; counts: Record<'critical' | 'warning' | 'info', number> }>(`${P}/salary-batches/${id}/anomalies`).then(r => r.data)
 export const freezeSalaryBatch = (id: number) =>
   apiClient.post(`${P}/salary-batches/${id}/freeze`)
 
@@ -247,3 +250,32 @@ export const MONTHS = [
   { v: 10, l: 'October' }, { v: 11, l: 'November' }, { v: 12, l: 'December' },
 ]
 export const YEARS = Array.from({ length: 11 }, (_, i) => 2020 + i)
+
+// ── Statutory returns ─────────────────────────────────────────────────────────
+export type StatutoryKind = 'epf' | 'etf' | 'etf-r4' | 'apit'
+export interface StatutoryParams { year: number; month?: number; half?: 1 | 2; companyId?: number }
+export interface StatutoryReturn { lines: Array<Record<string, unknown> & { missing: string[] }>; totals: Record<string, number> }
+export interface ComplianceItem { key: string; title: string; due: string; status: 'Done' | 'Due' | 'Overdue' }
+
+export const getStatutoryReturn = (kind: StatutoryKind, p: StatutoryParams) =>
+  apiClient.get<StatutoryReturn>(`${P}/statutory/${kind}`, { params: p }).then(r => r.data)
+export const getComplianceCalendar = (year: number, month: number) =>
+  apiClient.get<ComplianceItem[]>(`${P}/statutory/calendar`, { params: { year, month } }).then(r => r.data)
+export const downloadStatutoryCsv = async (kind: StatutoryKind, p: StatutoryParams) => {
+  const res = await apiClient.get<Blob>(`${P}/statutory/${kind}`, { params: { ...p, format: 'csv' }, responseType: 'blob' })
+  const url = URL.createObjectURL(res.data)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${kind}-${p.year}${p.month ? `-${String(p.month).padStart(2, '0')}` : ''}${p.half ? `-H${p.half}` : ''}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// ── Cost planner ──────────────────────────────────────────────────────────────
+export interface CostPlanInput { increasePercent: number; increaseAmount: number; minimumBasic?: number; companyId?: number }
+export interface CostPlanTotals {
+  employees: number; raisedToMinimum: number; basicNow: number; basicNew: number; annualNow: number; annualNew: number
+  gratuityNow: number; gratuityNew: number; annualIncrease: number; annualIncreasePercent: number
+}
+export interface CostPlanResult { basedOnMonths: string[]; minimumWage: number; companies: Array<CostPlanTotals & { company: string }>; total: CostPlanTotals }
+export const runCostPlan = (d: CostPlanInput) => apiClient.post<CostPlanResult>(`${P}/cost-planner`, d).then(r => r.data)

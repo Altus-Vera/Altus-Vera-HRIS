@@ -6,17 +6,14 @@ import { parse, strQuery } from '../../lib/http.js';
 import { db } from '../../db/knex.js';
 import { loadLabourContext } from '../../lib/labourAct.js';
 import { deactivateResigned } from '../lifecycle/lifecycleChanges.js';
-import { calculateEarnings, monthlyAPIT } from './payCalculation.js';
+import { calculateEarnings, EPF_EMPLOYEE, EPF_EMPLOYER, ETF_RATE, monthlyAPIT } from './payCalculation.js';
 import { payrollRepository as repo } from './payroll.repository.js';
 import { bankTransferFileSchema, processBatchSchema } from './payroll.schemas.js';
 
 const STATUS_NAMES: Record<number, string> = { 1: 'Draft', 2: 'Processing', 3: 'Processed', 4: 'Approved', 5: 'Frozen', 6: 'Cancelled' };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-// Statutory rates applied when a salary batch is processed.
-const EPF_EMPLOYEE = 0.08;
-const EPF_EMPLOYER = 0.12;
-const ETF_RATE = 0.03;
+
 
 const periodKey = (v?: string) => (v && /^\d{4}-\d{2}/.test(v) ? Number(v.slice(0, 4)) * 100 + Number(v.slice(5, 7)) : undefined);
 
@@ -91,6 +88,10 @@ export const payrollService = {
     }
     const advances = await repo.openAdvances(periodLast);
 
+    // e.g. PB-209605-ALL-1, PB-209605-C12-1, PB-209605-C12G3-2 (a scope can be re-run after cancelling); max 20 chars.
+    const prefix = `PB-${i.year}${String(i.month).padStart(2, '0')}-${companyId ? `C${companyId}${i.payGroupId ? `G${i.payGroupId}` : ''}` : 'ALL'}-`;
+    const batchNumber = `${prefix}${(await repo.countBatchNumbers(prefix)) + 1}`;
+
     return repo.transaction(async (trx) => {
       const entries = [];
       let totalGross = 0;
@@ -137,7 +138,7 @@ export const payrollService = {
         });
       }
       const batchId = await repo.createBatch(trx, {
-        BatchNumber: `PB-${period}${companyId ? `-C${companyId}` : ''}${i.payGroupId ? `-G${i.payGroupId}` : ''}-${Date.now().toString(36).toUpperCase()}`,
+        BatchNumber: batchNumber,
         CompanyId: companyId ?? null, PayGroupId: i.payGroupId ?? null, Year: i.year, Month: i.month, Status: PayrollStatus.Processed,
         ProcessedAt: new Date(), ProcessedByUserId: by, TotalGross: round2(totalGross), TotalDeductions: round2(totalDeductions), TotalNet: round2(totalNet),
       }, by);

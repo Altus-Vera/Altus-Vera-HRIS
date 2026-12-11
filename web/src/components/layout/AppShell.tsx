@@ -1,12 +1,13 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Users, Clock, DollarSign, Building2,
   TrendingUp, GraduationCap, Receipt, Settings, BarChart3,
   Database, LogOut, PanelLeft, Menu, Bell, ChevronDown,
-  Cog, RefreshCw, Sun, Moon,
+  Cog, RefreshCw, Sun, Moon, Sparkles, UserCircle,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
+import { useAccess } from '@/hooks/useAccess'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 
@@ -17,7 +18,16 @@ type NavGroup = { type: 'group'; label: string; icon: React.ElementType; childre
 type NavItem  = { type: 'link'; to: string; label: string; icon: React.ElementType } | NavGroup
 
 const NAV: NavItem[] = [
+  { type: 'link', to: '/me',          icon: UserCircle,      label: 'My Portal' },
   { type: 'link', to: '/dashboard',   icon: LayoutDashboard, label: 'Dashboard' },
+  {
+    type: 'group', icon: Sparkles, label: 'AI Insights',
+    children: [
+      { type: 'link', to: '/ai/assistant',        label: 'HR Assistant' },
+      { type: 'link', to: '/ai/attrition-risk',   label: 'Attrition Risk' },
+      { type: 'link', to: '/ai/letters',          label: 'Letter Writer' },
+    ],
+  },
   {
     type: 'group', icon: Building2, label: 'Organization',
     children: [
@@ -98,6 +108,7 @@ const NAV: NavItem[] = [
       { type: 'link', to: '/attendance/special-working-days', label: 'Special Working Days' },
       { type: 'link', to: '/attendance/employee-holidays',    label: 'Employee Holidays' },
       { type: 'link', to: '/attendance/leave-entitlements',   label: 'Leave Entitlements' },
+      { type: 'link', to: '/attendance/anomalies',            label: 'Attendance Anomalies' },
       { type: 'link', to: '/attendance/leaves',               label: 'Leaves' },
       { type: 'link', to: '/attendance/leave-applications',   label: 'Leave Applications' },
       { type: 'link', to: '/attendance/approve-leave',        label: 'Approve Leave' },
@@ -120,6 +131,8 @@ const NAV: NavItem[] = [
       { type: 'link', to: '/payroll/no-pay-adjustments', label: 'No Pay Adjustments' },
       { type: 'link', to: '/payroll/loans',              label: 'Loan' },
       { type: 'link', to: '/payroll/salaries',           label: 'Salaries' },
+      { type: 'link', to: '/payroll/statutory-returns',  label: 'Statutory Returns' },
+      { type: 'link', to: '/payroll/cost-planner',       label: 'Cost Planner' },
       { type: 'link', to: '/payroll/gratuity',           label: 'Gratuity' },
       { type: 'link', to: '/payroll/bank-transfer-file', label: 'Bank Transfer File' },
       {
@@ -231,9 +244,35 @@ const NAV: NavItem[] = [
   },
 ]
 
+/* ─── Access: which matrix module each page belongs to (mirrors server lib/access.ts) ─── */
+function moduleOfPath(to: string): string {
+  const [, top, sub] = to.split('/')
+  if (top === 'me') return 'self_service'
+  if (top === 'attendance') return /leave/.test(to.replace('/attendance/config/holidays', '')) ? 'leave' : 'attendance'
+  if (top === 'payroll' && sub === 'statutory-returns') return 'statutory'
+  if (top === 'administration') return 'administration'
+  if (top === 'data-center') return 'data_center'
+  return top
+}
+
+/** Keeps only the menu entries the user's role can view; drops groups left empty. */
+function filterNav(items: NavItem[], canView: (m: string) => boolean): NavItem[] {
+  const keepLinks = (links: (NavLink_ | NavSubGroup)[]): (NavLink_ | NavSubGroup)[] =>
+    links.flatMap<NavLink_ | NavSubGroup>(l => {
+      if (l.type === 'link') return canView(moduleOfPath(l.to)) ? [l] : []
+      const children = keepLinks(l.children) as NavLink_[]
+      return children.length ? [{ ...l, children }] : []
+    })
+  return items.flatMap<NavItem>(i => {
+    if (i.type === 'link') return canView(moduleOfPath(i.to)) ? [i] : []
+    const children = keepLinks(i.children)
+    return children.length ? [{ ...i, children }] : []
+  })
+}
+
 /* ─── Sidebar sections (mirrors the LMS sidebar grouping) ───────────── */
 const SECTIONS: { label: string; items: string[] }[] = [
-  { label: 'Overview',          items: ['Dashboard'] },
+  { label: 'Overview',          items: ['My Portal', 'Dashboard', 'AI Insights'] },
   { label: 'Workforce',         items: ['Organization', 'Employees', 'Lifecycle'] },
   { label: 'Time & pay',        items: ['Attendance', 'Payroll', 'Expenses'] },
   { label: 'Talent',            items: ['Performance', 'Training'] },
@@ -245,17 +284,24 @@ const linkCls = ({ isActive }: { isActive: boolean }) => cn(
   isActive ? 'bg-primary-soft text-primary' : 'text-body hover:bg-subtle hover:text-heading'
 )
 
-const subLinkCls = ({ isActive }: { isActive: boolean }) => cn(
-  'flex items-center rounded-xl pl-11 pr-3 h-9 text-sm transition-colors',
-  isActive ? 'bg-primary-soft text-primary font-semibold' : 'text-body hover:bg-subtle hover:text-heading'
+/*
+ * Menu hierarchy is shown with guide lines: a group's links hang off a solid line under the group
+ * icon; a sub-group's links hang off a second, dashed line indented one level further. The active
+ * link's tick on the line is coloured.
+ */
+const subLinkCls = (nested: boolean) => ({ isActive }: { isActive: boolean }) => cn(
+  'relative flex items-center rounded-xl pr-3 text-sm transition-colors',
+  'before:absolute before:top-1/2 before:h-px before:bg-line-strong',
+  nested ? 'pl-4 h-8 before:-left-px before:w-2.5' : 'pl-[22px] h-9 before:-left-px before:w-3',
+  isActive ? 'bg-primary-soft text-primary font-semibold before:bg-primary' : 'text-body hover:bg-subtle hover:text-heading'
 )
 
 const isActivePath = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`)
 
 /* ─── Sub-link (leaf) ─────────────────────────────────────────────────── */
-function SubLink({ to, label }: { to: string; label: string }) {
+function SubLink({ to, label, nested = false }: { to: string; label: string; nested?: boolean }) {
   return (
-    <NavLink to={to} className={subLinkCls} title={label}>
+    <NavLink to={to} className={subLinkCls(nested)} title={label}>
       <span className="truncate">{label}</span>
     </NavLink>
   )
@@ -270,14 +316,15 @@ function SubGroup({ item }: { item: NavSubGroup }) {
     <div className="pt-1">
       <button
         onClick={(e) => { e.stopPropagation(); setOpen(v => !v) }}
-        className="flex w-full items-center justify-between pl-11 pr-3 h-8 text-[11px] font-bold uppercase tracking-wider text-muted hover:text-heading"
+        className="relative flex w-full items-center justify-between pl-[22px] pr-3 h-8 text-[11px] font-bold uppercase tracking-wider text-muted hover:text-heading before:absolute before:-left-px before:top-1/2 before:h-px before:w-3 before:bg-line-strong"
+        aria-expanded={open}
       >
-        {item.label}
+        <span className="flex items-center gap-1.5">{item.icon && <item.icon size={13} />}{item.label}</span>
         <ChevronDown size={14} className={cn('transition-transform', !open && '-rotate-90')} />
       </button>
       {open && (
-        <div className="space-y-0.5">
-          {item.children.map(c => <SubLink key={c.to} {...c} />)}
+        <div className="ml-[28px] border-l border-dashed border-line-strong space-y-0.5">
+          {item.children.map(c => <SubLink key={c.to} {...c} nested />)}
         </div>
       )}
     </div>
@@ -317,7 +364,7 @@ function NavGroup_({ item, wide, onExpand }: { item: NavGroup; wide: boolean; on
       </button>
 
       {wide && open && (
-        <div className="mt-0.5 space-y-0.5">
+        <div className="mt-0.5 ml-[21px] border-l border-line-strong space-y-0.5">
           {item.children.map((child, i) =>
             child.type === 'link'
               ? <SubLink key={child.to} {...child} />
@@ -337,6 +384,14 @@ export function AppShell() {
   const { user, clearAuth } = useAuthStore()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const location = useLocation()
+  const { access, can } = useAccess()
+  const nav = access ? filterNav(NAV, m => can(m)) : []
+
+  // Self-service-only users land on their portal instead of the HR dashboard.
+  useEffect(() => {
+    if (access && location.pathname === '/dashboard' && !can('dashboard') && can('self_service')) navigate('/me', { replace: true })
+  }, [access, location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const wide = sidebarOpen || mobileOpen
 
@@ -374,13 +429,13 @@ export function AppShell() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-3 pb-6 space-y-6" onClick={() => setMobileOpen(false)}>
-          {SECTIONS.map(section => (
+          {SECTIONS.filter(sec => nav.some(n => sec.items.includes(n.label))).map(section => (
             <div key={section.label}>
               {wide
                 ? <div className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">{section.label}</div>
                 : <div className="mx-3 mb-2 border-t border-line" />}
               <div className="space-y-1">
-                {NAV.filter(n => section.items.includes(n.label)).map(item =>
+                {nav.filter(n => section.items.includes(n.label)).map(item =>
                   item.type === 'link' ? (
                     <NavLink key={item.to} to={item.to} className={linkCls} title={item.label}>
                       <item.icon size={19} className="shrink-0" />

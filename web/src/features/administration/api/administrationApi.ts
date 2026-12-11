@@ -26,11 +26,16 @@ export const updateUser = (id: number, data: object) => apiClient.put(`/admin/us
 export const deleteUser = (id: number) => apiClient.delete(`/admin/users/${id}`);
 
 // ── User Roles ────────────────────────────────────────────────────────────────
-export interface SystemPrivilegeDto { module: string; canView: boolean; canAdd: boolean; canEdit: boolean; canDelete: boolean }
+export interface SystemPrivilegeDto { module: string; canView: boolean; canAdd: boolean; canEdit: boolean; canDelete: boolean; canApprove: boolean }
+export type FieldGroup = 'identity' | 'contact' | 'personal' | 'salary' | 'bank';
 export interface UserRoleDto {
   id: number;
   name: string;
   isSuperUser: boolean;
+  description: string | null;
+  /** 1 all, 2 own company, 3 own department, 4 direct reports, 5 self. */
+  dataScope: number;
+  fieldGroups: FieldGroup[];
   systemPrivileges: SystemPrivilegeDto[];
 }
 export const getUserRoles = () => apiClient.get<UserRoleDto[]>('/admin/user-roles').then(r => r.data);
@@ -38,10 +43,26 @@ export const createUserRole = (data: object) => apiClient.post('/admin/user-role
 export const updateUserRole = (id: number, data: object) => apiClient.put(`/admin/user-roles/${id}`, data);
 export const deleteUserRole = (id: number) => apiClient.delete(`/admin/user-roles/${id}`);
 
-export const SYSTEM_MODULES = [
-  'Dashboard', 'Organization', 'Employees', 'Lifecycle', 'Attendance',
-  'Payroll', 'Performance', 'Training', 'Administration', 'Reports', 'Data Center',
-] as const;
+/** Modules of the access matrix (keys match the server's lib/access.ts). */
+export const SYSTEM_MODULES: Array<{ key: string; label: string }> = [
+  { key: 'dashboard', label: 'Dashboard' }, { key: 'organization', label: 'Organization' }, { key: 'employees', label: 'Employees' },
+  { key: 'lifecycle', label: 'Lifecycle' }, { key: 'attendance', label: 'Attendance' }, { key: 'leave', label: 'Leave' },
+  { key: 'payroll', label: 'Payroll' }, { key: 'statutory', label: 'Statutory Returns' }, { key: 'expenses', label: 'Expenses' },
+  { key: 'performance', label: 'Performance' }, { key: 'training', label: 'Training' }, { key: 'analytics', label: 'Analytics' },
+  { key: 'data_center', label: 'Data Center' }, { key: 'administration', label: 'Administration' }, { key: 'ai', label: 'AI Insights' },
+  { key: 'self_service', label: 'Self-Service' },
+];
+export const DATA_SCOPES = [
+  { v: 1, l: 'All employees' }, { v: 2, l: 'Own company' }, { v: 3, l: 'Own department and below' },
+  { v: 4, l: 'Direct and indirect reports' }, { v: 5, l: 'Only themselves' },
+];
+export const FIELD_GROUPS: Array<{ key: FieldGroup; label: string; hint: string }> = [
+  { key: 'identity', label: 'Identity', hint: 'NIC, passport, licence, TIN, EPF no., documents' },
+  { key: 'contact', label: 'Contact', hint: 'Addresses, phones, personal email, emergency contacts' },
+  { key: 'personal', label: 'Personal', hint: 'Date of birth, religion, race, marital status, dependents' },
+  { key: 'salary', label: 'Salary', hint: 'Basic, wages, OT rates, tax and EPF/ETF settings' },
+  { key: 'bank', label: 'Bank', hint: 'Bank accounts' },
+];
 
 // ── Login Time Policies ───────────────────────────────────────────────────────
 export interface LoginTimePolicyEntryDto {

@@ -31,12 +31,17 @@ export type UserInput = z.infer<typeof userSchema>;
 export const roleSchema = z.object({
   name: zName(256),
   isSuperUser: z.boolean().default(false),
+  description: z.string().max(300).nullish(),
+  /** 1 all, 2 own company, 3 own department, 4 direct reports, 5 self. */
+  dataScope: z.number().int().min(1).max(5).default(5),
+  fieldGroups: z.array(z.enum(['identity', 'contact', 'personal', 'salary', 'bank'])).default([]),
   systemPrivileges: z.array(z.object({
     module: zName(100),
     canView: z.boolean().default(false),
     canAdd: z.boolean().default(false),
     canEdit: z.boolean().default(false),
     canDelete: z.boolean().default(false),
+    canApprove: z.boolean().default(false),
   })).default([]),
 });
 

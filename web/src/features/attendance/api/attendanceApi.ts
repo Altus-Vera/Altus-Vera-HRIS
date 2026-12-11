@@ -252,3 +252,11 @@ export const setLeaveBalance = (data: object) =>
 // ── Leave Application alias ───────────────────────────────────────────────────
 
 export type LeaveApplicationDto = LeaveDto;
+
+// ── Attendance anomalies ──────────────────────────────────────────────────────
+export interface AttendanceAnomaly {
+  code: 'missing-punch' | 'long-day' | 'punch-on-leave' | 'ot-exceeds-punches' | 'buddy-punching';
+  severity: 'critical' | 'warning'; employeeId: number; staffNo: string; name: string; date: string | null; message: string;
+}
+export const getAttendanceAnomalies = (from: string, to: string) =>
+  apiClient.get<{ from: string; to: string; anomalies: AttendanceAnomaly[] }>('/attendance/anomalies', { params: { from, to } }).then(r => r.data);

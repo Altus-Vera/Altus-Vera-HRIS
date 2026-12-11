@@ -43,8 +43,8 @@ export const attendanceRepository = {
   listRosterShifts: () => live(db, 'RosterShifts').orderBy('Name') as Promise<Row[]>,
   listRosters(year?: number, month?: number): Promise<Row[]> {
     const q = leftJoinLive(live(db, 'Rosters', 'r'), 'RosterShifts', 'rs', 'r.RosterShiftId');
-    if (year) q.whereRaw('YEAR(r.Month) = ?', [year]);
-    if (month) q.whereRaw('MONTH(r.Month) = ?', [month]);
+    if (year) q.whereRaw('EXTRACT(YEAR FROM r."Month")::int = ?', [year]);
+    if (month) q.whereRaw('EXTRACT(MONTH FROM r."Month")::int = ?', [month]);
     return q.select('r.*', 'rs.Name as RosterShiftName').orderBy('r.Month', 'desc');
   },
   getRosterShiftName: async (id: number) =>
@@ -59,8 +59,8 @@ export const attendanceRepository = {
   // ── Time logs ─────────────────────────────────────────────────────────
   listTimeLogs(r: DateRange, employeeId?: number): Promise<Row[]> {
     const q = leftJoinLive(live(db, 'TimeLogs', 't'), 'Employees', 'e', 't.EmployeeId');
-    if (r.from) q.whereRaw('CAST(t.LogDateTime AS date) >= ?', [r.from]);
-    if (r.to) q.whereRaw('CAST(t.LogDateTime AS date) <= ?', [r.to]);
+    if (r.from) q.whereRaw('CAST(t."LogDateTime" AS date) >= ?', [r.from]);
+    if (r.to) q.whereRaw('CAST(t."LogDateTime" AS date) <= ?', [r.to]);
     if (employeeId) q.where('t.EmployeeId', employeeId);
     return q.select('t.*', 'e.FullName').orderBy('t.LogDateTime', 'desc').limit(500);
   },
@@ -68,7 +68,7 @@ export const attendanceRepository = {
   // ── Holidays ──────────────────────────────────────────────────────────
   listCompanyHolidays(year?: number): Promise<Row[]> {
     const q = live(db, 'CompanyHolidays');
-    if (year) q.whereRaw('YEAR([Date]) = ?', [year]);
+    if (year) q.whereRaw('EXTRACT(YEAR FROM "Date")::int = ?', [year]);
     return q.orderBy('Date');
   },
   listSpecialWorkingDays(r: DateRange): Promise<Row[]> {
@@ -94,13 +94,13 @@ export const attendanceRepository = {
     q = leftJoinLive(q, 'LeaveTypes', 'lt', 'le.LeaveTypeId');
     q = leftJoinLive(q, 'Employees', 'e', 'le.EmployeeId');
     if (employeeId) q.where('le.EmployeeId', employeeId);
-    if (year) q.where((w: Knex.QueryBuilder) => w.whereRaw('YEAR(le.StartDate) = ?', [year]).orWhereRaw('YEAR(le.EndDate) = ?', [year]));
+    if (year) q.where((w: Knex.QueryBuilder) => w.whereRaw('EXTRACT(YEAR FROM le."StartDate")::int = ?', [year]).orWhereRaw('EXTRACT(YEAR FROM le."EndDate")::int = ?', [year]));
     return q.select('le.*', 'lt.Name as LeaveTypeName', 'e.FullName', 'e.EmployeeNumber').orderBy('le.EmployeeId');
   },
   findEntitlement: (employeeId: number, leaveTypeId: number, startDate: Date) =>
     live(db, 'LeaveEntitlements').where({ EmployeeId: employeeId, LeaveTypeId: leaveTypeId, StartDate: startDate }).first() as Promise<Row | undefined>,
   leaveTotals(year: number, employeeId?: number) {
-    const q = live(db, 'Leaves').whereRaw('YEAR([Date]) = ?', [year]).whereIn('Status', [1, 2]);
+    const q = live(db, 'Leaves').whereRaw('EXTRACT(YEAR FROM "Date")::int = ?', [year]).whereIn('Status', [1, 2]);
     if (employeeId) q.where({ EmployeeId: employeeId });
     return q
       .groupBy('EmployeeId', 'LeaveTypeId', 'Status')
@@ -122,7 +122,7 @@ export const attendanceRepository = {
   },
   findLeaveTypeByName: (name: string) =>
     live(db, 'LeaveTypes')
-      .where((w: Knex.QueryBuilder) => w.where('Name', name).orWhere('Code', name).orWhere('Name', 'like', `${name.replace(/[%_[]/g, (c) => `[${c}]`)}%`))
+      .where((w: Knex.QueryBuilder) => w.whereILike('Name', name).orWhereILike('Code', name).orWhereILike('Name', `${name.replace(/[\\%_]/g, (c) => `\\${c}`)}%`))
       .orderBy('Id')
       .first() as Promise<Row | undefined>,
 };

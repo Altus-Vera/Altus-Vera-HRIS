@@ -21,11 +21,11 @@ export const employeeRepository = {
       const s = `%${f.search.toLowerCase().replace(/[%_[]/g, (c) => `[${c}]`)}%`;
       q.where((w: Knex.QueryBuilder) =>
         w
-          .whereRaw('LOWER(e.FullName) LIKE ?', [s])
-          .orWhereRaw('LOWER(e.NameWithInitials) LIKE ?', [s])
-          .orWhereRaw('CAST(e.StaffNo AS nvarchar(20)) LIKE ?', [s])
-          .orWhereRaw('LOWER(e.EPFNo) LIKE ?', [s])
-          .orWhereRaw('LOWER(e.WorkEmail) LIKE ?', [s]),
+          .whereRaw('LOWER(e."FullName") LIKE ?', [s])
+          .orWhereRaw('LOWER(e."NameWithInitials") LIKE ?', [s])
+          .orWhereRaw('CAST(e."StaffNo" AS varchar(20)) LIKE ?', [s])
+          .orWhereRaw('LOWER(e."EPFNo") LIKE ?', [s])
+          .orWhereRaw('LOWER(e."WorkEmail") LIKE ?', [s]),
       );
     }
     if (f.departmentId !== undefined) q.where('e.DepartmentId', f.departmentId);

@@ -87,6 +87,11 @@ export function calculateEarnings(e: PayEmployee, rule: LabourRule, noPayDays: n
  * 41,666.67 each, and 36 % on the balance (annual: 1.8 M relief; 1 M at 6 %; 500 k each at 18/24/30 %).
  * Update APIT_SLABS when the Inland Revenue Department changes the rates.
  */
+/** Statutory contribution rates: EPF 8% employee + 12% employer, ETF 3% employer. */
+export const EPF_EMPLOYEE = 0.08;
+export const EPF_EMPLOYER = 0.12;
+export const ETF_RATE = 0.03;
+
 export const APIT_MONTHLY_RELIEF = 150_000;
 export const APIT_SLABS: Array<[width: number, rate: number]> = [
   [1_000_000 / 12, 0.06],

@@ -7,8 +7,8 @@ export const payrollRepository = {
     const q = leftJoinLive(leftJoinLive(live(db, 'PayrollBatches', 'pb'), 'OrgUnits', 'c', 'pb.CompanyId'), 'PayGroups', 'g', 'pb.PayGroupId');
     if (f.companyId) q.where('pb.CompanyId', f.companyId);
     if (f.payGroupId) q.where('pb.PayGroupId', f.payGroupId);
-    if (f.fromKey) q.whereRaw('(pb.[Year] * 100 + pb.[Month]) >= ?', [f.fromKey]);
-    if (f.toKey) q.whereRaw('(pb.[Year] * 100 + pb.[Month]) <= ?', [f.toKey]);
+    if (f.fromKey) q.whereRaw('(pb."Year" * 100 + pb."Month") >= ?', [f.fromKey]);
+    if (f.toKey) q.whereRaw('(pb."Year" * 100 + pb."Month") <= ?', [f.toKey]);
     return q.select('pb.*', 'c.Name as CompanyName', 'g.Name as PayGroupName').orderBy([{ column: 'pb.Year', order: 'desc' }, { column: 'pb.Month', order: 'desc' }, { column: 'pb.Id', order: 'desc' }]);
   },
   batch: (id: number) => live(db, 'PayrollBatches').where('Id', id).first() as Promise<Row | undefined>,
@@ -39,6 +39,9 @@ export const payrollRepository = {
     for (let i = 0; i < out.length; i++) for (const u of units) if (u.ParentOrgUnitId === out[i]) out.push(u.Id);
     return out;
   },
+  /** Batches (deleted included, since numbers are unique) whose number starts with a prefix. */
+  countBatchNumbers: async (prefix: string): Promise<number> =>
+    Number(((await db('PayrollBatches').where('BatchNumber', 'like', `${prefix}%`).count({ n: '*' }))[0] as { n: number }).n),
   orgUnit: (id: number) => live(db, 'OrgUnits').where('Id', id).first() as Promise<Row | undefined>,
   payGroup: (id: number) => live(db, 'PayGroups').where('Id', id).first() as Promise<Row | undefined>,
 
@@ -75,7 +78,7 @@ export const payrollRepository = {
   },
   /** Advances given up to the end of the period that are not yet fully recovered. */
   openAdvances: (periodEnd: Date) =>
-    live(db, 'AdvancePayments').where('Date', '<=', periodEnd).whereRaw('Deducted < Amount').select('Id', 'EmployeeId', 'Amount', 'Deducted') as Promise<Row[]>,
+    live(db, 'AdvancePayments').where('Date', '<=', periodEnd).whereRaw('"Deducted" < "Amount"').select('Id', 'EmployeeId', 'Amount', 'Deducted') as Promise<Row[]>,
   activeLoans: () => live(db, 'Loans').where('Status', 'Active').select('*') as Promise<Row[]>,
 
   createBatch: (trx: Db, row: Row, by: string) => insertRow(trx, 'PayrollBatches', row, by),
@@ -90,7 +93,7 @@ export const payrollRepository = {
       .whereIn('pe.PayrollBatchId', batchIds)
       .join('Employees as e', 'e.Id', 'pe.EmployeeId')
       .leftJoin('EmployeeBankAccounts as ba', function () {
-        this.on('ba.EmployeeId', '=', 'e.Id').andOn('ba.IsActive', '=', 1 as never).andOn('ba.IsDeleted', '=', 0 as never);
+        this.on('ba.EmployeeId', '=', 'e.Id').andOnVal('ba.IsActive', '=', true).andOnVal('ba.IsDeleted', '=', false);
       })
       .where('e.PaymentMethod', 1)
       .select('e.StaffNo', 'e.NameWithInitials', 'ba.Bank', 'ba.Branch', 'ba.AccountNo', 'pe.NetSalary')

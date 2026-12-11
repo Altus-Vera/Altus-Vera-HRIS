@@ -26,8 +26,8 @@ const periodRange = (q: Knex.QueryBuilder, req: Request, a: string) => {
   const key = (v?: string) => (v && /^\d{4}-\d{2}/.test(v) ? Number(v.slice(0, 4)) * 100 + Number(v.slice(5, 7)) : undefined);
   const from = key(strQuery(req, 'from'));
   const to = key(strQuery(req, 'to'));
-  if (from) q.whereRaw(`(${a}.[Year] * 100 + ${a}.[Month]) >= ?`, [from]);
-  if (to) q.whereRaw(`(${a}.[Year] * 100 + ${a}.[Month]) <= ?`, [to]);
+  if (from) q.whereRaw(`(${a}."Year" * 100 + ${a}."Month") >= ?`, [from]);
+  if (to) q.whereRaw(`(${a}."Year" * 100 + ${a}."Month") <= ?`, [to]);
 };
 
 const employeeSelect = (q: Knex.QueryBuilder, a: string) => withEmployee(q, a).select(`${a}.*`);

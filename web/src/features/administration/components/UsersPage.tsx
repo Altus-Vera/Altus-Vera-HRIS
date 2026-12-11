@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
@@ -25,6 +25,11 @@ const emptyForm = (): Form => ({
   newPassword: '', confirmPassword: '', assignedEmployeeId: '', allowedPayGroups: '', showAllAttendanceData: false,
 });
 
+const SCOPE_HINT: Record<number, string> = {
+  1: 'Reaches all employees.', 2: 'Reaches employees of their own company.', 3: 'Reaches their own department and the units below it.',
+  4: 'Reaches their direct and indirect reports.', 5: 'Reaches only their own record (self-service).',
+};
+
 export function UsersPage() {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ['admin-users'], queryFn: getUsers });
@@ -36,6 +41,8 @@ export function UsersPage() {
   const [form, setForm] = useState<Form>(emptyForm());
 
   const set = (patch: Partial<Form>) => setForm(f => ({ ...f, ...patch }));
+  const selectedRole = roles.find(r => String(r.id) === form.roleId);
+  const needsEmployee = !!selectedRole && !selectedRole.isSuperUser && selectedRole.dataScope >= 3;
 
   const save = useMutation({
     mutationFn: () => {
@@ -77,7 +84,8 @@ export function UsersPage() {
 
   const columns = [
     { key: 'username' as const, label: 'Username' },
-    { key: 'roleName' as const, label: 'Role', render: (v: string | null) => v ?? '—' },
+    { key: 'roleName' as const, label: 'Role', render: (v: string | null) => v ?? <span className="text-danger">No role</span> },
+    { key: 'assignedEmployeeName' as const, label: 'Employee', render: (v: string | null) => v ?? <span className="text-muted">—</span> },
     { key: 'isActive' as const, label: 'Active', render: (v: boolean) => v ? <span className="text-success">Yes</span> : <span className="text-muted">No</span> },
     { key: 'isLocked' as const, label: 'Locked', render: (v: boolean) => v ? <span className="text-danger">Yes</span> : <span className="text-muted">No</span> },
     {
@@ -130,6 +138,7 @@ export function UsersPage() {
                 <option value="">Select role</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
+              {selectedRole && <p className="text-xs text-muted mt-1">{selectedRole.description ?? ''} {SCOPE_HINT[selectedRole.isSuperUser ? 1 : selectedRole.dataScope]}</p>}
             </div>
             <div>
               <label className={lbl}>Machine Token <span className="text-danger">*</span></label>
@@ -168,11 +177,12 @@ export function UsersPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={lbl}>Assigned Employee</label>
+              <label className={lbl}>Assigned Employee{needsEmployee && <span className="text-danger"> *</span>}</label>
               <select className={inp} value={form.assignedEmployeeId} onChange={e => set({ assignedEmployeeId: e.target.value })}>
                 <option value="">Select employee</option>
-                {employees.map(e => <option key={e.id} value={e.id}>{e.nameWithInitials}</option>)}
+                {employees.map(e => <option key={e.id} value={e.id}>{e.staffNo} · {e.nameWithInitials}</option>)}
               </select>
+              {needsEmployee && <p className="text-xs text-muted mt-1">Required: this role's access is worked out from the linked employee.</p>}
             </div>
             <div>
               <label className={lbl}>Allowed Pay Groups</label>

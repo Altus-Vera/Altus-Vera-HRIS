@@ -12,8 +12,8 @@ export interface ReportFilter {
 }
 
 const ym = (q: Knex.QueryBuilder, col: string, f: ReportFilter) => {
-  if (f.year !== undefined) q.whereRaw(`YEAR(${col}) = ?`, [f.year]);
-  if (f.month !== undefined) q.whereRaw(`MONTH(${col}) = ?`, [f.month]);
+  if (f.year !== undefined) q.whereRaw('EXTRACT(YEAR FROM ??)::int = ?', [col, f.year]);
+  if (f.month !== undefined) q.whereRaw('EXTRACT(MONTH FROM ??)::int = ?', [col, f.month]);
   return q;
 };
 
@@ -27,11 +27,11 @@ export function employeesWithNames(): Knex.QueryBuilder {
   q = leftJoinLive(q, 'CostCenters', 'cc', 'e.CostCenterId');
   return q.select(
     'e.*',
-    db.raw("ISNULL(d.Title, '') as Designation"),
-    db.raw("ISNULL(ou.Name, '') as OrgUnit"),
-    db.raw("ISNULL(dep.Name, '') as Department"),
-    db.raw("ISNULL(g.Name, '') as Grade"),
-    db.raw("ISNULL(cc.Name, '') as CostCenter"),
+    db.raw(`COALESCE(d."Title", '') as "Designation"`),
+    db.raw(`COALESCE(ou."Name", '') as "OrgUnit"`),
+    db.raw(`COALESCE(dep."Name", '') as "Department"`),
+    db.raw(`COALESCE(g."Name", '') as "Grade"`),
+    db.raw(`COALESCE(cc."Name", '') as "CostCenter"`),
   );
 }
 
@@ -48,15 +48,15 @@ export const analyticsRepository = {
   timeLogs(f: ReportFilter & { direction?: string; from?: Date; to?: Date; staffNo?: string }): Promise<Row[]> {
     const q = live(db, 'TimeLogs', 'tl')
       .join('Employees as e', function () {
-        this.on('e.Id', '=', 'tl.EmployeeId').andOn('e.IsDeleted', '=', 0 as never);
+        this.on('e.Id', '=', 'tl.EmployeeId').andOnVal('e.IsDeleted', '=', false);
       })
       .where('tl.IsIgnored', false);
     ym(q, 'tl.LogDateTime', f);
     if (f.employeeId !== undefined) q.where('tl.EmployeeId', f.employeeId);
     if (f.direction) q.where('tl.Direction', f.direction);
-    if (f.from) q.whereRaw('CAST(tl.LogDateTime AS date) >= ?', [f.from]);
-    if (f.to) q.whereRaw('CAST(tl.LogDateTime AS date) <= ?', [f.to]);
-    if (f.staffNo !== undefined) q.whereRaw('CAST(e.StaffNo AS nvarchar(20)) = ?', [f.staffNo]);
+    if (f.from) q.whereRaw('CAST(tl."LogDateTime" AS date) >= ?', [f.from]);
+    if (f.to) q.whereRaw('CAST(tl."LogDateTime" AS date) <= ?', [f.to]);
+    if (f.staffNo !== undefined) q.whereRaw('CAST(e."StaffNo" AS varchar(20)) = ?', [f.staffNo]);
     return q
       .select('e.StaffNo', 'e.NameWithInitials', 'tl.LogDateTime', 'tl.Direction', 'tl.MachineNumber')
       .orderBy([{ column: 'e.StaffNo' }, { column: 'tl.LogDateTime' }]);
@@ -65,10 +65,10 @@ export const analyticsRepository = {
   leaves(f: ReportFilter & { status?: number }): Promise<Row[]> {
     const q = live(db, 'Leaves', 'lv')
       .join('Employees as e', function () {
-        this.on('e.Id', '=', 'lv.EmployeeId').andOn('e.IsDeleted', '=', 0 as never);
+        this.on('e.Id', '=', 'lv.EmployeeId').andOnVal('e.IsDeleted', '=', false);
       })
       .join('LeaveTypes as lt', function () {
-        this.on('lt.Id', '=', 'lv.LeaveTypeId').andOn('lt.IsDeleted', '=', 0 as never);
+        this.on('lt.Id', '=', 'lv.LeaveTypeId').andOnVal('lt.IsDeleted', '=', false);
       });
     ym(q, 'lv.Date', f);
     if (f.status !== undefined) q.where('lv.Status', f.status);
@@ -83,10 +83,10 @@ export const analyticsRepository = {
     const end = new Date(Date.UTC(year, 11, 31));
     const q = live(db, 'LeaveEntitlements', 'le')
       .join('Employees as e', function () {
-        this.on('e.Id', '=', 'le.EmployeeId').andOn('e.IsDeleted', '=', 0 as never);
+        this.on('e.Id', '=', 'le.EmployeeId').andOnVal('e.IsDeleted', '=', false);
       })
       .join('LeaveTypes as lt', function () {
-        this.on('lt.Id', '=', 'le.LeaveTypeId').andOn('lt.IsDeleted', '=', 0 as never);
+        this.on('lt.Id', '=', 'le.LeaveTypeId').andOnVal('lt.IsDeleted', '=', false);
       })
       .where('le.StartDate', '<=', end)
       .where('le.EndDate', '>=', start);
@@ -95,7 +95,7 @@ export const analyticsRepository = {
       .select('e.StaffNo', 'e.NameWithInitials', 'lt.Name as LeaveType', 'le.DaysEntitled', 'le.StartDate', 'le.EndDate', 'le.EmployeeId', 'le.LeaveTypeId')
       .orderBy([{ column: 'e.StaffNo' }, { column: 'lt.Name' }])) as Row[];
     const used = (await live(db, 'Leaves')
-      .whereRaw('YEAR([Date]) = ?', [year])
+      .whereRaw('EXTRACT(YEAR FROM "Date")::int = ?', [year])
       .where('Status', 2)
       .groupBy('EmployeeId', 'LeaveTypeId')
       .select('EmployeeId', 'LeaveTypeId')
@@ -109,10 +109,10 @@ export const analyticsRepository = {
   payroll(f: ReportFilter): Promise<Row[]> {
     let q = live(db, 'PayrollBatches', 'pb')
       .join('PayrollEntries as pe', function () {
-        this.on('pe.PayrollBatchId', '=', 'pb.Id').andOn('pe.IsDeleted', '=', 0 as never);
+        this.on('pe.PayrollBatchId', '=', 'pb.Id').andOnVal('pe.IsDeleted', '=', false);
       })
       .join('Employees as e', function () {
-        this.on('e.Id', '=', 'pe.EmployeeId').andOn('e.IsDeleted', '=', 0 as never);
+        this.on('e.Id', '=', 'pe.EmployeeId').andOnVal('e.IsDeleted', '=', false);
       });
     q = leftJoinLive(q, 'OrgUnits', 'ou', 'e.OrgUnitId');
     if (f.year !== undefined) q.where('pb.Year', f.year);
@@ -121,7 +121,7 @@ export const analyticsRepository = {
     return q
       .select(
         'pb.Year', 'pb.Month', 'e.Id as EmployeeId', 'e.StaffNo', 'e.EPFNo', 'e.TINNo', 'e.NameWithInitials', 'e.EPF', 'e.ETF', 'e.Payee',
-        'e.PaymentMethod', db.raw("ISNULL(ou.Name, '') as OrgUnit"), 'pe.BasicSalary', 'pe.TotalAllowances', 'pe.GrossSalary',
+        'e.PaymentMethod', db.raw(`COALESCE(ou."Name", '') as "OrgUnit"`), 'pe.BasicSalary', 'pe.TotalAllowances', 'pe.GrossSalary',
         'pe.TotalDeductions', 'pe.NetSalary', 'pe.EPFEmployee', 'pe.EPFEmployer', 'pe.ETF as ETFAmount', 'pe.IncomeTax',
       )
       .orderBy([{ column: 'pb.Month' }, { column: 'e.StaffNo' }]);

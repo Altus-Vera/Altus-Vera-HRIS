@@ -11,6 +11,15 @@ import { formatDate } from '@/lib/utils'
 const DEPT_COLORS = ['#3B6FE0', '#00B3A1', '#6B93F5', '#2DD4BF', '#F59E0B', '#94A3B8']
 const GENDER_COLORS = { Male: '#3B6FE0', Female: '#00B3A1', Other: '#F59E0B' }
 
+/** The dashboard counts only the employees the user's role reaches. */
+const SCOPE_TEXT: Record<string, string> = {
+  All: 'Organisation overview at a glance',
+  Company: 'Overview of your company',
+  Department: 'Overview of your department and the units below it',
+  DirectReports: 'Overview of your team',
+  Self: 'Your own record',
+}
+
 function StatCard({ icon: Icon, label, value, sub, color = 'blue' }: {
   icon: React.ElementType
   label: string
@@ -91,7 +100,7 @@ export default function DashboardPage() {
       {/* Page header */}
       <div>
         <h1 className="text-2xl font-bold text-heading">Dashboard</h1>
-        <p className="text-sm text-muted mt-0.5">Organisation overview at a glance</p>
+        <p className="text-sm text-muted mt-0.5">{SCOPE_TEXT[(data as { scope?: string } | undefined)?.scope ?? 'All'] ?? SCOPE_TEXT.All}</p>
       </div>
 
       {/* Stat tiles */}

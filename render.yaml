@@ -1,0 +1,29 @@
+# Render blueprint: the HRIS API on the free plan. Secrets are entered in the Render dashboard.
+services:
+  - type: web
+    name: altus-vera-hris-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_SSL
+        value: require
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_ENABLED
+        value: "false"

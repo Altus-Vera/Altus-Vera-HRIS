@@ -30,10 +30,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return;
   }
 
-  // SQL Server constraint violations: 547 = foreign key / check, 2601/2627 = unique key.
-  const sqlNumber = err?.number ?? err?.originalError?.info?.number;
-  if (sqlNumber === 547 || sqlNumber === 2601 || sqlNumber === 2627) {
-    const reason = sqlNumber === 547
+  // PostgreSQL constraint violations: 23503 foreign key, 23514 check, 23505 unique.
+  const sqlNumber = typeof err?.code === 'string' ? err.code : undefined;
+  if (sqlNumber === '23503' || sqlNumber === '23514' || sqlNumber === '23505') {
+    const reason = sqlNumber !== '23505'
       ? 'The record references, or is referenced by, data that does not allow this change.'
       : 'A record with the same unique value already exists.';
     logger.warn({ path: req.path, sqlNumber }, 'Constraint violation');

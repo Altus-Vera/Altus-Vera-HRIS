@@ -1,3 +1,4 @@
+import { assertInScope, filterInScope, isOwnRecord } from '../../lib/access.js';
 import { LifecycleStatus, lifecycleStatusName } from '../../lib/enums.js';
 import { db } from '../../db/knex.js';
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../lib/errors.js';
@@ -70,11 +71,12 @@ export const lifecycleService = {
   async listApplications(status?: string) {
     const st = status === 'Pending' ? LifecycleStatus.Pending : status === 'Approved' ? LifecycleStatus.Approved
       : status === 'Rejected' ? LifecycleStatus.Rejected : undefined;
-    return (await repo.applications(st)).map(listDto);
+    return (await filterInScope(await repo.applications(st), (a) => a.EmployeeId as number)).map(listDto);
   },
   async getApplication(id: number) {
     const [a] = await repo.applications(undefined, id);
     if (!a) return null;
+    await assertInScope(a.EmployeeId as number);
     const changes = await repo.changes(id);
     return {
       ...listDto(a),
@@ -91,6 +93,7 @@ export const lifecycleService = {
 
   async createApplication(body: unknown, by: string) {
     const i = parse(s.applicationSchema, body);
+    await assertInScope(i.employeeId);
     if (i.effectiveDate < i.date) throw new ValidationError(["'EffectiveDate' must be on or after the application date."]);
     const changes = await prepareChanges(db, i.employeeId, i.changes ?? []);
     const pending = await db('LifecycleApplications').where({ EmployeeId: i.employeeId, TypeId: i.typeId, Status: LifecycleStatus.Pending, IsDeleted: false }).first('Id');
@@ -122,6 +125,7 @@ export const lifecycleService = {
   async pendingApplication(id: number, action: string) {
     const app = await repo.find('LifecycleApplications', id);
     if (!app) throw new NotFoundError('LifecycleApplication', id);
+    await assertInScope(app.EmployeeId as number);
     if (app.Status !== LifecycleStatus.Pending) throw new BusinessRuleError(`Only pending applications can be ${action}.`);
     return app;
   },
@@ -129,6 +133,8 @@ export const lifecycleService = {
   async approveApplication(id: number, body: unknown, by: string) {
     const i = parse(s.approveSchema, body);
     const app = await this.pendingApplication(id, 'approved');
+    // Segregation of duties: nobody approves their own promotion, transfer or confirmation.
+    if (isOwnRecord(app.EmployeeId as number)) throw new BusinessRuleError('You cannot approve your own application.');
     const [type, changes, fields] = await Promise.all([
       repo.find('LifecycleApplicationTypes', app.TypeId as number),
       repo.changes(id),

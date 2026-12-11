@@ -1,4 +1,8 @@
+import { filterInScope } from '../../lib/access.js';
 import { Router } from 'express';
+import { db } from '../../db/knex.js';
+import { ValidationError } from '../../lib/errors.js';
+import { attendanceAnomalies } from './attendanceAnomalies.js';
 import { attendanceController as c } from './attendance.controller.js';
 
 export const attendanceRoutes = Router()
@@ -56,6 +60,15 @@ export const attendanceRoutes = Router()
 
   .get('/leave-entitlements', c.listEntitlements)
   .post('/leave-entitlements/generate', c.generateEntitlements)
+  // Attendance checks (missing punches, punches on leave, OT above punches, possible proxy punching).
+  .get('/anomalies', async (req, res) => {
+    const from = String(req.query.from ?? '');
+    const to = String(req.query.to ?? '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new ValidationError(["'from' and 'to' must be dates, from ≤ to."]);
+    if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > 92) throw new ValidationError(['The period can be at most three months.']);
+    const result = await attendanceAnomalies(db, from, to);
+    res.json({ ...result, anomalies: await filterInScope(result.anomalies, (a) => a.employeeId) });
+  })
   .post('/leave-entitlements', c.createEntitlement)
   .put('/leave-entitlements/:id', c.updateEntitlement)
   .delete('/leave-entitlements/:id', c.removeEntitlement)

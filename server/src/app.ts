@@ -6,7 +6,8 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
-import { authenticate, staffPolicy } from './middleware/auth.js';
+import { uploadsPolicy } from './lib/access.js';
+import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { apiRouter } from './routes.js';
 
@@ -56,7 +57,7 @@ export function createApp(): Express {
   app.use(
     '/uploads',
     authenticate,
-    staffPolicy,
+    uploadsPolicy,
     express.static(path.resolve(env.UPLOAD_DIR), {
       dotfiles: 'deny',
       index: false,

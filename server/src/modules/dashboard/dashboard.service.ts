@@ -1,10 +1,13 @@
+import { currentAccess, filterInScope, SCOPE_NAMES } from '../../lib/access.js';
 import { EmploymentStatus, Gender, genderName } from '../../lib/enums.js';
 import { fmtDate, today } from '../../lib/format.js';
 import { dashboardRepository as repo } from './dashboard.repository.js';
 
 export const dashboardService = {
   async summary() {
-    const [employees, orgUnits] = await Promise.all([repo.employees(), repo.orgUnits()]);
+    // Figures cover only the employees the user's role reaches (whole company, department, or team).
+    const [all, orgUnits] = await Promise.all([repo.employees(), repo.orgUnits()]);
+    const employees = await filterInScope(all, (e) => e.Id);
     const orgName = new Map(orgUnits.map((o) => [o.Id, o.Name]));
     const now = today();
     const count = (pred: (e: (typeof employees)[number]) => boolean) => employees.filter(pred).length;
@@ -21,9 +24,11 @@ export const dashboardService = {
     }
 
     const since = new Date(now.getTime() - 30 * 86_400_000);
-    const recent = await repo.recentJoiners(since);
+    const recent = (await filterInScope(await repo.recentJoiners(since), (e) => e.Id)).slice(0, 5);
 
+    const a = currentAccess();
     return {
+      scope: !a || a.superUser ? 'All' : SCOPE_NAMES[a.scope] ?? 'Self',
       totalEmployees: employees.length,
       activeEmployees: count((e) => e.Status === EmploymentStatus.Active),
       onProbation: count((e) => e.Status === EmploymentStatus.Probation),

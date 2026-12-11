@@ -5,6 +5,10 @@ import { useAuthStore } from '@/store/authStore'
 
 const LoginPage        = lazy(() => import('@/features/auth/components/LoginPage'))
 const DashboardPage    = lazy(() => import('@/features/dashboard/components/DashboardPage'))
+const AttritionRiskPage = lazy(() => import('@/features/ai/components/AttritionRiskPage').then(m => ({ default: m.AttritionRiskPage })))
+const MyPortalPage = lazy(() => import('@/features/self-service/components/MyPortalPage').then(m => ({ default: m.MyPortalPage })))
+const LetterWriterPage = lazy(() => import('@/features/ai/components/LetterWriterPage').then(m => ({ default: m.LetterWriterPage })))
+const HrAssistantPage  = lazy(() => import('@/features/ai/components/HrAssistantPage').then(m => ({ default: m.HrAssistantPage })))
 const PayrollLayout              = lazy(() => import('@/features/payroll/components/PayrollLayout'))
 const AdvancePaymentPage         = lazy(() => import('@/features/payroll/components/AdvancePaymentPage').then(m => ({ default: m.AdvancePaymentPage })))
 const ApprovedOTHoursPage        = lazy(() => import('@/features/payroll/components/ApprovedOTHoursPage').then(m => ({ default: m.ApprovedOTHoursPage })))
@@ -12,6 +16,8 @@ const ApprovedNoPayPage          = lazy(() => import('@/features/payroll/compone
 const NoPayAdjustmentsPage       = lazy(() => import('@/features/payroll/components/NoPayAdjustmentsPage').then(m => ({ default: m.NoPayAdjustmentsPage })))
 const LoanPage                   = lazy(() => import('@/features/payroll/components/LoanPage').then(m => ({ default: m.LoanPage })))
 const SalariesPage               = lazy(() => import('@/features/payroll/components/SalariesPage').then(m => ({ default: m.SalariesPage })))
+const StatutoryReturnsPage       = lazy(() => import('@/features/payroll/components/StatutoryReturnsPage').then(m => ({ default: m.StatutoryReturnsPage })))
+const CostPlannerPage            = lazy(() => import('@/features/payroll/components/CostPlannerPage').then(m => ({ default: m.CostPlannerPage })))
 const GratuityPage               = lazy(() => import('@/features/payroll/components/GratuityPage').then(m => ({ default: m.GratuityPage })))
 const BankTransferFilePage       = lazy(() => import('@/features/payroll/components/BankTransferFilePage').then(m => ({ default: m.BankTransferFilePage })))
 const VariableAllowancesPage     = lazy(() => import('@/features/payroll/components/VariableAllowancesPage').then(m => ({ default: m.VariableAllowancesPage })))
@@ -82,6 +88,7 @@ const AttendanceSheetsPage           = lazy(() => import('@/features/attendance/
 const CompanyHolidaysPage            = lazy(() => import('@/features/attendance/components/config/CompanyHolidaysPage').then(m => ({ default: m.CompanyHolidaysPage })))
 const SpecialWorkingDaysPage         = lazy(() => import('@/features/attendance/components/SpecialWorkingDaysPage').then(m => ({ default: m.SpecialWorkingDaysPage })))
 const EmployeeHolidaysPage           = lazy(() => import('@/features/attendance/components/EmployeeHolidaysPage').then(m => ({ default: m.EmployeeHolidaysPage })))
+const AttendanceAnomaliesPage        = lazy(() => import('@/features/attendance/components/AttendanceAnomaliesPage').then(m => ({ default: m.AttendanceAnomaliesPage })))
 const LeaveEntitlementsPage          = lazy(() => import('@/features/attendance/components/LeaveEntitlementsPage').then(m => ({ default: m.LeaveEntitlementsPage })))
 const LeavesPage                     = lazy(() => import('@/features/attendance/components/LeavesPage').then(m => ({ default: m.LeavesPage })))
 const LeaveTypesPage                 = lazy(() => import('@/features/attendance/components/config/LeaveTypesPage').then(m => ({ default: m.LeaveTypesPage })))
@@ -164,6 +171,10 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: 'dashboard',   element: <S><DashboardPage /></S> },
+      { path: 'ai/assistant', element: <S><HrAssistantPage /></S> },
+      { path: 'ai/attrition-risk', element: <S><AttritionRiskPage /></S> },
+      { path: 'ai/letters', element: <S><LetterWriterPage /></S> },
+      { path: 'me', element: <S><MyPortalPage /></S> },
       {
         path: 'employees',
         element: <S><EmployeeLayout /></S>,
@@ -223,6 +234,7 @@ export const router = createBrowserRouter([
           { path: 'special-working-days', element: <S><SpecialWorkingDaysPage /></S> },
           { path: 'employee-holidays',    element: <S><EmployeeHolidaysPage /></S> },
           { path: 'leave-entitlements',   element: <S><LeaveEntitlementsPage /></S> },
+          { path: 'anomalies',            element: <S><AttendanceAnomaliesPage /></S> },
           { path: 'leaves',               element: <S><LeavesPage /></S> },
           { path: 'config/leave-types',    element: <S><LeaveTypesPage /></S> },
           { path: 'config/holidays',       element: <S><HolidaysPage /></S> },
@@ -242,6 +254,8 @@ export const router = createBrowserRouter([
           { path: 'no-pay-adjustments',  element: <S><NoPayAdjustmentsPage /></S> },
           { path: 'loans',               element: <S><LoanPage /></S> },
           { path: 'salaries',            element: <S><SalariesPage /></S> },
+          { path: 'statutory-returns',   element: <S><StatutoryReturnsPage /></S> },
+          { path: 'cost-planner',        element: <S><CostPlannerPage /></S> },
           { path: 'gratuity',            element: <S><GratuityPage /></S> },
           { path: 'bank-transfer-file',  element: <S><BankTransferFilePage /></S> },
           { path: 'variable-allowances', element: <S><VariableAllowancesPage /></S> },
