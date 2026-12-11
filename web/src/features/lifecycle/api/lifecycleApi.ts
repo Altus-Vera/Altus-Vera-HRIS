@@ -116,11 +116,17 @@ export const getLifecycleApplicationById = (id: number) =>
 export const createLifecycleApplication = (data: {
   employeeId: number; typeId: number; reasonId: number;
   date: string; effectiveDate: string; notes?: string;
+  changes?: { fieldName: string; newValue: string }[];
 }) => apiClient.post<number>('/lifecycle/applications', data).then(r => r.data);
+
+/** Employee fields a lifecycle application can change. */
+export const getLifecycleChangeFields = () =>
+  apiClient.get<{ key: string; label: string }[]>('/lifecycle/change-fields').then(r => r.data);
 
 export const updateLifecycleApplication = (id: number, data: {
   typeId: number; reasonId: number;
   date: string; effectiveDate: string; notes?: string;
+  changes?: { fieldName: string; newValue: string }[];
 }) => apiClient.put(`/lifecycle/applications/${id}`, data);
 
 export const deleteLifecycleApplication = (id: number) =>

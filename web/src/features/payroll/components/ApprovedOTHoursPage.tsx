@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Pencil } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { employeeApi } from '@/features/employees/api/employeeApi';
-import { getApprovedOTHours, createApprovedOTHour, updateApprovedOTHour, deleteApprovedOTHour, ApprovedOTHourDto } from '../api/payrollApi';
+import { getApprovedOTHours, createApprovedOTHour, updateApprovedOTHour, deleteApprovedOTHour, ApprovedOTHourDto, getOTProposals, approveOTProposals, type OTProposalDto } from '../api/payrollApi';
 
 const inp = 'form-control';
 const lbl = 'form-label';
@@ -137,7 +137,73 @@ function BulkAddOTForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-type ViewState = { mode: 'list' } | { mode: 'form'; row?: ApprovedOTHourDto } | { mode: 'bulk' };
+type ViewState = { mode: 'list' } | { mode: 'form'; row?: ApprovedOTHourDto } | { mode: 'bulk' } | { mode: 'calculate' };
+
+/** Proposes OT from attendance punches; HR ticks the days to approve. */
+function CalculateOTForm({ onDone }: { onDone: () => void }) {
+  const qc = useQueryClient();
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth() + 1);
+  const [rows, setRows] = useState<(OTProposalDto & { selected: boolean })[] | null>(null);
+  const [msg, setMsg] = useState('');
+  const calc = useMutation({
+    mutationFn: () => getOTProposals({ year, month }),
+    onSuccess: r => { setRows(r.map(x => ({ ...x, selected: !x.alreadyApproved }))); setMsg(r.length ? '' : 'No overtime found in the time logs for this month.'); },
+    onError: () => setMsg('Could not calculate overtime.'),
+  });
+  const approve = useMutation({
+    mutationFn: () => approveOTProposals((rows ?? []).filter(r => r.selected && !r.alreadyApproved).map(r => ({ employeeId: r.employeeId, date: r.date, otHours: r.otHours }))),
+    onSuccess: r => { qc.invalidateQueries({ queryKey: ['payroll-approved-ot'] }); setMsg(`${r.created} day(s) approved.`); calc.mutate(); },
+    onError: (e: { response?: { data?: { errors?: string[] } } }) => setMsg(e.response?.data?.errors?.join(' ') ?? 'Could not approve.'),
+  });
+  const selected = (rows ?? []).filter(r => r.selected && !r.alreadyApproved).length;
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-heading">Calculate OT from Attendance</h1>
+        <button onClick={onDone} className="btn btn-secondary">Back</button>
+      </div>
+      <p className="text-sm text-muted">
+        Worked hours are first In to last Out, less a one-hour meal interval after six hours. OT is the time beyond the
+        employee's normal daily hours (from their company's Labour Act); every hour worked on Sundays and holidays is OT.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <input className={fInp} type="number" value={year} onChange={e => setYear(Number(e.target.value))} />
+        <select className={fInp} value={month} onChange={e => setMonth(Number(e.target.value))}>
+          {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{new Date(2000, i, 1).toLocaleString('en', { month: 'long' })}</option>)}
+        </select>
+        <button onClick={() => calc.mutate()} disabled={calc.isPending} className="btn btn-primary">{calc.isPending ? 'Calculating...' : 'Calculate'}</button>
+        {rows && rows.length > 0 && (
+          <button onClick={() => approve.mutate()} disabled={!selected || approve.isPending} className="btn btn-green">Approve {selected} selected</button>
+        )}
+      </div>
+      {msg && <p className="text-sm text-muted">{msg}</p>}
+      {rows && rows.length > 0 && (
+        <div className="card p-5 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-muted">
+              <th className="p-2"></th><th className="p-2">Date</th><th className="p-2">Staff No</th><th className="p-2">Employee</th>
+              <th className="p-2">Day</th><th className="p-2">In</th><th className="p-2">Out</th><th className="p-2">Worked</th><th className="p-2">OT Hours</th>
+            </tr></thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={`${r.employeeId}-${r.date}`} className="border-t border-line">
+                  <td className="p-2"><input type="checkbox" disabled={r.alreadyApproved} checked={r.selected && !r.alreadyApproved}
+                    onChange={e => setRows(rs => rs!.map((x, k) => (k === i ? { ...x, selected: e.target.checked } : x)))} /></td>
+                  <td className="p-2">{r.date}</td><td className="p-2">{r.employeeNo}</td><td className="p-2">{r.employeeName}</td>
+                  <td className="p-2">{r.dayType}</td><td className="p-2">{r.inTime}</td><td className="p-2">{r.outTime}</td>
+                  <td className="p-2">{r.workedHours}</td>
+                  <td className="p-2">{r.alreadyApproved ? <span className="text-muted">{r.otHours} (approved)</span> : r.otHours}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ApprovedOTHoursPage() {
   const qc = useQueryClient();
@@ -162,6 +228,7 @@ export function ApprovedOTHoursPage() {
 
   if (view.mode === 'form') return <OTHourForm onDone={() => setView({ mode: 'list' })} existing={(view as any).row} />;
   if (view.mode === 'bulk') return <BulkAddOTForm onDone={() => setView({ mode: 'list' })} />;
+  if (view.mode === 'calculate') return <CalculateOTForm onDone={() => setView({ mode: 'list' })} />;
 
   const columns = [
     { key: 'date' as const, label: 'Date', render: (v: string) => v ? v.slice(0, 10) : '—' },
@@ -184,6 +251,9 @@ export function ApprovedOTHoursPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-heading">Approved OT Hours</h1>
         <div className="flex items-center gap-2">
+          <button onClick={() => setView({ mode: 'calculate' })} className="btn btn-secondary">
+            Calculate from Attendance
+          </button>
           <button onClick={() => setView({ mode: 'bulk' })}
             className="btn btn-green">
             <Plus size={15} /> Add By List

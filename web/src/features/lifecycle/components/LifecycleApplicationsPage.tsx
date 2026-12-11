@@ -14,6 +14,7 @@ import {
   LifecycleApplicationListDto,
 } from '../api/lifecycleApi';
 import { employeeApi } from '@/features/employees/api/employeeApi';
+import { ChangesEditor, type ChangeRow } from './ChangesEditor';
 
 const inp = 'form-control';
 const lbl = 'form-label';
@@ -47,6 +48,8 @@ function AppFormModal({ open, onClose, existing }: {
     effectiveDate: existing?.effectiveDate ?? '',
     notes: '',
   });
+  const [changes, setChanges] = useState<ChangeRow[]>([]);
+  const [error, setError] = useState('');
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }));
@@ -60,12 +63,14 @@ function AppFormModal({ open, onClose, existing }: {
         date: form.date,
         effectiveDate: form.effectiveDate,
         notes: form.notes || undefined,
+        changes: changes.filter(c => c.fieldName && c.newValue !== ''),
       };
       return existing
         ? updateLifecycleApplication(existing.id, payload).then(() => {})
         : createLifecycleApplication(payload).then(() => {});
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['lifecycle-applications'] }); onClose(); },
+    onError: (e: { response?: { data?: { errors?: string[] } } }) => setError(e.response?.data?.errors?.join(' ') ?? 'Failed to save.'),
   });
 
   const isValid = form.employeeId && form.typeId && form.reasonId && form.date && form.effectiveDate;
@@ -108,6 +113,8 @@ function AppFormModal({ open, onClose, existing }: {
           <label className={lbl}>Notes</label>
           <textarea className={inp} rows={3} value={form.notes} onChange={set('notes')} placeholder="Optional notes…" />
         </div>
+        {!existing && <ChangesEditor rows={changes} onChange={setChanges} />}
+        {error && <p className="text-danger text-xs">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="btn btn-secondary">Cancel</button>
           <button onClick={() => save.mutate()} disabled={!isValid || save.isPending}

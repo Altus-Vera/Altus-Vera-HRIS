@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search, Folder, FolderOpen, FileText, ChevronRight, ChevronDown, FileBarChart } from 'lucide-react';
 import { employeeApi } from '@/features/employees/api/employeeApi';
 import { orgUnitApi, OrgUnit } from '@/services/api/organizationApi';
+import { apiClient } from '@/services/api/client';
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 type FieldSource = 'year' | 'month' | 'employee' | 'orgUnit' | 'payGroup' | 'site' | 'designation' | 'department' | 'subDepartment' | 'loanType' | 'taxYear';
@@ -124,17 +125,35 @@ function ReportFilterForm({ report }: { report: ReportDef }) {
   /* Build URL with all current filter params as query string */
   const buildUrl = (action: ActionValue) => {
     const base = report.folder === 'DynamicReports'
-      ? '/api/v1/analytics/dynamic-reports/preview'
-      : '/api/v1/analytics/coded-reports/preview';
+      ? '/analytics/dynamic-reports/preview'
+      : '/analytics/coded-reports/preview';
     const qs = new URLSearchParams({ ReportName: report.key, action });
     Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
     return `${base}?${qs.toString()}`;
   };
 
-  /* Called directly by button onClick — window.open in a user gesture is never blocked */
-  const handleAction = (action: ActionValue) => {
-    // Always open in a new tab — never navigate the current page
-    window.open(buildUrl(action), '_blank', 'noopener,noreferrer');
+  /* Reports need the bearer token, so they are fetched through the API client and shown from a blob URL.
+     The tab is opened synchronously inside the click so pop-up blockers allow it. */
+  const handleAction = async (action: ActionValue) => {
+    const isDownload = action === 'Raw';
+    const tab = isDownload ? null : window.open('', '_blank');
+    try {
+      const res = await apiClient.get<Blob>(buildUrl(action), { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      if (isDownload) {
+        const disposition = String(res.headers['content-disposition'] ?? '');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? `${report.key}.xlsx`;
+        a.click();
+      } else if (tab) {
+        tab.location.href = url;
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      tab?.close();
+      alert('The report could not be generated. Please try again.');
+    }
   };
 
   const renderField = (f: FieldDef) => {

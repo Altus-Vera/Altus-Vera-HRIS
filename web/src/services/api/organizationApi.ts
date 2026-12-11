@@ -10,6 +10,29 @@ export interface OrgUnit {
   parentOrgUnitId?: number; parentName?: string
   address?: string; phoneNo?: string; faxNo?: string; email?: string
   isActive: boolean; isCompany: boolean; path: string
+  /** Labour law the company follows; its employees inherit it. */
+  labourAct: LabourAct
+  labourActRuleId?: number | null
+}
+
+export type LabourAct = 'ShopAndOffice' | 'WagesBoard'
+export const LABOUR_ACTS: { value: LabourAct; label: string }[] = [
+  { value: 'ShopAndOffice', label: 'Shop and Office Employees Act' },
+  { value: 'WagesBoard', label: 'Wages Board Ordinance' },
+]
+
+export interface LabourActRule {
+  id: number; labourAct: LabourAct; trade: string | null; name: string; payAsDailyWage: boolean
+  normalHoursPerDay: number; normalHoursPerWeek: number; monthlyHourDivisor: number; noPayDayDivisor: number
+  otMultiplier: number; holidayMultiplier: number; maxOTHoursPerWeek: number | null
+  annualLeaveDays: number; casualLeaveDays: number; sickLeaveDays: number; proRataFirstYear: boolean; remarks: string | null
+}
+
+export const labourActRuleApi = {
+  getAll: () => apiClient.get<LabourActRule[]>(`${BASE}/labour-act-rules`).then(r => r.data),
+  create: (d: Omit<LabourActRule, 'id'>) => apiClient.post<number>(`${BASE}/labour-act-rules`, d).then(r => r.data),
+  update: (id: number, d: Omit<LabourActRule, 'id'>) => apiClient.put(`${BASE}/labour-act-rules/${id}`, d),
+  delete: (id: number) => apiClient.delete(`${BASE}/labour-act-rules/${id}`),
 }
 
 export interface OrgUnitTreeNode {

@@ -4,7 +4,7 @@ import { Play, Check, Lock } from 'lucide-react';
 import { DataTable } from '@/components/ui/DataTable';
 import { orgUnitApi } from '@/services/api/organizationApi';
 import {
-  getSalaryBatches, approveSalaryBatch, freezeSalaryBatch,
+  getSalaryBatches, approveSalaryBatch, freezeSalaryBatch, processSalaryBatch,
   getPayGroups, SalaryBatchDto, MONTHS, YEARS,
 } from '../api/payrollApi';
 import { Modal } from '@/components/ui/Modal';
@@ -25,7 +25,22 @@ function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void })
   const companies = (allOrgUnits as any[]).filter(o => o.isCompany);
   const now = new Date();
   const [form, setForm] = useState({ year: now.getFullYear().toString(), month: (now.getMonth() + 1).toString(), companyId: '', payGroupId: '' });
-  const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+  const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setForm(f => ({ ...f, [k]: e.target.value, ...(k === 'companyId' ? { payGroupId: '' } : {}) }));
+  const qc = useQueryClient();
+  const [error, setError] = useState('');
+  // Pay groups belong to a company; only that company's groups can be picked.
+  const groups = form.companyId ? payGroups.filter(g => g.companyId === Number(form.companyId)) : payGroups;
+  const process = useMutation({
+    mutationFn: () => processSalaryBatch({
+      year: Number(form.year), month: Number(form.month),
+      companyId: form.companyId ? Number(form.companyId) : undefined,
+      payGroupId: form.payGroupId ? Number(form.payGroupId) : undefined,
+    }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['payroll-salary-batches'] }); setError(''); onClose(); },
+    onError: (e: { response?: { data?: { errors?: string[]; detail?: string } } }) =>
+      setError(e.response?.data?.errors?.join(' ') ?? e.response?.data?.detail ?? 'Payroll could not be processed.'),
+  });
 
   return (
     <Modal open={open} onClose={onClose} title="Process Payroll">
@@ -54,13 +69,19 @@ function ProcessModal({ open, onClose }: { open: boolean; onClose: () => void })
             <label className={lbl}>Pay Group</label>
             <select className={inp} value={form.payGroupId} onChange={setF('payGroupId')}>
               <option value="">All</option>
-              {payGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+              {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           </div>
         </div>
+        <p className="text-xs text-muted">
+          Each company can be processed separately. An employee is paid only once a month, so a scope that overlaps an existing batch is refused.
+        </p>
+        {error && <p className="text-danger text-sm">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="btn btn-secondary">Cancel</button>
-          <button className="btn btn-primary">Process</button>
+          <button onClick={() => process.mutate()} disabled={process.isPending} className="btn btn-primary">
+            {process.isPending ? 'Processing...' : 'Process'}
+          </button>
         </div>
       </div>
     </Modal>

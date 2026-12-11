@@ -414,6 +414,16 @@ export const employeeApi = {
   updateMisc: (empId: number, subId: number, data: Omit<MiscDto, 'id'>) => apiClient.put(`/employees/${empId}/misc-activities/${subId}`, { id: subId, employeeId: empId, ...data }),
   deleteMisc: (empId: number, subId: number) => apiClient.delete(`/employees/${empId}/misc-activities/${subId}`),
 
+  /** Downloads an attachment with the session token (files under /uploads require sign-in). */
+  downloadAttachment: async (filePath: string, fileName: string) => {
+    const res = await apiClient.get<Blob>(filePath, { baseURL: '', responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  },
   getAttachments: (empId: number) => apiClient.get<AttachmentDto[]>(`/employees/${empId}/attachments`).then(r => r.data),
   uploadAttachment: (empId: number, file: File, description?: string) => {
     const fd = new FormData()

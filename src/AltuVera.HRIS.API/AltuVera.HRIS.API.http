@@ -1,6 +1,0 @@
-@AltuVera.HRIS.API_HostAddress = http://localhost:5186
-
-GET {{AltuVera.HRIS.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
