@@ -6,7 +6,8 @@ services:
     plan: free
     region: singapore
     rootDir: server
-    buildCommand: npm ci && npm run build
+    # Dev dependencies (TypeScript, type definitions) are needed to compile; NODE_ENV=production would skip them.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: true
